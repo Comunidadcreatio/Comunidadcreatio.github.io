@@ -3,10 +3,10 @@
 // Gestión de la sección "Mi Cuenta": cambiar email, cambiar contraseña,
 // eliminar cuenta y accordion de seguridad.
 
-import { ARTISTA_KEY, apiRequest } from './config.js?v=9fb3a38a38';
-import { token, artistaActual, logout } from './auth.js?v=a90ece1c17';
+import { ARTISTA_KEY, apiRequest } from './config.js?v=8607a9bc88';
+import { token, artistaActual, logout } from './auth.js?v=794e058e4b';
 import { showSuccess, showError, showWarning, showInfo, setButtonLoading } from './notificaciones.js?v=a2dfb905a6';
-import { debugLog, esEmailValido, esDominioDesechable } from './utils.js?v=7e1398d254';
+import { debugLog, esEmailValido, esDominioDesechable } from './utils.js?v=6fc6bda81b';
 import { calcularFortalezaPassword, NIVEL_MIN_PASSWORD } from './password-strength.js?v=c634a73551';
 
 /**

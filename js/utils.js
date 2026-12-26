@@ -291,39 +291,64 @@ export function cuandoLibre(fn, esperaMax = 2500) {
 }
 
 // ============================================
-// URL DE CLOUDINARY CON TRANSFORMACIONES (1080p, WebP, calidad optimizada)
+// URL DE IMAGEN CON VARIANTES (R2 + legado Cloudinary)
 // ============================================
+// El backend (services/storageService.js) guarda cada imagen en R2 como un juego
+// de WebP con el mismo prefijo y distinto ancho:
+//   https://cdn.../obras/<uuid>-144.webp ... <uuid>-1440.webp
+// La URL que llega en los datos suele ser la variante canónica (-1080.webp /
+// -400.webp). Aquí se cambia el sufijo por la variante más cercana al ancho pedido.
+// Mientras dure la migración, si la URL es antigua de Cloudinary se sigue usando
+// la transformación w_<ancho>,c_limit,f_auto,q_auto:good como antes.
+const R2_VARIANTES = [144, 256, 400, 600, 800, 1080, 1440];
+const R2_VARIANTE_RE = /-(144|256|400|600|800|1080|1440)\.webp$/;
+
 /**
- * Inserta parámetros de transformación en una URL de Cloudinary.
- * @param {string} url - URL original de Cloudinary
+ * Devuelve la URL de una imagen al ancho pedido.
+ * - URL de R2 con sufijo -<ancho>.webp: cambia el sufijo a la variante adecuada.
+ * - URL antigua de Cloudinary: inserta la transformación de siempre.
+ * - Otra URL (iconos locales, etc.): se devuelve tal cual.
+ *
+ * @param {string} url - URL original guardada en el backend
  * @param {number} width - Ancho deseado (default 1080)
  * @returns {string} URL transformada
  */
 export function cloudinaryUrl(url, width = 1080) {
     if (!url) return '';
-    const parts = url.split('/upload/');
-    if (parts.length !== 2) return url;
+    const s = String(url);
+    if (R2_VARIANTE_RE.test(s)) {
+        const elegida = R2_VARIANTES.find((v) => v >= width) || R2_VARIANTES[R2_VARIANTES.length - 1];
+        return s.replace(R2_VARIANTE_RE, `-${elegida}.webp`);
+    }
+    const parts = s.split('/upload/');
+    if (parts.length !== 2) return s;
     return `${parts[0]}/upload/w_${width},c_limit,f_auto,q_auto:good/${parts[1]}`;
 }
 
 /**
- * Arma el `srcset` de una imagen de Cloudinary con VARIOS anchos, para que el navegador
+ * Arma el `srcset` de una imagen con VARIOS anchos, para que el navegador
  * baje solo el que necesita.
  *
- * POR QUÉ HACE FALTA: `cloudinaryUrl` pide 1080px por defecto, y como casi ninguna llamada
- * pasaba ancho, TODO se pedía a 1080: la tarjeta de la galería (hueco de hasta 500px) y
- * hasta los avatares de 36px. Con `srcset` el navegador elige: en un móvil de pantalla
- * densa (3x) pide el grande, y en un escritorio normal el pequeño. La diferencia se nota
- * en datos y en tiempo, sobre todo en los avatares.
+ * POR QUÉ HACE FALTA: sin srcset casi todo se pedía a 1080: la tarjeta de la
+ * galería (hueco de hasta 500px) y hasta los avatares de 36px. Con `srcset` el
+ * navegador elige: en un móvil de pantalla densa (3x) pide el grande, y en un
+ * escritorio normal el pequeño. La diferencia se nota en datos y en tiempo.
  *
- * @param {string} url  URL original (la de Cloudinary, sin transformar)
+ * @param {string} url  URL original (R2 con sufijo de variante, o Cloudinary sin transformar)
  * @param {number[]} anchos  los anchos a ofrecer, de menor a mayor
- * @returns {string} el valor del atributo `srcset` (vacío si la URL no es de Cloudinary)
+ * @returns {string} el valor del atributo `srcset` (vacío si la URL no admite variantes)
  */
 export function srcsetCloudinary(url, anchos) {
-    if (!url || url.indexOf('/upload/') === -1) return '';
-    return anchos.map((w) => `${cloudinaryUrl(url, w)} ${w}w`).join(', ');
+    if (!url) return '';
+    const s = String(url);
+    if (!R2_VARIANTE_RE.test(s) && s.indexOf('/upload/') === -1) return '';
+    return anchos.map((w) => `${cloudinaryUrl(s, w)} ${w}w`).join(', ');
 }
+
+// Nombres nuevos (preferidos a partir de la migración a R2). Se mantienen los
+// nombres antiguos exportados para no romper imports existentes.
+export const mediaUrl = cloudinaryUrl;
+export const srcsetMedia = srcsetCloudinary;
 
 // ============================================
 // VALIDACIÓN DE EMAIL (compartida con registro y cambio de email)

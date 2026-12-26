@@ -3,11 +3,11 @@
 // Panel del artista: CRUD, formulario de obra, previsualización de imágenes,
 // accordions del formulario y progress indicator.
 
-import { ARTISTA_KEY, apiRequest } from './config.js?v=9fb3a38a38';
-import { token, artistaActual } from './auth.js?v=a90ece1c17';
-import { cargarMisObras, guardarObra, eliminarObra } from './panel.js?v=f50bbd5ffe';
+import { ARTISTA_KEY, apiRequest } from './config.js?v=8607a9bc88';
+import { token, artistaActual } from './auth.js?v=794e058e4b';
+import { cargarMisObras, guardarObra, eliminarObra } from './panel.js?v=a4d60d6c7f';
 import { showSuccess, showError, showWarning, showInfo, showConfirm, setButtonLoading } from './notificaciones.js?v=a2dfb905a6';
-import { decodeHTMLEntities, decodificarObra, errorDeImagen, escapeHtml, mostrarErrores, debugLog, cloudinaryUrl } from './utils.js?v=7e1398d254';
+import { decodeHTMLEntities, decodificarObra, errorDeImagen, escapeHtml, mostrarErrores, debugLog, cloudinaryUrl } from './utils.js?v=6fc6bda81b';
 
 /**
  * Un campo del formulario que tiene `.value`: los `[data-required="true"]` del editor son

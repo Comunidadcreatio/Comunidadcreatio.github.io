@@ -3,13 +3,13 @@
 // Navegación entre secciones, transiciones, toggle de galería/panel/perfil/cuenta,
 // y modo grid de la galería.
 
-import { cargarGaleria, mostrarGaleria } from './galeria.js?v=a015b2940b';
-import { renderEtiquetasCarrusel, resetEtiquetas } from './etiquetas.js?v=30c1ba1be6';
-import { artistaActual, token, esArtista } from './auth.js?v=a90ece1c17';
-import { actualizarPerfilUI, verPerfilUsuario, actualizarEstadisticas, activarTabCavents } from './perfil.js?v=ae0aefa37c';
-import { confirmarDescartarCambios } from './panel-ui.js?v=cec7f5e2d9';
+import { cargarGaleria, mostrarGaleria } from './galeria.js?v=0170ee5bce';
+import { renderEtiquetasCarrusel, resetEtiquetas } from './etiquetas.js?v=a1c008ba49';
+import { artistaActual, token, esArtista } from './auth.js?v=794e058e4b';
+import { actualizarPerfilUI, verPerfilUsuario, actualizarEstadisticas, activarTabCavents } from './perfil.js?v=3f160888c1';
+import { confirmarDescartarCambios } from './panel-ui.js?v=65051f6c6c';
 import { cerrarOverlaysFlotantes } from './overlays.js?v=b94e8d4301';
-import { debugLog } from './utils.js?v=7e1398d254';
+import { debugLog } from './utils.js?v=6fc6bda81b';
 
 // Variable de control para el modo de galería: 0=oculta, 1=vista normal, 2=vista grid
 export let galeriaModo = 0;

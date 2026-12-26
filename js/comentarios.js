@@ -1,8 +1,8 @@
 // @ts-check
 // js/comentarios.js
 // Drawer de comentarios — se desliza desde la parte inferior.
-import { apiRequest, ARTISTA_KEY } from './config.js?v=9fb3a38a38';
-import { renderText, safeImgUrl, srcsetCloudinary, cloudinaryUrl } from './utils.js?v=7e1398d254';
+import { apiRequest, ARTISTA_KEY } from './config.js?v=8607a9bc88';
+import { renderText, safeImgUrl, srcsetCloudinary, cloudinaryUrl } from './utils.js?v=6fc6bda81b';
 // Bloqueo del scroll del fondo, COMPARTIDO con el modal de descripción: si los
 // dos estan abiertos a la vez, cerrar uno no debe descongelar el fondo.
 import { bloquearFondo, liberarFondo } from './bloqueo-fondo.js?v=4464d46b67';

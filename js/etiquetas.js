@@ -4,8 +4,8 @@
 // Se muestra entre el buscador y el grid: cada etiqueta en un chip de color
 // con un contador de apariciones. Selección MÚLTIPLE (AND): cada etiqueta
 // activa muestra una "x"; el grid se filtra en vivo con las seleccionadas.
-import { getObrasGrid, filtrarGridPorEtiqueta } from './galeria.js?v=a015b2940b';
-import { escapeHtml, normalizarTexto, desplazarA } from './utils.js?v=7e1398d254';
+import { getObrasGrid, filtrarGridPorEtiqueta } from './galeria.js?v=0170ee5bce';
+import { escapeHtml, normalizarTexto, desplazarA } from './utils.js?v=6fc6bda81b';
 
 // Paleta de colores para los chips (cada etiqueta un color distinto)
 const PALETA = [

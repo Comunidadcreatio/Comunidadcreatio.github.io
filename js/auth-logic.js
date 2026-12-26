@@ -1,16 +1,16 @@
 // @ts-check
 // js/auth-logic.js - Lógica de autenticación para la página separada
 
-import { login, register } from './auth.js?v=a90ece1c17';
-import { ARTISTA_KEY, apiRequest } from './config.js?v=9fb3a38a38';
+import { login, register } from './auth.js?v=794e058e4b';
+import { ARTISTA_KEY, apiRequest } from './config.js?v=8607a9bc88';
 import { showSuccess, showError, showWarning, showInfo, setButtonLoading, showConfirmChoice } from './notificaciones.js?v=a2dfb905a6';
-import { mostrarErrores, debounce, debugLog } from './utils.js?v=7e1398d254';
+import { mostrarErrores, debounce, debugLog } from './utils.js?v=6fc6bda81b';
 import { setupDarkModeToggle } from './theme.js?v=f024ca3802'; // v67
 import {
     biometriaDisponible, biometriaRegistrada, haySesionGuardada, obtenerIdentidadUsuario,
     guardarSesionEnDispositivo, borrarSesionGuardada,
     obtenerCredencialesRecordadas, desbloquearConBiometria, limpiarOlvidoExplicito
-} from './biometric-login.js?v=a01f12326d';
+} from './biometric-login.js?v=69fa867f4e';
 import { initCustomSelect } from './custom-select.js?v=6f849e0816';
 
 // ============================================
