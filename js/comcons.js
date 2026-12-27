@@ -2527,12 +2527,13 @@ function htmlPasoComprobante() {
             <label class="comcons-pago-archivo" id="comcons-pago-archivo-zona">
                 <input type="file" name="comprobante" id="comcons-pago-archivo-input" accept="image/*" required>
                 <span class="comcons-pago-archivo-icono" aria-hidden="true">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"></path><path d="m7 9 5-5 5 5"></path><path d="M4 16v2.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V16"></path></svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"></path><path d="m7 9 5-5 5 5"></path><path d="M4 16v2.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V16"></path></svg>
                 </span>
                 <span class="comcons-pago-archivo-texto">
-                    <strong>Adjuntar comprobante *</strong>
+                    <strong>Sube tu comprobante de pago</strong>
                     <small>Toca para seleccionar una imagen</small>
                 </span>
+                <span class="comcons-pago-archivo-cta" aria-hidden="true">Seleccionar imagen</span>
                 <span class="comcons-pago-archivo-listo hidden" id="comcons-pago-archivo-listo">
                     <span class="comcons-pago-archivo-listo-icono" aria-hidden="true">
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
@@ -2549,35 +2550,10 @@ function htmlPasoComprobante() {
                 <span>Quitar imagen</span>
             </button>
             <div class="comcons-form-msg" role="alert" aria-live="polite"></div>
-            <div class="comcons-pago-guia">
-                <div class="comcons-pago-guia-item">
-                    <span class="comcons-pago-guia-icono" aria-hidden="true">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="m21 15-5-5L5 21"></path></svg>
-                    </span>
-                    <div>
-                        <strong>Que se vea claro</strong>
-                        <span>Verifica que se lean el monto, la referencia y la fecha.</span>
-                    </div>
-                </div>
-                <div class="comcons-pago-guia-item">
-                    <span class="comcons-pago-guia-icono" aria-hidden="true">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2.5"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg>
-                    </span>
-                    <div>
-                        <strong>Pago seguro</strong>
-                        <span>Tus datos se usan solo para verificar el pago.</span>
-                    </div>
-                </div>
-                <div class="comcons-pago-guia-item">
-                    <span class="comcons-pago-guia-icono" aria-hidden="true">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.4 8.2-8 9-4.6-.8-8-4-8-9V6z"></path><path d="m9 12 2 2 4-4"></path></svg>
-                    </span>
-                    <div>
-                        <strong>Formatos permitidos</strong>
-                        <span>JPG, PNG, WEBP, GIF, AVIF o HEIC · máximo 10 MB.</span>
-                    </div>
-                </div>
-            </div>
+            <p class="comcons-pago-nota-discreta">
+                <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2.5"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg>
+                <span>Uso exclusivo para verificar tu pago · JPG, PNG o WEBP · máx. 10 MB</span>
+            </p>
             <div class="comcons-pago-footer">
                 <button type="submit" class="comcons-btn comcons-btn-primario comcons-pago-btn">
                     <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
@@ -2795,7 +2771,7 @@ function crearModalPagoBase() {
             if (listo) listo.classList.add('hidden');
             if (quitar) quitar.classList.add('hidden');
             const tituloArchivo = overlay.querySelector('#comcons-pago-archivo-zona .comcons-pago-archivo-texto strong');
-            if (tituloArchivo) tituloArchivo.textContent = 'Adjuntar comprobante *';
+            if (tituloArchivo) tituloArchivo.textContent = 'Sube tu comprobante de pago';
             if (pagoModal.previewUrl) { try { URL.revokeObjectURL(pagoModal.previewUrl); } catch (e) { /* noop */ } }
             pagoModal.previewUrl = null;
             const msg = overlay.querySelector('#comcons-modal-form-pago .comcons-form-msg');
@@ -2933,7 +2909,7 @@ function crearModalPagoBase() {
             if (nombre) nombre.textContent = 'Archivo adjuntado';
             if (listo) listo.classList.add('hidden');
             if (quitar) quitar.classList.add('hidden');
-            if (tituloArchivo) tituloArchivo.textContent = 'Adjuntar comprobante *';
+            if (tituloArchivo) tituloArchivo.textContent = 'Sube tu comprobante de pago';
         };
         if (!file) { resetear(); return; }
         if (file.size > 10 * 1024 * 1024) {

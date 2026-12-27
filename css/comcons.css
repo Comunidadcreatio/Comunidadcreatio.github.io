@@ -6774,3 +6774,279 @@ body.comcons-modal-abierto {
         font-size: 13px;
     }
 }
+
+/* ==============================================
+   PASO 9: el cuadro de subida es el protagonista
+   ============================================== */
+.comcons-pago-archivo {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 238px;
+    padding: 28px 20px;
+    border: 1.5px dashed var(--color-gray-300);
+    border-radius: 22px;
+    background:
+        radial-gradient(120% 90% at 50% 0%, rgba(245, 197, 66, 0.14), transparent 62%),
+        linear-gradient(180deg, var(--color-gray-50), var(--color-bg));
+    text-align: center;
+    cursor: pointer;
+    overflow: hidden;
+    isolation: isolate;
+    -webkit-tap-highlight-color: transparent;
+    transition: border-color 180ms ease, transform 160ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 200ms ease;
+}
+
+.comcons-pago-archivo::before {
+    content: '';
+    position: absolute;
+    inset: -30%;
+    z-index: -1;
+    background: radial-gradient(closest-side, rgba(245, 197, 66, 0.16), transparent 72%);
+    opacity: 0.75;
+    animation: comconsSubidaAura 5.2s ease-in-out infinite;
+    pointer-events: none;
+}
+
+.comcons-pago-archivo:active {
+    transform: scale(0.992);
+}
+
+.comcons-pago-archivo:focus-within {
+    border-color: var(--color-ink);
+}
+
+.comcons-pago-archivo-icono {
+    position: relative;
+    width: 64px;
+    height: 64px;
+    border-radius: 20px;
+    border: none;
+    background: var(--color-ink);
+    color: var(--color-bg);
+    box-shadow: 0 12px 26px -14px rgba(0, 0, 0, 0.55);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1;
+    animation: comconsSubidaFlotar 3.6s ease-in-out infinite;
+}
+
+.comcons-pago-archivo-icono::before,
+.comcons-pago-archivo-icono::after {
+    content: '';
+    position: absolute;
+    inset: -7px;
+    border-radius: 27px;
+    border: 1px solid var(--color-ink);
+    opacity: 0;
+    animation: comconsSubidaOnda 3.4s ease-out infinite;
+    pointer-events: none;
+}
+
+.comcons-pago-archivo-icono::after {
+    animation-delay: 1.7s;
+}
+
+.comcons-pago-archivo-icono svg {
+    width: 27px;
+    height: 27px;
+    display: block;
+}
+
+.comcons-pago-archivo-texto {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    pointer-events: none;
+}
+
+.comcons-pago-archivo-texto strong {
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: var(--color-ink);
+}
+
+.comcons-pago-archivo-texto small {
+    font-family: 'Nunito', sans-serif;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--color-text-muted);
+}
+
+.comcons-pago-archivo-cta {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 38px;
+    padding: 0 20px;
+    border-radius: 999px;
+    background: var(--color-ink);
+    color: var(--color-bg);
+    font-family: 'Nunito', sans-serif;
+    font-size: 11.5px;
+    font-weight: 800;
+    box-shadow: 0 10px 22px -14px rgba(0, 0, 0, 0.5);
+    pointer-events: none;
+    transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1), opacity 140ms ease;
+}
+
+.comcons-pago-archivo:active .comcons-pago-archivo-cta {
+    transform: scale(0.96);
+}
+
+.comcons-pago-archivo:not(.con-archivo) .comcons-pago-archivo-nombre {
+    display: none;
+}
+
+.comcons-pago-archivo.con-archivo {
+    min-height: 124px;
+    padding: 16px;
+    align-items: stretch;
+    border-style: solid;
+    border-color: rgba(22, 163, 74, 0.38);
+    background: rgba(22, 163, 74, 0.07);
+    animation: comconsListoCard 360ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.comcons-pago-archivo.con-archivo::before {
+    display: none;
+}
+
+.comcons-pago-archivo.con-archivo .comcons-pago-archivo-icono,
+.comcons-pago-archivo.con-archivo .comcons-pago-archivo-texto,
+.comcons-pago-archivo.con-archivo .comcons-pago-archivo-cta {
+    display: none;
+}
+
+.comcons-pago-archivo-listo-icono {
+    width: 48px;
+    height: 48px;
+    flex: 0 0 48px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: rgba(22, 163, 74, 0.14);
+    border: 1px solid rgba(22, 163, 74, 0.28);
+    color: #15803d;
+    animation: comconsListoPop 430ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.comcons-pago-archivo-listo-copy strong {
+    font-size: 15px;
+}
+
+.comcons-pago-archivo-listo-copy small {
+    font-size: 9.5px;
+}
+
+/* Nota inferior muy discreta */
+.comcons-pago-nota-discreta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    margin: 2px 0 0;
+    padding: 0 4px;
+    text-align: center;
+    font-family: 'Nunito', sans-serif;
+    font-size: 8.5px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--color-text-muted);
+    opacity: 0.65;
+}
+
+.comcons-pago-nota-discreta svg {
+    flex-shrink: 0;
+    display: block;
+}
+
+@keyframes comconsSubidaAura {
+    0%, 100% { transform: scale(0.92); opacity: 0.5; }
+    50% { transform: scale(1.06); opacity: 0.85; }
+}
+
+@keyframes comconsSubidaFlotar {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+}
+
+@keyframes comconsSubidaOnda {
+    0% { transform: scale(0.86); opacity: 0.26; }
+    70%, 100% { transform: scale(1.38); opacity: 0; }
+}
+
+@keyframes comconsListoCard {
+    from { opacity: 0; transform: scale(0.985); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes comconsListoPop {
+    0% { opacity: 0; transform: scale(0.55); }
+    70% { transform: scale(1.08); }
+    100% { opacity: 1; transform: scale(1); }
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .comcons-pago-archivo:hover {
+        border-color: var(--color-ink);
+        box-shadow: 0 18px 40px -30px rgba(0, 0, 0, 0.5);
+    }
+    .comcons-pago-archivo:hover .comcons-pago-archivo-cta {
+        transform: scale(1.03);
+    }
+}
+
+@media (max-width: 600px) {
+    .comcons-pago-archivo {
+        min-height: 218px;
+        padding: 24px 16px;
+        border-radius: 18px;
+    }
+    .comcons-pago-archivo-icono {
+        width: 58px;
+        height: 58px;
+        border-radius: 18px;
+    }
+    .comcons-pago-archivo-icono svg {
+        width: 24px;
+        height: 24px;
+    }
+    .comcons-pago-archivo-texto strong {
+        font-size: 14px;
+    }
+    .comcons-pago-archivo.con-archivo {
+        min-height: 112px;
+        padding: 13px;
+    }
+    .comcons-pago-nota-discreta {
+        font-size: 8px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .comcons-pago-archivo::before,
+    .comcons-pago-archivo-icono,
+    .comcons-pago-archivo-icono::before,
+    .comcons-pago-archivo-icono::after,
+    .comcons-pago-archivo.con-archivo,
+    .comcons-pago-archivo-listo-icono {
+        animation: none;
+    }
+    .comcons-pago-archivo,
+    .comcons-pago-archivo-cta {
+        transition: none;
+    }
+}
