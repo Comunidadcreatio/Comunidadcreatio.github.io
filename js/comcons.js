@@ -2070,8 +2070,7 @@ function htmlPasoPago() {
             ? `<div class="comcons-aviso advertencia">${escapeHtml(datos.error)}</div>`
             : `<div class="comcons-pago-datos">${datos.filas.join('')}</div>${datos.tasaNota ? `<div class="comcons-pago-tasa-nota">${escapeHtml(datos.tasaNota)}</div>` : ''}`}
         ${m.instrucciones ? `<div class="comcons-pago-instrucciones">${textoConSaltos(m.instrucciones)}</div>` : ''}
-        <div class="comcons-pago-footer comcons-pago-footer-doble">
-            <button type="button" class="comcons-btn comcons-btn-secundario" data-comcons-modal-atras>← Atrás</button>
+        <div class="comcons-pago-footer">
             <button type="button" class="comcons-btn comcons-btn-primario comcons-pago-btn" data-comcons-modal-yapague${datos.error ? ' disabled' : ''}>Ya pagué</button>
         </div>`;
 }
@@ -2113,8 +2112,7 @@ function htmlPasoBanco() {
                 <input type="text" id="comcons-pago-banco-otro" maxlength="100" placeholder="Ej: Banco Mi Banco" value="${escapeHtml(modal.bancoOtro || '')}" autocomplete="off">
             </label>
         </div>
-        <div class="comcons-pago-footer comcons-pago-footer-doble">
-            <button type="button" class="comcons-btn comcons-btn-secundario" data-comcons-modal-atras>← Atrás</button>
+        <div class="comcons-pago-footer">
             <button type="button" class="comcons-btn comcons-btn-primario comcons-pago-btn" data-comcons-modal-banco-continuar${puedeContinuar ? '' : ' disabled'}>Continuar</button>
         </div>`;
 }
@@ -2151,8 +2149,7 @@ function htmlPasoNumero() {
             </label>
             <p class="comcons-ayuda">Puedes escribirlo con o sin guiones. Formatos: 0412-1234567 o +58 412-1234567.</p>
             <div class="comcons-form-msg" role="alert" aria-live="polite"></div>
-            <div class="comcons-pago-footer comcons-pago-footer-doble">
-                <button type="button" class="comcons-btn comcons-btn-secundario" data-comcons-modal-atras>← Atrás</button>
+            <div class="comcons-pago-footer">
                 <button type="submit" class="comcons-btn comcons-btn-primario comcons-pago-btn">Continuar</button>
             </div>
         </form>`;
@@ -2180,8 +2177,7 @@ function htmlPasoCuenta() {
                 <input name="cuenta" id="comcons-pago-cuenta" type="text" autocomplete="off" maxlength="150" placeholder="${placeholder}" value="${escapeHtml(modal.cuenta || '')}">
             </label>
             <div class="comcons-form-msg" role="alert" aria-live="polite"></div>
-            <div class="comcons-pago-footer comcons-pago-footer-doble">
-                <button type="button" class="comcons-btn comcons-btn-secundario" data-comcons-modal-atras>← Atrás</button>
+            <div class="comcons-pago-footer">
                 <button type="submit" class="comcons-btn comcons-btn-primario comcons-pago-btn">Continuar</button>
             </div>
         </form>`;
@@ -2233,8 +2229,7 @@ function htmlPasoComprobante() {
             </label>
             <p class="comcons-ayuda">Formatos: JPG, PNG, WEBP, GIF, AVIF, HEIC.</p>
             <div class="comcons-form-msg" role="alert" aria-live="polite"></div>
-            <div class="comcons-pago-footer comcons-pago-footer-doble">
-                <button type="button" class="comcons-btn comcons-btn-secundario" data-comcons-modal-atras>← Atrás</button>
+            <div class="comcons-pago-footer">
                 <button type="submit" class="comcons-btn comcons-btn-primario comcons-pago-btn">Enviar comprobante</button>
             </div>
         </form>`;
@@ -2358,11 +2353,15 @@ function crearModalPagoBase() {
     overlay.innerHTML = `
         <div class="comcons-pago-sheet" role="dialog" aria-modal="true" aria-labelledby="comcons-pago-titulo">
             <div class="comcons-pago-top">
-                <button type="button" class="comcons-pago-volver hidden" id="comcons-pago-volver" aria-label="Volver al paso anterior">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"></path><path d="m12 19-7-7 7-7"></path></svg>
-                </button>
                 <span class="comcons-pago-paso" id="comcons-pago-indicador"></span>
-                <button type="button" class="comcons-pago-cerrar" id="comcons-pago-cerrar" aria-label="Cerrar">✕</button>
+                <div class="comcons-pago-acciones-top">
+                    <button type="button" class="comcons-pago-volver hidden" id="comcons-pago-volver" aria-label="Volver al paso anterior">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"></path><path d="m12 19-7-7 7-7"></path></svg>
+                    </button>
+                    <button type="button" class="comcons-pago-cerrar" id="comcons-pago-cerrar" aria-label="Cerrar">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+                    </button>
+                </div>
             </div>
             <div class="comcons-pago-progreso hidden" id="comcons-pago-progreso" aria-hidden="true"><span></span></div>
             <div class="comcons-pago-cuerpo" id="comcons-pago-cuerpo"></div>
@@ -2401,7 +2400,6 @@ function crearModalPagoBase() {
         }
         const yaPague = t.closest('[data-comcons-modal-yapague]');
         if (yaPague && pagoModal) { iniciarProcesandoPago(); return; }
-        if (t.closest('[data-comcons-modal-atras]')) { retrocederPasoPago(); return; }
         const bancoBtn = t.closest('[data-comcons-modal-banco]');
         if (bancoBtn && pagoModal) {
             const banco = bancoBtn.getAttribute('data-comcons-modal-banco');
