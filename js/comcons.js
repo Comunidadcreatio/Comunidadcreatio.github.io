@@ -2032,14 +2032,14 @@ function filasDatosPago(metodo, c, m, tasa) {
         if (m.pago_movil_rif) filas.push({ label: 'RIF', valor: m.pago_movil_rif });
         if (m.pago_movil_telefono) filas.push({ label: 'Teléfono', valor: m.pago_movil_telefono });
         if (m.pago_movil_banco) filas.push({ label: 'Banco', valor: m.pago_movil_banco });
-        filas.push({ label: 'Monto', valor: montoBs + ' Bs', destacado: true, sub: 'Cambio oficial: 1$ = ' + tasaFmt + ' Bs' });
+        filas.push({ label: 'Monto', valor: montoBs + ' Bs', destacado: true, sub: '1$ = ' + tasaFmt + ' Bs' });
     } else if (metodo === 'transferencia') {
         if (!montoBs) return { filas: [], error: 'No se pudo obtener la tasa oficial del dólar para calcular el monto en bolívares. Intenta más tarde o elige otro método.' };
         if (m.transferencia_titular) filas.push({ label: 'Titular', valor: m.transferencia_titular });
         if (m.transferencia_rif) filas.push({ label: 'RIF', valor: m.transferencia_rif });
         if (m.transferencia_cuenta) filas.push({ label: 'Cuenta', valor: m.transferencia_cuenta });
         if (m.transferencia_banco) filas.push({ label: 'Banco', valor: m.transferencia_banco });
-        filas.push({ label: 'Monto', valor: montoBs + ' Bs', destacado: true, sub: 'Cambio oficial: 1$ = ' + tasaFmt + ' Bs' });
+        filas.push({ label: 'Monto', valor: montoBs + ' Bs', destacado: true, sub: '1$ = ' + tasaFmt + ' Bs' });
     } else if (metodo === 'binance') {
         if (m.binance_id) filas.push({ label: 'ID / usuario', valor: m.binance_id });
         if (m.binance_usdt_red) filas.push({ label: 'Red', valor: m.binance_usdt_red });
@@ -2068,7 +2068,7 @@ function htmlPasoPago() {
             <strong class="comcons-pago-precio">${escapeHtml(formatearUSD(c.precio_inscripcion_centavos))}</strong>
         </div>
         <h3 id="comcons-pago-titulo" class="comcons-pago-titulo">Realiza el pago</h3>
-        <p class="comcons-pago-sub">Copia los datos y haz la ${esPre ? 'preinscripción' : 'inscripción'} por <strong>${escapeHtml(formatearUSD(c.precio_inscripcion_centavos))}</strong>. Cuando termines, toca “Ya pagué”.</p>
+        <p class="comcons-pago-sub">Copia los datos, realiza la transacción en tu banco de preferencia y cuando termines, toca el botón.</p>
         ${datos.error
             ? `<div class="comcons-aviso advertencia">${escapeHtml(datos.error)}</div>`
             : `<div class="comcons-pago-datos">${datos.filas.map(datoPagoHTML).join('')}</div>

@@ -5042,3 +5042,83 @@ body.comcons-modal-abierto {
         transition: none;
     }
 }
+
+/* ==============================================
+   PASO PAGO: tarjetas por fila con más aire interno
+   ============================================== */
+.comcons-pago-datos {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding: 0;
+    border: none;
+    background: transparent;
+}
+
+.comcons-pago-dato,
+.comcons-pago-dato.destacado {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 14px 16px;
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    border-radius: 14px;
+    background: var(--color-bg);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+}
+
+.comcons-pago-dato.destacado {
+    padding: 15px 16px;
+    background: var(--color-gray-50);
+    border-color: var(--color-border-soft, var(--color-gray-200));
+}
+
+.comcons-pago-dato-label {
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    line-height: 1.2;
+}
+
+.comcons-pago-dato-valor {
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1.35;
+    color: var(--color-ink);
+    overflow-wrap: anywhere;
+}
+
+.comcons-pago-dato.destacado .comcons-pago-dato-valor {
+    font-size: 21px;
+    font-weight: 900;
+    letter-spacing: -0.015em;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+}
+
+.comcons-pago-dato-sub {
+    margin-top: 1px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 9.5px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--color-text-muted);
+    opacity: 0.9;
+}
+
+@media (max-width: 600px) {
+    .comcons-pago-datos {
+        gap: 8px;
+    }
+    .comcons-pago-dato,
+    .comcons-pago-dato.destacado {
+        padding: 12px 14px;
+        gap: 3px;
+    }
+    .comcons-pago-dato.destacado {
+        padding: 13px 14px;
+    }
+}
