@@ -3353,3 +3353,203 @@ body.comcons-modal-abierto {
         padding: 12px 2px;
     }
 }
+
+/* ==============================================
+   CHECKOUT A PANTALLA COMPLETA (cada paso ocupa toda la pantalla)
+   ============================================== */
+.comcons-pago-overlay {
+    display: block;
+    padding: 0;
+    background: var(--color-bg);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+.comcons-pago-sheet {
+    width: 100%;
+    max-width: none;
+    height: 100vh;
+    height: 100dvh;
+    max-height: none;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    background: var(--color-bg);
+    animation: comconsPagoPantalla 220ms ease-out;
+}
+
+@keyframes comconsPagoPantalla {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.comcons-pago-top {
+    padding: calc(14px + env(safe-area-inset-top, 0px)) 20px 6px;
+}
+
+.comcons-pago-cerrar {
+    width: 38px;
+    height: 38px;
+    font-size: 15px;
+}
+
+.comcons-pago-progreso {
+    height: 3px;
+    margin: 0 20px 18px;
+}
+
+.comcons-pago-cuerpo {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 6px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+    gap: 16px;
+}
+
+.comcons-pago-titulo {
+    font-size: 23px;
+    line-height: 1.2;
+}
+
+.comcons-pago-sub {
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.comcons-pago-opciones,
+.comcons-pago-bancos {
+    flex: 0 0 auto;
+}
+
+.comcons-pago-opcion {
+    padding: 16px 2px;
+}
+
+.comcons-pago-opcion-texto strong {
+    font-size: 15.5px;
+}
+
+.comcons-pago-opcion-texto small {
+    font-size: 12px;
+}
+
+.comcons-pago-bancos .comcons-pago-opcion {
+    padding: 14px 2px;
+}
+
+.comcons-pago-opcion-check {
+    width: 24px;
+    height: 24px;
+    font-size: 12px;
+}
+
+.comcons-pago-dato {
+    padding: 14px 2px;
+}
+
+.comcons-pago-dato-label {
+    font-size: 10.5px;
+}
+
+.comcons-pago-dato-valor {
+    font-size: 15px;
+}
+
+.comcons-pago-copiar {
+    padding: 7px 11px;
+    font-size: 11.5px;
+}
+
+.comcons-pago-tasa-nota {
+    font-size: 11.5px;
+}
+
+.comcons-pago-instrucciones {
+    font-size: 12.5px;
+}
+
+.comcons-pago-cuerpo .comcons-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    flex: 1;
+}
+
+.comcons-pago-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    margin-top: auto;
+    padding: 12px 0 calc(8px + env(safe-area-inset-bottom, 0px));
+    background: var(--color-bg);
+}
+
+.comcons-pago-footer .comcons-btn {
+    min-height: 52px;
+    font-size: 15px;
+}
+
+.comcons-pago-procesando {
+    flex: 1;
+    min-height: 55dvh;
+}
+
+.comcons-pago-exito {
+    flex: 1;
+    justify-content: center;
+    padding-bottom: 12px;
+}
+
+.comcons-pago-exito-icono {
+    width: 74px;
+    height: 74px;
+}
+
+.comcons-pago-cargando {
+    flex: 1;
+    min-height: 55dvh;
+}
+
+@media (max-width: 600px) {
+    .comcons-pago-sheet {
+        width: 100%;
+        max-width: none;
+        height: 100vh;
+        height: 100dvh;
+        max-height: none;
+        border-radius: 0;
+        border: none;
+        padding-bottom: 0;
+    }
+    .comcons-pago-top {
+        padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 4px;
+    }
+    .comcons-pago-progreso {
+        margin: 0 16px 14px;
+    }
+    .comcons-pago-cuerpo {
+        padding: 4px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+        gap: 14px;
+    }
+    .comcons-pago-titulo {
+        font-size: 22px;
+    }
+}
+
+@media (min-width: 900px) {
+    .comcons-pago-top,
+    .comcons-pago-progreso,
+    .comcons-pago-cuerpo {
+        width: 100%;
+        max-width: 760px;
+        margin-left: auto;
+        margin-right: auto;
+        box-sizing: border-box;
+    }
+    .comcons-pago-top {
+        padding-top: 28px;
+    }
+    .comcons-pago-cuerpo {
+        padding-top: 10px;
+    }
+}
