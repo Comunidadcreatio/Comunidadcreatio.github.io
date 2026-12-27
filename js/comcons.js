@@ -1865,18 +1865,22 @@ function copiarYFeedback(btn) {
     });
 }
 
-function datoCopiableHTML(label, valorVisible, valorCopiar, claseExtra) {
+function datoPagoHTML(fila) {
     return `
-        <div class="comcons-pago-dato${claseExtra ? ' ' + claseExtra : ''}">
-            <div class="comcons-pago-dato-texto">
-                <span class="comcons-pago-dato-label">${escapeHtml(label)}</span>
-                <strong class="comcons-pago-dato-valor">${escapeHtml(valorVisible)}</strong>
-            </div>
-            <button type="button" class="comcons-pago-copiar" data-comcons-copy="${escapeHtml(String(valorCopiar != null ? valorCopiar : valorVisible))}" aria-label="Copiar ${escapeHtml(label)}">
-                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-                <span>Copiar</span>
-            </button>
+        <div class="comcons-pago-dato${fila.destacado ? ' destacado' : ''}">
+            <span class="comcons-pago-dato-label">${escapeHtml(fila.label)}</span>
+            <strong class="comcons-pago-dato-valor">${escapeHtml(fila.valor)}</strong>
+            ${fila.sub ? `<small class="comcons-pago-dato-sub">${escapeHtml(fila.sub)}</small>` : ''}
         </div>`;
+}
+
+function textoCopiarDatosPago(metodo, filas) {
+    const lineas = ['Datos de pago · ' + metodoEtiqueta(metodo)];
+    filas.forEach((fila) => {
+        lineas.push(fila.label + ': ' + fila.valor);
+        if (fila.sub) lineas.push(fila.sub);
+    });
+    return lineas.join('\n');
 }
 
 function normalizarTelefonoLocal(valor) {
@@ -2020,34 +2024,32 @@ function montoPagoTexto(modal, incluirBs) {
 function filasDatosPago(metodo, c, m, tasa) {
     const precioUSD = Number(c.precio_inscripcion_centavos || 0) / 100;
     const montoBs = tasa > 0 ? formatearBolivares(precioUSD * tasa) : null;
+    const tasaFmt = tasa > 0 ? formatearBolivares(tasa) : null;
     const filas = [];
-    let tasaNota = '';
     if (metodo === 'pago_movil') {
-        if (!montoBs) return { filas: [], tasaNota: '', error: 'No se pudo obtener la tasa oficial del dólar para calcular el monto en bolívares. Intenta más tarde o elige otro método.' };
-        filas.push(datoCopiableHTML('Monto a pagar', montoBs + ' Bs', montoBs, 'destacado'));
-        if (m.pago_movil_banco) filas.push(datoCopiableHTML('Banco', m.pago_movil_banco, m.pago_movil_banco));
-        if (m.pago_movil_telefono) filas.push(datoCopiableHTML('Teléfono', m.pago_movil_telefono, m.pago_movil_telefono));
-        if (m.pago_movil_rif) filas.push(datoCopiableHTML('RIF', m.pago_movil_rif, m.pago_movil_rif));
-        if (m.pago_movil_titular) filas.push(datoCopiableHTML('Titular', m.pago_movil_titular, m.pago_movil_titular));
-        tasaNota = 'Tasa BCV: 1$ = ' + formatearBolivares(tasa) + ' Bs';
+        if (!montoBs) return { filas: [], error: 'No se pudo obtener la tasa oficial del dólar para calcular el monto en bolívares. Intenta más tarde o elige otro método.' };
+        if (m.pago_movil_titular) filas.push({ label: 'Titular', valor: m.pago_movil_titular });
+        if (m.pago_movil_rif) filas.push({ label: 'RIF', valor: m.pago_movil_rif });
+        if (m.pago_movil_telefono) filas.push({ label: 'Teléfono', valor: m.pago_movil_telefono });
+        if (m.pago_movil_banco) filas.push({ label: 'Banco', valor: m.pago_movil_banco });
+        filas.push({ label: 'Monto', valor: montoBs + ' Bs', destacado: true, sub: 'Cambio oficial: 1$ = ' + tasaFmt + ' Bs' });
     } else if (metodo === 'transferencia') {
-        if (!montoBs) return { filas: [], tasaNota: '', error: 'No se pudo obtener la tasa oficial del dólar para calcular el monto en bolívares. Intenta más tarde o elige otro método.' };
-        filas.push(datoCopiableHTML('Monto a transferir', montoBs + ' Bs', montoBs, 'destacado'));
-        if (m.transferencia_banco) filas.push(datoCopiableHTML('Banco', m.transferencia_banco, m.transferencia_banco));
-        if (m.transferencia_cuenta) filas.push(datoCopiableHTML('Cuenta', m.transferencia_cuenta, m.transferencia_cuenta));
-        if (m.transferencia_titular) filas.push(datoCopiableHTML('Titular', m.transferencia_titular, m.transferencia_titular));
-        if (m.transferencia_rif) filas.push(datoCopiableHTML('RIF', m.transferencia_rif, m.transferencia_rif));
-        tasaNota = 'Tasa BCV: 1$ = ' + formatearBolivares(tasa) + ' Bs';
+        if (!montoBs) return { filas: [], error: 'No se pudo obtener la tasa oficial del dólar para calcular el monto en bolívares. Intenta más tarde o elige otro método.' };
+        if (m.transferencia_titular) filas.push({ label: 'Titular', valor: m.transferencia_titular });
+        if (m.transferencia_rif) filas.push({ label: 'RIF', valor: m.transferencia_rif });
+        if (m.transferencia_cuenta) filas.push({ label: 'Cuenta', valor: m.transferencia_cuenta });
+        if (m.transferencia_banco) filas.push({ label: 'Banco', valor: m.transferencia_banco });
+        filas.push({ label: 'Monto', valor: montoBs + ' Bs', destacado: true, sub: 'Cambio oficial: 1$ = ' + tasaFmt + ' Bs' });
     } else if (metodo === 'binance') {
-        filas.push(datoCopiableHTML('Monto a pagar', precioUSD.toFixed(2) + ' USDT', precioUSD.toFixed(2), 'destacado'));
-        if (m.binance_id) filas.push(datoCopiableHTML('ID / usuario', m.binance_id, m.binance_id));
-        if (m.binance_usdt_red) filas.push(datoCopiableHTML('Red', m.binance_usdt_red, m.binance_usdt_red));
+        if (m.binance_id) filas.push({ label: 'ID / usuario', valor: m.binance_id });
+        if (m.binance_usdt_red) filas.push({ label: 'Red', valor: m.binance_usdt_red });
+        filas.push({ label: 'Monto', valor: precioUSD.toFixed(2) + ' USDT', destacado: true });
     } else if (metodo === 'paypal') {
-        filas.push(datoCopiableHTML('Monto a pagar', precioUSD.toFixed(2) + ' USD', precioUSD.toFixed(2), 'destacado'));
-        if (m.paypal_correo) filas.push(datoCopiableHTML('Correo PayPal', m.paypal_correo, m.paypal_correo));
-        if (m.paypal_enlace) filas.push(datoCopiableHTML('Enlace de pago', m.paypal_enlace, m.paypal_enlace));
+        if (m.paypal_correo) filas.push({ label: 'Correo PayPal', valor: m.paypal_correo });
+        if (m.paypal_enlace) filas.push({ label: 'Enlace de pago', valor: m.paypal_enlace });
+        filas.push({ label: 'Monto', valor: precioUSD.toFixed(2) + ' USD', destacado: true });
     }
-    return { filas, tasaNota, error: null };
+    return { filas, error: null };
 }
 
 function htmlPasoPago() {
@@ -2059,16 +2061,21 @@ function htmlPasoPago() {
     const tasa = Number(modal.tasa || 0);
     const datos = filasDatosPago(metodo, c, m, tasa);
     const esPre = !!c.preinscripcion_abierta && !c.inscripcion_abierta;
+    const textoCopia = datos.error ? '' : textoCopiarDatosPago(metodo, datos.filas);
     return `
         <div class="comcons-pago-meta">
             <span class="comcons-pago-chip">${escapeHtml(metodoEtiqueta(metodo))}</span>
             <strong class="comcons-pago-precio">${escapeHtml(formatearUSD(c.precio_inscripcion_centavos))}</strong>
         </div>
         <h3 id="comcons-pago-titulo" class="comcons-pago-titulo">Realiza el pago</h3>
-        <p class="comcons-pago-sub">Copia los datos y haz la ${esPre ? 'preinscripción' : 'inscripción'} por <strong>${escapeHtml(montoPagoTexto(modal, true))}</strong>. Cuando termines, toca “Ya pagué”.</p>
+        <p class="comcons-pago-sub">Copia los datos y haz la ${esPre ? 'preinscripción' : 'inscripción'} por <strong>${escapeHtml(formatearUSD(c.precio_inscripcion_centavos))}</strong>. Cuando termines, toca “Ya pagué”.</p>
         ${datos.error
             ? `<div class="comcons-aviso advertencia">${escapeHtml(datos.error)}</div>`
-            : `<div class="comcons-pago-datos">${datos.filas.join('')}</div>${datos.tasaNota ? `<div class="comcons-pago-tasa-nota">${escapeHtml(datos.tasaNota)}</div>` : ''}`}
+            : `<div class="comcons-pago-datos">${datos.filas.map(datoPagoHTML).join('')}</div>
+               <button type="button" class="comcons-pago-copiar-todo" data-comcons-copy="${escapeHtml(textoCopia)}" aria-label="Copiar todos los datos de pago">
+                   <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                   <span>Copiar todos los datos</span>
+               </button>`}
         ${m.instrucciones ? `<div class="comcons-pago-instrucciones">${textoConSaltos(m.instrucciones)}</div>` : ''}
         <div class="comcons-pago-footer">
             <button type="button" class="comcons-btn comcons-btn-primario comcons-pago-btn" data-comcons-modal-yapague${datos.error ? ' disabled' : ''}>Ya pagué</button>
