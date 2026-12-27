@@ -11,7 +11,7 @@ const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
 const FILTROS = [
     ['todos', 'Todos'],
-    ['abierto', 'Inscripciones abiertas'],
+    ['abierto', 'Abiertos'],
     ['proximo', 'Próximos'],
     ['en_juicio', 'En juicio'],
     ['finalizado', 'Finalizados']
@@ -140,8 +140,27 @@ function cancelarPreloaderComcons() {
     }
 }
 
+function ocultarTabsComcons() {
+    const tabs = document.getElementById('comcons-tabs');
+    if (tabs) tabs.classList.add('hidden');
+}
+
+function pintarTabsComcons() {
+    const tabs = document.getElementById('comcons-tabs');
+    if (!tabs) return;
+    // Una sola fila de pestañas rectangulares, pegada debajo del header y
+    // dividida por líneas simples; se resalta la activa con una línea inferior.
+    tabs.innerHTML = '<div class="comcons-tabs-inner">' + FILTROS.map(([id, label]) =>
+        `<button type="button" class="comcons-tab${filtroFase === id ? ' activo' : ''}" data-comcons-filtro="${id}"` +
+        (id === 'abierto' ? ' title="Inscripciones abiertas"' : '') +
+        ` aria-pressed="${filtroFase === id}">${label}</button>`
+    ).join('') + '</div>';
+    tabs.classList.remove('hidden');
+}
+
 function mostrarPreloaderComcons() {
     cancelarPreloaderComcons();
+    ocultarTabsComcons();
     const cont = document.getElementById('comcons-vista');
     if (!cont) return;
     cont.innerHTML = htmlPreloaderComcons();
@@ -269,6 +288,7 @@ async function renderLista() {
     cancelarPreloaderComcons();
     vista = 'lista';
     concursoActualId = null;
+    pintarTabsComcons();
     const cont = document.getElementById('comcons-vista');
     if (!cont) return;
     cont.innerHTML = '<div class="comcons-cargando">Cargando concursos…</div>';
@@ -287,15 +307,13 @@ async function renderLista() {
     }
     const concursos = Array.isArray(res.comcons) ? res.comcons : [];
     const visibles = filtroFase === 'todos' ? concursos : concursos.filter((c) => c.fase === filtroFase);
-    let html = '<div class="comcons-filtros">' + FILTROS.map(([id, label]) =>
-        `<button type="button" class="comcons-filtro${filtroFase === id ? ' activo' : ''}" data-comcons-filtro="${id}">${label}</button>`
-    ).join('') + '</div>';
+    let html = '';
     if (!visibles.length) {
-        html += `<div class="comcons-vacio">${concursos.length
+        html = `<div class="comcons-vacio">${concursos.length
             ? 'No hay concursos en este filtro.'
             : (adminEs ? 'Aún no hay concursos publicados. Crea el primero desde el Panel admin.' : 'Aún no hay concursos publicados. Vuelve pronto.')}</div>`;
     } else {
-        html += '<div class="comcons-grid">' + visibles.map(tarjetaConcursoHTML).join('') + '</div>';
+        html = '<div class="comcons-grid">' + visibles.map(tarjetaConcursoHTML).join('') + '</div>';
     }
     cont.innerHTML = html;
 }
@@ -604,6 +622,7 @@ function bindFormObra(form, comconId) {
 
 async function renderDetalle(id, opciones = {}) {
     cancelarPreloaderComcons();
+    ocultarTabsComcons();
     vista = 'detalle';
     concursoActualId = id;
     actualizarBotonAdmin();
@@ -792,6 +811,7 @@ function mostrarAvisoAdmin(cont, texto, tipo) {
 
 function renderAdmin() {
     cancelarPreloaderComcons();
+    ocultarTabsComcons();
     vista = 'admin';
     actualizarBotonAdmin();
     const cont = document.getElementById('comcons-vista');

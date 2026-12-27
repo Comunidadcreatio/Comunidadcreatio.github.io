@@ -39,10 +39,88 @@
 .comcons-wrap {
     max-width: 920px;
     margin: 0 auto;
-    padding: 76px 16px calc(96px + env(safe-area-inset-bottom, 0px));
+    padding: 14px 16px calc(96px + env(safe-area-inset-bottom, 0px));
     box-sizing: border-box;
     font-family: 'Nunito', sans-serif;
     color: var(--color-ink);
+}
+
+/* ==============================================
+   PESTAÑAS DE FILTRO (una sola fila, rectangulares,
+   pegadas justo debajo del header; líneas simples)
+   ============================================== */
+.comcons-tabs {
+    position: sticky;
+    top: calc(64px + var(--status-bar-height, 24px));
+    z-index: 60;
+    width: 100%;
+    box-sizing: border-box;
+    background: var(--color-bg);
+    border-bottom: 1px solid var(--color-border-soft, var(--color-gray-200));
+}
+
+.comcons-tabs.hidden {
+    display: none;
+}
+
+.comcons-tabs-inner {
+    display: flex;
+    align-items: stretch;
+    max-width: 920px;
+    margin: 0 auto;
+    box-sizing: border-box;
+}
+
+.comcons-tab {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 11px 6px;
+    border: none;
+    border-right: 1px solid var(--color-border-soft, var(--color-gray-200));
+    border-radius: 0;
+    background: transparent;
+    color: var(--color-text-muted);
+    font-family: 'Nunito', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color 0.15s ease, background 0.15s ease;
+}
+
+.comcons-tab:first-child {
+    border-left: 1px solid var(--color-border-soft, var(--color-gray-200));
+}
+
+.comcons-tab:last-child {
+    border-right: 1px solid var(--color-border-soft, var(--color-gray-200));
+}
+
+.comcons-tab:hover {
+    color: var(--color-ink);
+    background: var(--color-gray-50);
+}
+
+.comcons-tab.activo {
+    color: var(--color-ink);
+    font-weight: 800;
+    background: var(--color-gray-50);
+    box-shadow: inset 0 -2px 0 var(--color-ink);
+}
+
+@media (max-width: 768px) {
+    .comcons-tabs {
+        top: calc(60px + var(--status-bar-height, 24px));
+    }
+}
+
+@media (max-width: 380px) {
+    .comcons-tab {
+        font-size: 11px;
+        padding: 10px 3px;
+    }
 }
 
 .comcons-cabecera {
