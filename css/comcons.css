@@ -6151,3 +6151,21 @@ body.comcons-modal-abierto {
         transition: none;
     }
 }
+
+/* ==============================================
+   ESPACIO INFERIOR PARA QUE LA ÚLTIMA TARJETA DEL RESUMEN
+   NO QUEDE CORTADA POR EL PIE FIJO
+   ============================================== */
+.comcons-pago-cuerpo {
+    padding-bottom: calc(144px + env(safe-area-inset-bottom, 0px));
+}
+
+.comcons-pago-resumen-datos {
+    padding-bottom: 10px;
+}
+
+@media (max-width: 600px) {
+    .comcons-pago-cuerpo {
+        padding-bottom: calc(136px + env(safe-area-inset-bottom, 0px));
+    }
+}
