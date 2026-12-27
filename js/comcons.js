@@ -5,6 +5,7 @@ import { apiRequest, API_BASE_URL, getAuthToken, cerrarSesionLocal } from './con
 import { artistaActual, esArtista } from './auth.js?v=00ee6a34fb';
 import { debugLog, escapeHtml, cloudinaryUrl, safeImgUrl } from './utils.js?v=6fc6bda81b';
 import { cambiarSeccion, encontrarSeccionActual, actualizarVisibilidadIconosHeader } from './galeria-ui.js?v=9c9e7cc80b';
+import { showWarning, showError } from './notificaciones.js?v=a2dfb905a6';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -255,6 +256,11 @@ function setMsg(el, tipo, texto) {
     if (!el) return;
     el.className = 'comcons-form-msg ' + (tipo || '');
     el.textContent = texto || '';
+}
+
+function alertaValidacionPago(mensaje, tipo) {
+    if (tipo === 'error') showError(mensaje);
+    else showWarning(mensaje);
 }
 
 function mensajeError(err, fallback) {
@@ -2953,13 +2959,13 @@ function crearModalPagoBase() {
         if (file.size > 10 * 1024 * 1024) {
             t.value = '';
             resetear();
-            if (msg) setMsg(msg, 'error', 'El comprobante supera el máximo de 10 MB.');
+            alertaValidacionPago('El comprobante supera el máximo de 10 MB.');
             return;
         }
         if (file.type && !file.type.startsWith('image/')) {
             t.value = '';
             resetear();
-            if (msg) setMsg(msg, 'error', 'El comprobante debe ser una imagen.');
+            alertaValidacionPago('El comprobante debe ser una imagen.');
             return;
         }
         if (msg) setMsg(msg, '', '');
@@ -2981,7 +2987,7 @@ function crearModalPagoBase() {
             const digitos = normalizarNumeroNacional(input ? input.value : '');
             if (!numeroNacionalValido(digitos)) {
                 if (campo) campo.classList.add('error');
-                setMsg(msg, 'error', 'Ingresa un número válido de 10 dígitos (ej. 412 123 4567).');
+                alertaValidacionPago('Ingresa un número válido de 10 dígitos (ej. 412 123 4567).');
                 if (input) input.focus();
                 return;
             }
@@ -3000,7 +3006,7 @@ function crearModalPagoBase() {
             if (!cuentaValida(valor, pagoModal.metodo)) {
                 const campo = form.querySelector('#comcons-pago-cuenta-campo');
                 if (campo) campo.classList.add('error');
-                setMsg(msg, 'error', pagoModal.metodo === 'paypal'
+                alertaValidacionPago(pagoModal.metodo === 'paypal'
                     ? 'Ingresa un correo de PayPal válido.'
                     : 'Ingresa un ID o correo de Binance válido, sin espacios.');
                 if (input) input.focus();
@@ -3020,7 +3026,7 @@ function crearModalPagoBase() {
             if (input) input.value = valor;
             if (!referenciaValida(valor, pagoModal.metodo)) {
                 if (campo) campo.classList.add('error');
-                setMsg(msg, 'error', esMetodoBancario(pagoModal.metodo)
+                alertaValidacionPago(esMetodoBancario(pagoModal.metodo)
                     ? 'La referencia debe tener solo números (mínimo 3 dígitos).'
                     : 'La referencia debe tener solo letras y números, sin espacios (mínimo 4).');
                 if (input) input.focus();
@@ -3039,7 +3045,7 @@ function crearModalPagoBase() {
             const valor = formatearMontoInput(input || document.createElement('input'), pagoModal.metodo);
             if (!valor || !montoValido(valor)) {
                 if (campo) campo.classList.add('error');
-                setMsg(msg, 'error', 'Ingresa el monto exacto que pagaste (solo números).');
+                alertaValidacionPago('Ingresa el monto exacto que pagaste (solo números).');
                 if (input) input.focus();
                 return;
             }
@@ -3056,7 +3062,7 @@ function crearModalPagoBase() {
             if (!esFechaPagoValida(valor)) {
                 if (campo) campo.classList.add('error');
                 cerrarCalendarioFechaModal(overlay);
-                setMsg(msg, 'error', 'Selecciona una fecha válida desde el calendario. No puede ser futura.');
+                alertaValidacionPago('Selecciona una fecha válida desde el calendario. No puede ser futura.');
                 return;
             }
             pagoModal.paso = 'resumen';
@@ -3108,28 +3114,28 @@ async function enviarComprobanteModal(form) {
     const btn = form.querySelector('button[type="submit"]');
     const fileInput = form.querySelector('input[name="comprobante"]');
     if (!pagoModal.referenciaDatos || pagoModal.referenciaDatos.length < 3) {
-        setMsg(msg, 'error', 'Falta el número de referencia del pago.');
+        alertaValidacionPago('Falta el número de referencia del pago.');
         return;
     }
     if (!pagoModal.montoPagado) {
-        setMsg(msg, 'error', 'Falta el monto exacto pagado.');
+        alertaValidacionPago('Falta el monto exacto pagado.');
         return;
     }
     if (!esFechaPagoValida(pagoModal.fechaPago)) {
-        setMsg(msg, 'error', 'Falta la fecha en que realizaste el pago.');
+        alertaValidacionPago('Falta la fecha en que realizaste el pago.');
         return;
     }
     if (!fileInput || !fileInput.files || !fileInput.files[0]) {
-        setMsg(msg, 'error', 'Debes adjuntar la imagen del comprobante de pago.');
+        alertaValidacionPago('Debes adjuntar la imagen del comprobante de pago.');
         return;
     }
     const archivo = fileInput.files[0];
     if (archivo.size > 10 * 1024 * 1024) {
-        setMsg(msg, 'error', 'El comprobante supera el máximo de 10 MB.');
+        alertaValidacionPago('El comprobante supera el máximo de 10 MB.');
         return;
     }
     if (archivo.type && !archivo.type.startsWith('image/')) {
-        setMsg(msg, 'error', 'El comprobante debe ser una imagen.');
+        alertaValidacionPago('El comprobante debe ser una imagen.');
         return;
     }
     const fd = new FormData();
@@ -3145,7 +3151,7 @@ async function enviarComprobanteModal(form) {
     pagoModal.enviando = true;
     const textoOriginal = btn ? btn.textContent : '';
     if (btn) { btn.disabled = true; btn.textContent = 'Finalizando…'; }
-    setMsg(msg, 'info', '');
+    if (msg) setMsg(msg, '', '');
     mostrarOverlayVerificandoPago();
     const inicio = Date.now();
     try {
@@ -3164,7 +3170,7 @@ async function enviarComprobanteModal(form) {
     } catch (err) {
         pagoModal.enviando = false;
         quitarOverlayVerificandoPago();
-        setMsg(msg, 'error', mensajeError(err, 'No se pudo enviar el comprobante.'));
+        alertaValidacionPago(mensajeError(err, 'No se pudo enviar el comprobante.'), 'error');
         if (btn) { btn.disabled = false; btn.textContent = textoOriginal || 'Finalizar'; }
     }
 }
