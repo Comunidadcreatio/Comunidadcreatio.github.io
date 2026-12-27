@@ -3,10 +3,10 @@
 // Navegación entre secciones, transiciones, toggle de galería/panel/perfil/cuenta,
 // y modo grid de la galería.
 
-import { cargarGaleria, mostrarGaleria } from './galeria.js?v=0ef629caf8';
-import { renderEtiquetasCarrusel, resetEtiquetas } from './etiquetas.js?v=24ae473782';
+import { cargarGaleria, mostrarGaleria } from './galeria.js?v=a037036b75';
+import { renderEtiquetasCarrusel, resetEtiquetas } from './etiquetas.js?v=209b9d19b4';
 import { artistaActual, token, esArtista } from './auth.js?v=00ee6a34fb';
-import { actualizarPerfilUI, verPerfilUsuario, actualizarEstadisticas, activarTabCavents } from './perfil.js?v=5d5ab412ad';
+import { actualizarPerfilUI, verPerfilUsuario, actualizarEstadisticas, activarTabCavents } from './perfil.js?v=6e29d0244c';
 import { confirmarDescartarCambios } from './panel-ui.js?v=d150a4b8a4';
 import { cerrarOverlaysFlotantes } from './overlays.js?v=b94e8d4301';
 import { debugLog, decodeHTMLEntities } from './utils.js?v=6fc6bda81b';
@@ -106,6 +106,8 @@ function switchSection(sectionSaliente, sectionEntrante, callback) {
     actualizarVisibilidadIconosHeader(sectionEntrante);
     actualizarEstadoNavButtons();
     isTransitioning = false;
+    // Avisa a los módulos que cargan datos al entrar en su sección (Comcons).
+    document.dispatchEvent(new CustomEvent('seccion-cambiada', { detail: { seccion: sectionEntrante.id } }));
     if (callback) callback();
 }
 

@@ -9,7 +9,7 @@ import { showError, showSuccess, showInfo, setButtonLoading } from './notificaci
 import { escapeHtml, debugLog, cloudinaryUrl, safeImgUrl, srcsetCloudinary, cuandoLibre, decodeHTMLEntities } from './utils.js?v=6fc6bda81b';
 // Mismo tracking de vistas que la galería (mismo URL versionado → un solo
 // módulo en memoria; el hash lo mantiene scripts/bump-version.js)
-import { setupViewTracking } from './galeria.js?v=0ef629caf8';
+import { setupViewTracking } from './galeria.js?v=a037036b75';
 import { cerrarOverlaysFlotantes } from './overlays.js?v=b94e8d4301';
 
 export const AVATAR_DEFAULT = 'iconos/avatar-default.svg';
@@ -442,6 +442,10 @@ export async function refrescarPerfilDesdeServidor() {
             if (artistaActual) {
                 artistaActual.foto_perfil = res.artista.foto_perfil || artistaActual.foto_perfil || '';
                 if (res.artista.nombre_real) artistaActual.nombre_real = res.artista.nombre_real;
+                if (typeof res.artista.es_admin === 'boolean') artistaActual.es_admin = res.artista.es_admin;
+                if (res.artista.comcons != null) artistaActual.comcons = res.artista.comcons;
+                if (res.artista.problogs != null) artistaActual.problogs = res.artista.problogs;
+                if (res.artista.cavents != null) artistaActual.cavents = res.artista.cavents;
                 try {
                     localStorage.setItem(ARTISTA_KEY, JSON.stringify(artistaActual));
                 } catch (e) { /* noop */ }
@@ -934,7 +938,12 @@ async function cargarContenidoTab(tab) {
             detail: { contenedor: content, autorId: perfilExternoId || null }
         }));
     } else if (tab === 'comcons') {
-        content.innerHTML = '<p style="text-align:center;color:var(--color-text-muted);padding:20px;">Comcons — próximamente</p>';
+        // El pintado real vive en comcons.js (mismo patrón que Problogs: evento
+        // para no crear un ciclo de módulos).
+        content.innerHTML = '<div class="comcons-cargando">Cargando Comcons…</div>';
+        document.dispatchEvent(new CustomEvent('perfil:comcons', {
+            detail: { contenedor: content, autorId: perfilExternoId || null }
+        }));
     }
 }
 

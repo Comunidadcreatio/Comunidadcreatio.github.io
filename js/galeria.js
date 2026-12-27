@@ -489,6 +489,14 @@ function crearObraCard(obra) {
             ${estado ? `<span class="obra-estado-badge" style="--estado-color:${estadoColor};--estado-texto:${textoLegibleSobre(estadoColor)}">${escapeHtml(estadoLimpio)}</span>` : ''}
         </div>` : '';
 
+    // Etiqueta de concurso: la obra participa en un Comcon (backend devuelve
+    // comcon_id/comcon_titulo al hacer JOIN con comcons).
+    const comconTitulo = (obra.comcon_titulo || '').trim();
+    const comconHTML = comconTitulo ? `
+        <div class="obra-comcon-chip" title="Obra participante en un Comcon">
+            <span class="obra-comcon-chip-texto">Participa en: ${escapeHtml(comconTitulo)}</span>
+        </div>` : '';
+
     card.innerHTML = `
         <div class="obra-card-inner">
             <!-- Header: avatar + nombre artista | título marquee | precio -->
@@ -502,6 +510,7 @@ function crearObraCard(obra) {
                 </div>
                 <span class="obra-precio-top">$${precio}</span>
             </div>
+            ${comconHTML}
 
             <!-- Franja 1 (técnica/año/soporte/dimensiones) + Franja 2 (marcos/conservación/firma) -->
             ${metaBarHTML}
