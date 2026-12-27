@@ -2555,3 +2555,24 @@ body.comcons-modo-lista-activo main {
         animation: none;
     }
 }
+
+/* Enlace "Ver descripción" justo debajo de las etiquetas de la tarjeta. */
+.comcons-hero-cabecera .comcons-hero-enlace-descripcion {
+    margin-top: 2px;
+    font-size: 10.5px;
+    color: rgba(255, 255, 255, 0.72);
+}
+
+.comcons-hero-cabecera .comcons-hero-enlace-descripcion:hover {
+    color: #fff;
+}
+
+#comcons-descripcion {
+    scroll-margin-top: calc(64px + var(--status-bar-height, 24px) + 20px);
+}
+
+@media (max-width: 768px) {
+    #comcons-descripcion {
+        scroll-margin-top: calc(60px + var(--status-bar-height, 24px) + 20px);
+    }
+}
