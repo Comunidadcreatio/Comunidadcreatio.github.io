@@ -7718,3 +7718,46 @@ body.comcons-modal-abierto .notification {
         animation-duration: 1.6s;
     }
 }
+
+/* ==============================================
+   BOTÓN EN VERIFICACIÓN: reloj de arena animado y brillo suave
+   ============================================== */
+.comcons-hero-card .comcons-btn-estado.comcons-btn-estado-verificacion {
+    background: linear-gradient(135deg, rgba(245, 197, 66, 0.26), rgba(245, 197, 66, 0.10));
+    border-color: rgba(245, 197, 66, 0.60);
+    color: #fff3c4;
+    box-shadow: 0 10px 26px -16px rgba(245, 197, 66, 0.50);
+    animation: comconsEstadoGlow 3.2s ease-in-out infinite;
+}
+
+.comcons-hero-card .comcons-btn-estado-verificacion .comcons-estado-icono svg {
+    animation: comconsRelojArena 3s ease-in-out infinite;
+    transform-origin: 50% 50%;
+}
+
+.comcons-estado-hero.comcons-estado-verificacion .comcons-estado-icono svg {
+    animation: comconsRelojArena 3s ease-in-out infinite;
+    transform-origin: 50% 50%;
+}
+
+@keyframes comconsRelojArena {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    42% { transform: translateY(-1px) rotate(-7deg); }
+    58% { transform: translateY(-1px) rotate(7deg); }
+    75% { transform: translateY(0) rotate(0deg); }
+}
+
+@keyframes comconsEstadoGlow {
+    0%, 100% { box-shadow: 0 10px 26px -16px rgba(245, 197, 66, 0.42); }
+    50% { box-shadow: 0 12px 30px -14px rgba(245, 197, 66, 0.74); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .comcons-hero-card .comcons-btn-estado.comcons-btn-estado-verificacion {
+        animation: none;
+    }
+    .comcons-hero-card .comcons-btn-estado-verificacion .comcons-estado-icono svg,
+    .comcons-estado-hero.comcons-estado-verificacion .comcons-estado-icono svg {
+        animation: none;
+    }
+}

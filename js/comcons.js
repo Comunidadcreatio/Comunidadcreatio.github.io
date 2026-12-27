@@ -209,12 +209,22 @@ function estadoInscripcionEtiqueta(estado) {
     }
 }
 
+function iconoRelojArenaHTML() {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+        + '<path d="M7 3h10M7 21h10"></path>'
+        + '<path d="M8 3v3.5c0 2.1 1.6 3.8 4 5.5-2.4 1.7-4 3.4-4 5.5V21"></path>'
+        + '<path d="M16 3v3.5c0 2.1-1.6 3.8-4 5.5 2.4 1.7 4 3.4 4 5.5V21"></path>'
+        + '<path d="M10 5.6h4c0 1.4-.9 2.6-2 3.2-1.1-.6-2-1.8-2-3.2z" fill="currentColor" stroke="none" opacity="0.38"></path>'
+        + '<path d="M10 18.4h4c0-1.4-.9-2.6-2-3.2-1.1.6-2 1.8-2 3.2z" fill="currentColor" stroke="none" opacity="0.26"></path>'
+        + '</svg>';
+}
+
 function estadoPagoCtaInfo(estado) {
     const svg = (inner) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
     const check = svg('<polyline points="20 6 9 17 4 12"></polyline>');
     switch (estado) {
         case 'pendiente_pago':
-            return { texto: 'En verificación', clase: 'verificacion', icono: '<span class="comcons-estado-spinner" aria-hidden="true"></span>' };
+            return { texto: 'En verificación', clase: 'verificacion', icono: iconoRelojArenaHTML() };
         case 'pago_confirmado':
             return { texto: 'Pago confirmado', clase: 'confirmado', icono: check };
         case 'completa':
@@ -1143,10 +1153,12 @@ async function renderDetalle(id, opciones = {}) {
                 ${comcon.descripcion ? `<div class="comcons-bloque" id="comcons-descripcion"><h3>Descripción</h3><p class="comcons-texto-largo">${textoConSaltos(comcon.descripcion)}</p></div>` : ''}
                 ${comcon.premios ? `<div class="comcons-bloque"><h3>Premios</h3><p class="comcons-texto-largo">${textoConSaltos(comcon.premios)}</p></div>` : ''}
                 ${comcon.bases ? `<div class="comcons-bloque" id="comcons-bases"><h3>Bases del concurso</h3><p class="comcons-texto-largo">${textoConSaltos(comcon.bases)}</p></div>` : ''}
-                <section class="comcons-panel" id="comcons-panel-inscripcion">
-                    <h3>Mi inscripción</h3>
-                    ${htmlPanelInscripcion(comcon, mi, metodos, esArtista())}
-                </section>
+                ${(mi && mi.estado === 'pago_confirmado' && comcon.inscripcion_abierta && esArtista()) ? `
+                    <section class="comcons-panel" id="comcons-panel-inscripcion">
+                        <h3>Subir mi obra</h3>
+                        <div class="comcons-aviso exito">Tu pago fue verificado. Ya puedes crear y enviar tu obra del concurso.</div>
+                        ${htmlFormularioObra(comcon)}
+                    </section>` : ''}
                 ${htmlParticipantes(participantes)}
             </article>`;
         cont.innerHTML = html;
@@ -3324,7 +3336,7 @@ function detalleEstadoPagoInfo(ins, concom) {
                 chip: 'En verificación',
                 titulo: 'Tu pago está en verificación',
                 texto: 'Estamos revisando los datos que enviaste. El estado cambiará cuando el administrador confirme que todo coincide.',
-                icono: '<span class="comcons-estado-spinner" aria-hidden="true"></span>',
+                icono: iconoRelojArenaHTML(),
                 clase: 'verificacion'
             };
         case 'pago_confirmado':
