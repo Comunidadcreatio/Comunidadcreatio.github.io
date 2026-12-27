@@ -1814,6 +1814,16 @@ function metodoConfigurado(metodo, m) {
     return false;
 }
 
+function iconoMetodoPago(metodo) {
+    const trazos = {
+        pago_movil: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"></rect><path d="M10.5 18.5h3"></path>',
+        transferencia: '<path d="M3 21h18"></path><path d="M5 21V10M19 21V10M9.5 21v-6h5v6"></path><path d="M3 10l9-6 9 6"></path>',
+        binance: '<circle cx="12" cy="12" r="9"></circle><path d="M12 7v10"></path><path d="M15 9.5c-.4-1.2-1.5-2-3-2-1.7 0-3 .9-3 2.2 0 1.4 1.2 1.9 3 2.3 1.8.4 3 1 3 2.4 0 1.3-1.3 2.2-3 2.2-1.5 0-2.6-.8-3-2"></path>',
+        paypal: '<rect x="3" y="6" width="18" height="13" rx="2.5"></rect><path d="M3 10h18"></path><path d="M7 15h3"></path>'
+    };
+    return `<svg class="comcons-pago-opcion-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${trazos[metodo] || ''}</svg>`;
+}
+
 async function copiarAlPortapapeles(texto) {
     try {
         if (navigator.clipboard && window.isSecureContext) {
@@ -1855,9 +1865,9 @@ function copiarYFeedback(btn) {
     });
 }
 
-function datoCopiableHTML(label, valorVisible, valorCopiar) {
+function datoCopiableHTML(label, valorVisible, valorCopiar, claseExtra) {
     return `
-        <div class="comcons-pago-dato">
+        <div class="comcons-pago-dato${claseExtra ? ' ' + claseExtra : ''}">
             <div class="comcons-pago-dato-texto">
                 <span class="comcons-pago-dato-label">${escapeHtml(label)}</span>
                 <strong class="comcons-pago-dato-valor">${escapeHtml(valorVisible)}</strong>
@@ -1867,6 +1877,16 @@ function datoCopiableHTML(label, valorVisible, valorCopiar) {
                 <span>Copiar</span>
             </button>
         </div>`;
+}
+
+function normalizarTelefonoLocal(valor) {
+    let s = String(valor || '').trim().replace(/[\s\-().]/g, '');
+    if (/^58\d{10}$/.test(s)) s = '+' + s;
+    return s;
+}
+
+function esTelefonoLocalValido(valor) {
+    return /^(?:\+58|0)4\d{9}$/.test(normalizarTelefonoLocal(valor));
 }
 
 function pasosModal(metodo) {
@@ -1879,6 +1899,25 @@ function pasosModal(metodo) {
     return pasos;
 }
 
+function pasoAnteriorModal(modal) {
+    if (!modal) return null;
+    const mapa = {
+        pago: 'metodo',
+        banco: 'pago',
+        numero: 'banco',
+        cuenta: 'pago',
+        comprobante: modal.metodo === 'pago_movil' ? 'numero' : (modal.metodo === 'transferencia' ? 'banco' : 'cuenta')
+    };
+    return mapa[modal.paso] || null;
+}
+
+function actualizarBotonVolverModal() {
+    const btn = document.getElementById('comcons-pago-volver');
+    if (!btn) return;
+    const mostrar = !!(pagoModal && !pagoModal.procesando && pasoAnteriorModal(pagoModal));
+    btn.classList.toggle('hidden', !mostrar);
+}
+
 function renderProgresoModal(paso) {
     const modal = pagoModal;
     const ind = document.getElementById('comcons-pago-indicador');
@@ -1889,12 +1928,14 @@ function renderProgresoModal(paso) {
     if (paso === 'exito') {
         ind.textContent = 'Pago enviado';
         if (fill) fill.style.width = '100%';
+        actualizarBotonVolverModal();
         return;
     }
     let idx = pasos.indexOf(paso);
     if (idx < 0) idx = 0;
     ind.textContent = 'Paso ' + (idx + 1) + ' de ' + pasos.length;
     if (fill) fill.style.width = Math.round(((idx + 1) / pasos.length) * 100) + '%';
+    actualizarBotonVolverModal();
 }
 
 function renderModalCargando() {
@@ -1903,6 +1944,8 @@ function renderModalCargando() {
     const body = document.getElementById('comcons-pago-cuerpo');
     if (ind) ind.textContent = 'Cargando…';
     if (bar) bar.classList.add('hidden');
+    const volver = document.getElementById('comcons-pago-volver');
+    if (volver) volver.classList.add('hidden');
     if (body) body.innerHTML = '<div class="comcons-pago-cargando"><span class="comcons-pago-spinner" aria-hidden="true"></span><span>Preparando la pasarela…</span></div>';
 }
 
@@ -1912,17 +1955,26 @@ function renderModalError(err) {
     const body = document.getElementById('comcons-pago-cuerpo');
     if (ind) ind.textContent = '';
     if (bar) bar.classList.add('hidden');
+    const volver = document.getElementById('comcons-pago-volver');
+    if (volver) volver.classList.add('hidden');
     if (!body) return;
     body.innerHTML = `<div class="comcons-pago-error">
+        <div class="comcons-pago-error-icono" aria-hidden="true">!</div>
+        <h3 class="comcons-pago-titulo">No pudimos abrir el pago</h3>
         <div class="comcons-aviso error">${escapeHtml(mensajeError(err, 'No se pudieron cargar los datos de pago.'))}</div>
-        <div class="comcons-pago-footer"><button type="button" class="comcons-btn comcons-btn-primario comcons-pago-btn" data-comcons-modal-cerrar>Cerrar</button></div>
+        <div class="comcons-pago-footer comcons-pago-footer-doble">
+            <button type="button" class="comcons-btn comcons-btn-secundario" data-comcons-modal-cerrar>Cerrar</button>
+            <button type="button" class="comcons-btn comcons-btn-primario comcons-pago-btn" data-comcons-modal-reintentar>Reintentar</button>
+        </div>
     </div>`;
 }
 
 function htmlPasoMetodo() {
     const modal = pagoModal;
     if (!modal) return '';
+    const c = modal.comcon || {};
     const m = modal.metodos || {};
+    const esPre = !!c.preinscripcion_abierta && !c.inscripcion_abierta;
     const opciones = [
         ['pago_movil', 'Pago Móvil', 'Pago desde tu banco en bolívares'],
         ['transferencia', 'Transferencia bancaria', 'Transferencia a cuenta bancaria'],
@@ -1933,6 +1985,7 @@ function htmlPasoMetodo() {
         const ok = metodoConfigurado(id, m);
         const sel = modal.metodo === id;
         return `<button type="button" class="comcons-pago-opcion${sel ? ' seleccionada' : ''}" data-comcons-modal-metodo="${id}"${ok ? '' : ' disabled'} aria-pressed="${sel}">
+            <span class="comcons-pago-opcion-icono">${iconoMetodoPago(id)}</span>
             <span class="comcons-pago-opcion-texto">
                 <strong>${label}</strong>
                 <small>${ok ? hint : 'No disponible por ahora'}</small>
@@ -1941,12 +1994,27 @@ function htmlPasoMetodo() {
         </button>`;
     }).join('');
     return `
+        <div class="comcons-pago-meta">
+            <span class="comcons-pago-chip">${esPre ? 'Preinscripción' : 'Inscripción'}</span>
+            <strong class="comcons-pago-precio">${escapeHtml(formatearUSD(c.precio_inscripcion_centavos))}</strong>
+        </div>
         <h3 id="comcons-pago-titulo" class="comcons-pago-titulo">¿Cómo quieres pagar?</h3>
-        <p class="comcons-pago-sub">Elige el método con el que harás la ${modal.comcon && modal.comcon.preinscripcion_abierta && !modal.comcon.inscripcion_abierta ? 'preinscripción' : 'inscripción'}.</p>
+        <p class="comcons-pago-sub">Elige el método con el que harás la ${esPre ? 'preinscripción' : 'inscripción'}.</p>
         <div class="comcons-pago-opciones">${filas}</div>
         <div class="comcons-pago-footer">
             <button type="button" class="comcons-btn comcons-btn-primario comcons-pago-btn" data-comcons-modal-continuar-metodo${modal.metodo ? '' : ' disabled'}>Continuar</button>
         </div>`;
+}
+
+function montoPagoTexto(modal, incluirBs) {
+    if (!modal || !modal.comcon) return '';
+    const precioUSD = Number(modal.comcon.precio_inscripcion_centavos || 0) / 100;
+    const tasa = Number(modal.tasa || 0);
+    if (modal.metodo === 'binance') return precioUSD.toFixed(2) + ' USDT';
+    if (modal.metodo === 'paypal') return precioUSD.toFixed(2) + ' USD';
+    const montoBs = tasa > 0 ? formatearBolivares(precioUSD * tasa) : null;
+    if (incluirBs === false) return montoBs ? montoBs + ' Bs' : formatearUSD(modal.comcon.precio_inscripcion_centavos);
+    return montoBs ? formatearUSD(modal.comcon.precio_inscripcion_centavos) + ' (≈ ' + montoBs + ' Bs)' : formatearUSD(modal.comcon.precio_inscripcion_centavos);
 }
 
 function filasDatosPago(metodo, c, m, tasa) {
@@ -1956,7 +2024,7 @@ function filasDatosPago(metodo, c, m, tasa) {
     let tasaNota = '';
     if (metodo === 'pago_movil') {
         if (!montoBs) return { filas: [], tasaNota: '', error: 'No se pudo obtener la tasa oficial del dólar para calcular el monto en bolívares. Intenta más tarde o elige otro método.' };
-        filas.push(datoCopiableHTML('Monto a pagar', montoBs + ' Bs', montoBs));
+        filas.push(datoCopiableHTML('Monto a pagar', montoBs + ' Bs', montoBs, 'destacado'));
         if (m.pago_movil_banco) filas.push(datoCopiableHTML('Banco', m.pago_movil_banco, m.pago_movil_banco));
         if (m.pago_movil_telefono) filas.push(datoCopiableHTML('Teléfono', m.pago_movil_telefono, m.pago_movil_telefono));
         if (m.pago_movil_rif) filas.push(datoCopiableHTML('RIF', m.pago_movil_rif, m.pago_movil_rif));
@@ -1964,18 +2032,18 @@ function filasDatosPago(metodo, c, m, tasa) {
         tasaNota = 'Tasa BCV: 1$ = ' + formatearBolivares(tasa) + ' Bs';
     } else if (metodo === 'transferencia') {
         if (!montoBs) return { filas: [], tasaNota: '', error: 'No se pudo obtener la tasa oficial del dólar para calcular el monto en bolívares. Intenta más tarde o elige otro método.' };
-        filas.push(datoCopiableHTML('Monto a transferir', montoBs + ' Bs', montoBs));
+        filas.push(datoCopiableHTML('Monto a transferir', montoBs + ' Bs', montoBs, 'destacado'));
         if (m.transferencia_banco) filas.push(datoCopiableHTML('Banco', m.transferencia_banco, m.transferencia_banco));
         if (m.transferencia_cuenta) filas.push(datoCopiableHTML('Cuenta', m.transferencia_cuenta, m.transferencia_cuenta));
         if (m.transferencia_titular) filas.push(datoCopiableHTML('Titular', m.transferencia_titular, m.transferencia_titular));
         if (m.transferencia_rif) filas.push(datoCopiableHTML('RIF', m.transferencia_rif, m.transferencia_rif));
         tasaNota = 'Tasa BCV: 1$ = ' + formatearBolivares(tasa) + ' Bs';
     } else if (metodo === 'binance') {
-        filas.push(datoCopiableHTML('Monto a pagar', precioUSD.toFixed(2) + ' USDT', precioUSD.toFixed(2)));
+        filas.push(datoCopiableHTML('Monto a pagar', precioUSD.toFixed(2) + ' USDT', precioUSD.toFixed(2), 'destacado'));
         if (m.binance_id) filas.push(datoCopiableHTML('ID / usuario', m.binance_id, m.binance_id));
         if (m.binance_usdt_red) filas.push(datoCopiableHTML('Red', m.binance_usdt_red, m.binance_usdt_red));
     } else if (metodo === 'paypal') {
-        filas.push(datoCopiableHTML('Monto a pagar', precioUSD.toFixed(2) + ' USD', precioUSD.toFixed(2)));
+        filas.push(datoCopiableHTML('Monto a pagar', precioUSD.toFixed(2) + ' USD', precioUSD.toFixed(2), 'destacado'));
         if (m.paypal_correo) filas.push(datoCopiableHTML('Correo PayPal', m.paypal_correo, m.paypal_correo));
         if (m.paypal_enlace) filas.push(datoCopiableHTML('Enlace de pago', m.paypal_enlace, m.paypal_enlace));
     }
@@ -1989,28 +2057,35 @@ function htmlPasoPago() {
     const m = modal.metodos || {};
     const metodo = modal.metodo || 'pago_movil';
     const tasa = Number(modal.tasa || 0);
-    const precioUSD = Number(c.precio_inscripcion_centavos || 0) / 100;
     const datos = filasDatosPago(metodo, c, m, tasa);
     const esPre = !!c.preinscripcion_abierta && !c.inscripcion_abierta;
-    const montoTexto = (metodo === 'pago_movil' || metodo === 'transferencia')
-        ? (tasa > 0 ? formatearBolivares(precioUSD * tasa) + ' Bs' : formatearUSD(c.precio_inscripcion_centavos))
-        : (metodo === 'binance' ? precioUSD.toFixed(2) + ' USDT' : precioUSD.toFixed(2) + ' USD');
     return `
+        <div class="comcons-pago-meta">
+            <span class="comcons-pago-chip">${escapeHtml(metodoEtiqueta(metodo))}</span>
+            <strong class="comcons-pago-precio">${escapeHtml(formatearUSD(c.precio_inscripcion_centavos))}</strong>
+        </div>
         <h3 id="comcons-pago-titulo" class="comcons-pago-titulo">Realiza el pago</h3>
-        <p class="comcons-pago-sub">${esPre ? 'Preinscripción' : 'Inscripción'} de <strong>${escapeHtml(formatearUSD(c.precio_inscripcion_centavos))}</strong> · ${escapeHtml(metodoEtiqueta(metodo))} · <strong>${escapeHtml(montoTexto)}</strong>. Copia los datos y haz la operación desde tu banco o billetera.</p>
+        <p class="comcons-pago-sub">Copia los datos y haz la ${esPre ? 'preinscripción' : 'inscripción'} por <strong>${escapeHtml(montoPagoTexto(modal, true))}</strong>. Cuando termines, toca “Ya pagué”.</p>
         ${datos.error
             ? `<div class="comcons-aviso advertencia">${escapeHtml(datos.error)}</div>`
             : `<div class="comcons-pago-datos">${datos.filas.join('')}</div>${datos.tasaNota ? `<div class="comcons-pago-tasa-nota">${escapeHtml(datos.tasaNota)}</div>` : ''}`}
         ${m.instrucciones ? `<div class="comcons-pago-instrucciones">${textoConSaltos(m.instrucciones)}</div>` : ''}
         <div class="comcons-pago-footer comcons-pago-footer-doble">
-            <button type="button" class="comcons-btn comcons-btn-secundario" data-comcons-modal-volver-metodo>← Método</button>
+            <button type="button" class="comcons-btn comcons-btn-secundario" data-comcons-modal-atras>← Atrás</button>
             <button type="button" class="comcons-btn comcons-btn-primario comcons-pago-btn" data-comcons-modal-yapague${datos.error ? ' disabled' : ''}>Ya pagué</button>
         </div>`;
+}
+
+function bancoOrigenPago() {
+    if (!pagoModal) return '';
+    if (pagoModal.banco === 'Otro banco') return String(pagoModal.bancoOtro || '').trim();
+    return String(pagoModal.banco || '').trim();
 }
 
 function htmlPasoBanco() {
     const modal = pagoModal;
     if (!modal) return '';
+    const esOtro = modal.banco === 'Otro banco';
     const filas = BANCOS_VE.map((banco) => {
         const sel = modal.banco === banco;
         return `<button type="button" class="comcons-pago-opcion${sel ? ' seleccionada' : ''}" data-comcons-modal-banco="${escapeHtml(banco)}" aria-pressed="${sel}">
@@ -2018,31 +2093,66 @@ function htmlPasoBanco() {
             <span class="comcons-pago-opcion-check" aria-hidden="true">✓</span>
         </button>`;
     }).join('');
+    const puedeContinuar = modal.banco && (modal.banco !== 'Otro banco' || String(modal.bancoOtro || '').trim().length >= 2);
     return `
+        <div class="comcons-pago-meta">
+            <span class="comcons-pago-chip">${escapeHtml(metodoEtiqueta(modal.metodo))}</span>
+            <span class="comcons-pago-meta-paso">Banco origen</span>
+        </div>
         <h3 id="comcons-pago-titulo" class="comcons-pago-titulo">¿Desde qué banco pagaste?</h3>
-        <p class="comcons-pago-sub">Selecciona el banco desde el que realizaste la operación.</p>
-        <div class="comcons-pago-bancos">${filas}</div>
+        <p class="comcons-pago-sub">Busca y selecciona el banco desde el que realizaste la operación.</p>
+        <div class="comcons-pago-buscar-wrap">
+            <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.2-3.2"></path></svg>
+            <input id="comcons-pago-buscar-banco" class="comcons-pago-buscar" type="search" placeholder="Buscar mi banco…" aria-label="Buscar banco" autocomplete="off">
+        </div>
+        <div class="comcons-pago-bancos" id="comcons-pago-bancos-lista">${filas}</div>
+        <div class="comcons-pago-sin-resultados hidden" id="comcons-pago-bancos-vacio">No encontramos ese banco. Prueba con otro nombre o elige “Otro banco”.</div>
+        <div class="comcons-pago-otro${esOtro ? '' : ' hidden'}" id="comcons-pago-banco-otro-caja">
+            <label class="comcons-campo">
+                <span>Escribe el nombre de tu banco *</span>
+                <input type="text" id="comcons-pago-banco-otro" maxlength="100" placeholder="Ej: Banco Mi Banco" value="${escapeHtml(modal.bancoOtro || '')}" autocomplete="off">
+            </label>
+        </div>
         <div class="comcons-pago-footer comcons-pago-footer-doble">
-            <button type="button" class="comcons-btn comcons-btn-secundario" data-comcons-modal-volver-pago>← Volver</button>
-            <button type="button" class="comcons-btn comcons-btn-primario comcons-pago-btn" data-comcons-modal-banco-continuar${modal.banco ? '' : ' disabled'}>Continuar</button>
+            <button type="button" class="comcons-btn comcons-btn-secundario" data-comcons-modal-atras>← Atrás</button>
+            <button type="button" class="comcons-btn comcons-btn-primario comcons-pago-btn" data-comcons-modal-banco-continuar${puedeContinuar ? '' : ' disabled'}>Continuar</button>
         </div>`;
+}
+
+function filtrarBancos(termino) {
+    const lista = document.getElementById('comcons-pago-bancos-lista');
+    if (!lista) return;
+    const q = String(termino || '').trim().toLowerCase();
+    let visibles = 0;
+    lista.querySelectorAll('[data-comcons-modal-banco]').forEach((btn) => {
+        const banco = btn.getAttribute('data-comcons-modal-banco') || '';
+        const coincide = banco === 'Otro banco' || !q || banco.toLowerCase().includes(q);
+        btn.classList.toggle('hidden', !coincide);
+        if (coincide) visibles++;
+    });
+    const vacio = document.getElementById('comcons-pago-bancos-vacio');
+    if (vacio) vacio.classList.toggle('hidden', visibles > 0);
 }
 
 function htmlPasoNumero() {
     const modal = pagoModal;
     if (!modal) return '';
     return `
+        <div class="comcons-pago-meta">
+            <span class="comcons-pago-chip">${escapeHtml(metodoEtiqueta(modal.metodo))}</span>
+            <span class="comcons-pago-meta-paso">${escapeHtml(bancoOrigenPago() || 'Banco')}</span>
+        </div>
         <h3 id="comcons-pago-titulo" class="comcons-pago-titulo">¿Desde qué número pagaste?</h3>
         <p class="comcons-pago-sub">Escribe el número de teléfono desde el que realizaste el Pago Móvil.</p>
-        <form id="comcons-modal-form-numero" class="comcons-form" novalidate>
+        <form id="comcons-modal-form-numero" class="comcons-form comcons-pago-form" novalidate>
             <label class="comcons-campo">
                 <span>Número de teléfono *</span>
-                <input name="numero" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" placeholder="0412-1234567" value="${escapeHtml(modal.telefono || '')}">
+                <input name="numero" id="comcons-pago-numero" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" placeholder="0412-1234567" value="${escapeHtml(modal.telefono || '')}">
             </label>
-            <p class="comcons-ayuda">Puedes escribirlo con o sin guiones; aceptamos formatos 0412… o +58 412….</p>
+            <p class="comcons-ayuda">Puedes escribirlo con o sin guiones. Formatos: 0412-1234567 o +58 412-1234567.</p>
             <div class="comcons-form-msg" role="alert" aria-live="polite"></div>
             <div class="comcons-pago-footer comcons-pago-footer-doble">
-                <button type="button" class="comcons-btn comcons-btn-secundario" data-comcons-modal-volver-banco>← Volver</button>
+                <button type="button" class="comcons-btn comcons-btn-secundario" data-comcons-modal-atras>← Atrás</button>
                 <button type="submit" class="comcons-btn comcons-btn-primario comcons-pago-btn">Continuar</button>
             </div>
         </form>`;
@@ -2054,17 +2164,24 @@ function htmlPasoCuenta() {
     const esBinance = modal.metodo === 'binance';
     const etiqueta = esBinance ? 'ID o correo de Binance *' : 'Correo de PayPal *';
     const placeholder = esBinance ? 'Tu ID de Binance o correo' : 'correo@ejemplo.com';
+    const ayuda = esBinance
+        ? 'Escribe el ID o correo de la cuenta de Binance desde la que hiciste el pago.'
+        : 'Escribe el correo de la cuenta de PayPal con la que hiciste el pago.';
     return `
+        <div class="comcons-pago-meta">
+            <span class="comcons-pago-chip">${escapeHtml(metodoEtiqueta(modal.metodo))}</span>
+            <strong class="comcons-pago-precio">${escapeHtml(formatearUSD(modal.comcon ? modal.comcon.precio_inscripcion_centavos : 0))}</strong>
+        </div>
         <h3 id="comcons-pago-titulo" class="comcons-pago-titulo">¿Desde qué cuenta pagaste?</h3>
-        <p class="comcons-pago-sub">Escribe la cuenta con la que realizaste el pago${esBinance ? ' en Binance' : ' con PayPal'}.</p>
-        <form id="comcons-modal-form-cuenta" class="comcons-form" novalidate>
+        <p class="comcons-pago-sub">${ayuda}</p>
+        <form id="comcons-modal-form-cuenta" class="comcons-form comcons-pago-form" novalidate>
             <label class="comcons-campo">
                 <span>${etiqueta}</span>
-                <input name="cuenta" type="text" autocomplete="off" maxlength="150" placeholder="${placeholder}" value="${escapeHtml(modal.cuenta || '')}">
+                <input name="cuenta" id="comcons-pago-cuenta" type="text" autocomplete="off" maxlength="150" placeholder="${placeholder}" value="${escapeHtml(modal.cuenta || '')}">
             </label>
             <div class="comcons-form-msg" role="alert" aria-live="polite"></div>
             <div class="comcons-pago-footer comcons-pago-footer-doble">
-                <button type="button" class="comcons-btn comcons-btn-secundario" data-comcons-modal-volver-pago>← Volver</button>
+                <button type="button" class="comcons-btn comcons-btn-secundario" data-comcons-modal-atras>← Atrás</button>
                 <button type="submit" class="comcons-btn comcons-btn-primario comcons-pago-btn">Continuar</button>
             </div>
         </form>`;
@@ -2073,28 +2190,27 @@ function htmlPasoCuenta() {
 function resumenOrigenPago() {
     const modal = pagoModal;
     if (!modal) return '';
-    const partes = [metodoEtiqueta(modal.metodo)];
-    if (modal.banco) partes.push(modal.banco);
+    const partes = [];
+    if (modal.banco) partes.push(bancoOrigenPago());
     if (modal.telefono) partes.push(modal.telefono);
     if (modal.cuenta) partes.push(modal.cuenta);
-    return partes.join(' · ');
+    return partes.filter(Boolean).join(' · ');
 }
 
 function htmlPasoComprobante() {
     const modal = pagoModal;
     if (!modal || !modal.comcon) return '';
     const c = modal.comcon;
-    const precioUSD = Number(c.precio_inscripcion_centavos || 0) / 100;
-    const tasa = Number(modal.tasa || 0);
-    const montoBs = (modal.metodo === 'pago_movil' || modal.metodo === 'transferencia') && tasa > 0 ? formatearBolivares(precioUSD * tasa) : null;
-    const montoTexto = modal.metodo === 'binance' ? precioUSD.toFixed(2) + ' USDT'
-        : (modal.metodo === 'paypal' ? precioUSD.toFixed(2) + ' USD'
-        : (montoBs ? montoBs + ' Bs' : formatearUSD(c.precio_inscripcion_centavos)));
-    const prevStep = modal.metodo === 'pago_movil' ? 'numero' : (modal.metodo === 'transferencia' ? 'banco' : 'cuenta');
+    const montoTexto = montoPagoTexto(modal, false);
+    const origen = resumenOrigenPago();
     return `
+        <div class="comcons-pago-meta">
+            <span class="comcons-pago-chip">${escapeHtml(metodoEtiqueta(modal.metodo))}</span>
+            <strong class="comcons-pago-precio">${escapeHtml(formatearUSD(c.precio_inscripcion_centavos))}</strong>
+        </div>
         <h3 id="comcons-pago-titulo" class="comcons-pago-titulo">Envía tu comprobante</h3>
-        <p class="comcons-pago-sub">${escapeHtml(resumenOrigenPago())} · <strong>${escapeHtml(montoTexto)}</strong>. Adjunta la captura y escribe la referencia para que el administrador verifique el pago.</p>
-        <form id="comcons-modal-form-pago" class="comcons-form" novalidate>
+        <p class="comcons-pago-sub">${origen ? escapeHtml(origen) + ' · ' : ''}<strong>${escapeHtml(montoTexto)}</strong>. Adjunta la captura y escribe la referencia para que podamos verificar tu pago.</p>
+        <form id="comcons-modal-form-pago" class="comcons-form comcons-pago-form" novalidate>
             <label class="comcons-campo">
                 <span>Referencia del pago *</span>
                 <input name="referencia" type="text" required minlength="3" maxlength="150" autocomplete="off" placeholder="Últimos dígitos / número de transacción">
@@ -2103,14 +2219,22 @@ function htmlPasoComprobante() {
                 <span>Monto enviado (opcional)</span>
                 <input name="monto_recibido" type="text" maxlength="60" autocomplete="off" placeholder="Ej: ${escapeHtml(montoTexto)}">
             </label>
-            <label class="comcons-campo">
-                <span>Comprobante de pago *</span>
-                <input name="comprobante" type="file" accept="image/*" required>
+            <label class="comcons-pago-archivo" id="comcons-pago-archivo-zona">
+                <input type="file" name="comprobante" id="comcons-pago-archivo-input" accept="image/*" required>
+                <span class="comcons-pago-archivo-icono" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"></path><path d="m7 9 5-5 5 5"></path><path d="M4 16v2.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V16"></path></svg>
+                </span>
+                <span class="comcons-pago-archivo-texto">
+                    <strong>Adjuntar comprobante *</strong>
+                    <small>Toca para subir una imagen · máx. 10 MB</small>
+                </span>
+                <span class="comcons-pago-archivo-nombre" id="comcons-pago-archivo-nombre">Sin archivo seleccionado</span>
+                <img id="comcons-pago-archivo-preview" class="comcons-pago-archivo-preview hidden" alt="Vista previa del comprobante">
             </label>
-            <p class="comcons-ayuda">Formatos permitidos: JPG, PNG, WEBP, GIF, AVIF, HEIC. Máximo 10 MB.</p>
+            <p class="comcons-ayuda">Formatos: JPG, PNG, WEBP, GIF, AVIF, HEIC.</p>
             <div class="comcons-form-msg" role="alert" aria-live="polite"></div>
             <div class="comcons-pago-footer comcons-pago-footer-doble">
-                <button type="button" class="comcons-btn comcons-btn-secundario" data-comcons-modal-volver-paso="${prevStep}">← Volver</button>
+                <button type="button" class="comcons-btn comcons-btn-secundario" data-comcons-modal-atras>← Atrás</button>
                 <button type="submit" class="comcons-btn comcons-btn-primario comcons-pago-btn">Enviar comprobante</button>
             </div>
         </form>`;
@@ -2122,15 +2246,33 @@ function htmlPasoExito() {
     const c = modal.comcon;
     const esPre = !!c.preinscripcion_abierta && !c.inscripcion_abierta;
     const res = modal.respuesta || {};
+    const origen = resumenOrigenPago();
+    const montoTexto = montoPagoTexto(modal, false);
     return `
         <div class="comcons-pago-exito">
             <div class="comcons-pago-exito-icono" aria-hidden="true">
-                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                <svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
             </div>
+            <span class="comcons-pago-chip">${esPre ? 'Preinscripción' : 'Inscripción'}</span>
             <h3 id="comcons-pago-titulo" class="comcons-pago-titulo">${esPre ? '¡Preinscripción enviada!' : '¡Pago enviado!'}</h3>
-            <p class="comcons-pago-sub">${escapeHtml(res.message || 'Tu comprobante quedó en revisión.')} El administrador verificará el pago y ${esPre ? 'tu plaza quedará reservada' : 'podrás subir tu obra del concurso'}.</p>
+            <p class="comcons-pago-sub">${escapeHtml(res.message || 'Tu comprobante quedó en revisión.')} El administrador lo verificará y ${esPre ? 'tu plaza quedará reservada' : 'podrás subir tu obra del concurso'}.</p>
+            <div class="comcons-pago-exito-resumen">
+                <div><span>Estado</span><strong class="comcons-pago-estado-pendiente">En revisión</strong></div>
+                <div><span>Método</span><strong>${escapeHtml(metodoEtiqueta(modal.metodo))}</strong></div>
+                ${origen ? `<div><span>Origen</span><strong>${escapeHtml(origen)}</strong></div>` : ''}
+                <div><span>Monto</span><strong>${escapeHtml(montoTexto)}</strong></div>
+                ${modal.referencia ? `<div><span>Referencia</span><strong>${escapeHtml(modal.referencia)}</strong></div>` : ''}
+            </div>
+            <div class="comcons-pago-siguientes">
+                <strong>¿Qué sigue?</strong>
+                <ol>
+                    <li>Revisamos tu comprobante y confirmamos el pago.</li>
+                    <li>${esPre ? 'Tu plaza queda reservada para cuando abra el concurso.' : 'Se habilita la subida de tu obra del concurso.'}</li>
+                    <li>Puedes seguir el estado desde tu perfil en Comcons.</li>
+                </ol>
+            </div>
             <div class="comcons-pago-footer">
-                <button type="button" class="comcons-btn comcons-btn-primario comcons-pago-btn" data-comcons-modal-cerrar>Entendido</button>
+                <button type="button" class="comcons-btn comcons-btn-primario comcons-pago-btn" data-comcons-modal-cerrar>Listo</button>
             </div>
         </div>`;
 }
@@ -2143,22 +2285,34 @@ function renderPasoPago() {
     if (bar) bar.classList.remove('hidden');
     const paso = modal.paso;
     renderProgresoModal(paso);
-    if (paso === 'metodo') { body.innerHTML = htmlPasoMetodo(); return; }
-    if (paso === 'pago') { body.innerHTML = htmlPasoPago(); return; }
-    if (paso === 'banco') { body.innerHTML = htmlPasoBanco(); return; }
-    if (paso === 'numero') { body.innerHTML = htmlPasoNumero(); return; }
-    if (paso === 'cuenta') { body.innerHTML = htmlPasoCuenta(); return; }
-    if (paso === 'comprobante') { body.innerHTML = htmlPasoComprobante(); return; }
-    body.innerHTML = htmlPasoExito();
+    if (paso === 'metodo') body.innerHTML = htmlPasoMetodo();
+    else if (paso === 'pago') body.innerHTML = htmlPasoPago();
+    else if (paso === 'banco') body.innerHTML = htmlPasoBanco();
+    else if (paso === 'numero') body.innerHTML = htmlPasoNumero();
+    else if (paso === 'cuenta') body.innerHTML = htmlPasoCuenta();
+    else if (paso === 'comprobante') body.innerHTML = htmlPasoComprobante();
+    else body.innerHTML = htmlPasoExito();
+    body.scrollTop = 0;
+}
+
+function retrocederPasoPago() {
+    if (!pagoModal || pagoModal.procesando) return;
+    const anterior = pasoAnteriorModal(pagoModal);
+    if (!anterior) return;
+    pagoModal.paso = anterior;
+    renderPasoPago();
 }
 
 function iniciarProcesandoPago() {
     if (!pagoModal || pagoModal.procesando) return;
     pagoModal.procesando = true;
+    actualizarBotonVolverModal();
+    const volver = document.getElementById('comcons-pago-volver');
+    if (volver) volver.classList.add('hidden');
     const body = document.getElementById('comcons-pago-cuerpo');
     if (body) {
         body.innerHTML = `<div class="comcons-pago-procesando" role="status" aria-live="polite">
-            <span class="comcons-pago-spinner" aria-hidden="true"></span>
+            <span class="comcons-pago-procesando-anillo" aria-hidden="true"><span class="comcons-pago-spinner"></span></span>
             <strong>Procesando pago…</strong>
             <span>Un momento, estamos preparando el siguiente paso.</span>
         </div>`;
@@ -2175,6 +2329,7 @@ function cerrarModalPago() {
     const modal = pagoModal;
     if (!modal) return;
     if (modal.procesoTimer) clearTimeout(modal.procesoTimer);
+    if (modal.previewUrl) { try { URL.revokeObjectURL(modal.previewUrl); } catch (e) { /* noop */ } }
     pagoModal = null;
     document.body.classList.remove('comcons-modal-abierto');
     if (pagoModalKeyHandler) {
@@ -2184,7 +2339,7 @@ function cerrarModalPago() {
     const overlay = document.getElementById('comcons-pago-overlay');
     if (overlay) {
         overlay.classList.add('saliendo');
-        setTimeout(() => { const el = document.getElementById('comcons-pago-overlay'); if (el) el.remove(); }, 220);
+        setTimeout(() => { overlay.remove(); }, 220);
     }
     if (modal.exito && modal.origen === 'detalle') {
         const seccion = document.getElementById('comcons');
@@ -2203,6 +2358,9 @@ function crearModalPagoBase() {
     overlay.innerHTML = `
         <div class="comcons-pago-sheet" role="dialog" aria-modal="true" aria-labelledby="comcons-pago-titulo">
             <div class="comcons-pago-top">
+                <button type="button" class="comcons-pago-volver hidden" id="comcons-pago-volver" aria-label="Volver al paso anterior">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"></path><path d="m12 19-7-7 7-7"></path></svg>
+                </button>
                 <span class="comcons-pago-paso" id="comcons-pago-indicador"></span>
                 <button type="button" class="comcons-pago-cerrar" id="comcons-pago-cerrar" aria-label="Cerrar">✕</button>
             </div>
@@ -2217,11 +2375,13 @@ function crearModalPagoBase() {
         if (!t) return;
         const copyBtn = t.closest('[data-comcons-copy]');
         if (copyBtn) { ev.preventDefault(); copiarYFeedback(copyBtn); return; }
+        if (t.closest('#comcons-pago-volver')) { retrocederPasoPago(); return; }
         const metodoBtn = t.closest('[data-comcons-modal-metodo]');
         if (metodoBtn && pagoModal) {
             if (metodoBtn.disabled) return;
             pagoModal.metodo = metodoBtn.getAttribute('data-comcons-modal-metodo');
             pagoModal.banco = null;
+            pagoModal.bancoOtro = '';
             pagoModal.telefono = '';
             pagoModal.cuenta = '';
             overlay.querySelectorAll('[data-comcons-modal-metodo]').forEach((b) => {
@@ -2239,40 +2399,91 @@ function crearModalPagoBase() {
             renderPasoPago();
             return;
         }
-        const volverMetodo = t.closest('[data-comcons-modal-volver-metodo]');
-        if (volverMetodo && pagoModal) { pagoModal.paso = 'metodo'; renderPasoPago(); return; }
         const yaPague = t.closest('[data-comcons-modal-yapague]');
         if (yaPague && pagoModal) { iniciarProcesandoPago(); return; }
+        if (t.closest('[data-comcons-modal-atras]')) { retrocederPasoPago(); return; }
         const bancoBtn = t.closest('[data-comcons-modal-banco]');
         if (bancoBtn && pagoModal) {
-            pagoModal.banco = bancoBtn.getAttribute('data-comcons-modal-banco');
+            const banco = bancoBtn.getAttribute('data-comcons-modal-banco');
+            pagoModal.banco = banco;
             overlay.querySelectorAll('[data-comcons-modal-banco]').forEach((b) => {
                 const sel = b === bancoBtn;
                 b.classList.toggle('seleccionada', sel);
                 b.setAttribute('aria-pressed', sel ? 'true' : 'false');
             });
+            const cajaOtro = overlay.querySelector('#comcons-pago-banco-otro-caja');
+            const inputOtro = overlay.querySelector('#comcons-pago-banco-otro');
             const cont = overlay.querySelector('[data-comcons-modal-banco-continuar]');
-            if (cont) cont.disabled = false;
+            if (cajaOtro) cajaOtro.classList.toggle('hidden', banco !== 'Otro banco');
+            if (banco === 'Otro banco') {
+                if (inputOtro) { inputOtro.value = pagoModal.bancoOtro || ''; inputOtro.focus(); }
+                if (cont) cont.disabled = !(pagoModal.bancoOtro && pagoModal.bancoOtro.trim().length >= 2);
+            } else if (cont) {
+                cont.disabled = false;
+            }
             return;
         }
         const bancoContinuar = t.closest('[data-comcons-modal-banco-continuar]');
-        if (bancoContinuar && pagoModal && pagoModal.banco) {
+        if (bancoContinuar && pagoModal) {
+            if (pagoModal.banco === 'Otro banco' && String(pagoModal.bancoOtro || '').trim().length < 2) return;
+            if (!pagoModal.banco) return;
             pagoModal.paso = pagoModal.metodo === 'pago_movil' ? 'numero' : 'comprobante';
             renderPasoPago();
             return;
         }
-        const volverPago = t.closest('[data-comcons-modal-volver-pago]');
-        if (volverPago && pagoModal) { pagoModal.paso = 'pago'; renderPasoPago(); return; }
-        const volverBanco = t.closest('[data-comcons-modal-volver-banco]');
-        if (volverBanco && pagoModal) { pagoModal.paso = 'banco'; renderPasoPago(); return; }
-        const volverPaso = t.closest('[data-comcons-modal-volver-paso]');
-        if (volverPaso && pagoModal) {
-            pagoModal.paso = volverPaso.getAttribute('data-comcons-modal-volver-paso') || 'pago';
-            renderPasoPago();
+        const reintentar = t.closest('[data-comcons-modal-reintentar]');
+        if (reintentar && pagoModal) {
+            const id = pagoModal.id;
+            cerrarModalPago();
+            if (id) abrirModalPagoConcurso(id);
             return;
         }
         const cerrar = t.closest('[data-comcons-modal-cerrar]');
         if (cerrar) { cerrarModalPago(); return; }
+    });
+    overlay.addEventListener('input', (ev) => {
+        const t = ev.target;
+        if (!t || !pagoModal) return;
+        if (t.id === 'comcons-pago-buscar-banco') { filtrarBancos(t.value); return; }
+        if (t.id === 'comcons-pago-banco-otro') {
+            pagoModal.bancoOtro = t.value.trim();
+            const cont = overlay.querySelector('[data-comcons-modal-banco-continuar]');
+            if (cont && pagoModal.banco === 'Otro banco') cont.disabled = pagoModal.bancoOtro.length < 2;
+            return;
+        }
+        const form = t.closest ? t.closest('form') : null;
+        if (form) {
+            const msg = form.querySelector('.comcons-form-msg');
+            if (msg && msg.textContent) setMsg(msg, '', '');
+        }
+    });
+    overlay.addEventListener('change', (ev) => {
+        const t = ev.target;
+        if (!t || t.id !== 'comcons-pago-archivo-input' || !pagoModal) return;
+        const file = t.files && t.files[0];
+        const zona = overlay.querySelector('#comcons-pago-archivo-zona');
+        const nombre = overlay.querySelector('#comcons-pago-archivo-nombre');
+        const preview = overlay.querySelector('#comcons-pago-archivo-preview');
+        if (!file) {
+            if (zona) zona.classList.remove('con-archivo');
+            if (nombre) nombre.textContent = 'Sin archivo seleccionado';
+            if (preview) { preview.classList.add('hidden'); preview.removeAttribute('src'); }
+            return;
+        }
+        if (zona) zona.classList.add('con-archivo');
+        if (nombre) nombre.textContent = file.name + ' · ' + (file.size / (1024 * 1024)).toFixed(2) + ' MB';
+        if (preview) {
+            if (pagoModal.previewUrl) { try { URL.revokeObjectURL(pagoModal.previewUrl); } catch (e) { /* noop */ } }
+            if (/^image\//.test(file.type)) {
+                pagoModal.previewUrl = URL.createObjectURL(file);
+                preview.src = pagoModal.previewUrl;
+                preview.classList.remove('hidden');
+            } else {
+                preview.classList.add('hidden');
+                preview.removeAttribute('src');
+                pagoModal.previewUrl = null;
+            }
+        }
     });
     overlay.addEventListener('submit', (ev) => {
         const form = ev.target;
@@ -2281,8 +2492,7 @@ function crearModalPagoBase() {
             ev.preventDefault();
             const input = form.querySelector('[name="numero"]');
             const msg = form.querySelector('.comcons-form-msg');
-            const raw = input ? input.value : '';
-            const normalizado = normalizarTelefonoLocal(raw);
+            const normalizado = normalizarTelefonoLocal(input ? input.value : '');
             if (!esTelefonoLocalValido(normalizado)) {
                 setMsg(msg, 'error', 'Ingresa un número venezolano válido (ej. 0412-1234567).');
                 if (input) input.focus();
@@ -2320,16 +2530,6 @@ function crearModalPagoBase() {
     return overlay;
 }
 
-function normalizarTelefonoLocal(valor) {
-    let s = String(valor || '').trim().replace(/[\s\-().]/g, '');
-    if (/^58\d{10}$/.test(s)) s = '+' + s;
-    return s;
-}
-
-function esTelefonoLocalValido(valor) {
-    return /^(?:\+58|0)4\d{9}$/.test(normalizarTelefonoLocal(valor));
-}
-
 async function enviarComprobanteModal(form) {
     if (!pagoModal) return;
     const msg = form.querySelector('.comcons-form-msg');
@@ -2347,33 +2547,45 @@ async function enviarComprobanteModal(form) {
         setMsg(msg, 'error', 'Debes adjuntar el comprobante de pago.');
         return;
     }
+    const archivo = fileInput.files[0];
+    if (archivo.size > 10 * 1024 * 1024) {
+        setMsg(msg, 'error', 'El comprobante supera el máximo de 10 MB.');
+        return;
+    }
     const fd = new FormData();
     fd.append('metodo', pagoModal.metodo);
     fd.append('referencia', referencia);
     if (montoInput && montoInput.value.trim()) fd.append('monto_recibido', montoInput.value.trim());
-    if (pagoModal.banco) fd.append('banco_origen', pagoModal.banco);
+    const banco = bancoOrigenPago();
+    if (banco) fd.append('banco_origen', banco);
     if (pagoModal.telefono) fd.append('telefono_origen', pagoModal.telefono);
     if (pagoModal.cuenta) fd.append('cuenta_origen', pagoModal.cuenta);
-    fd.append('comprobante', fileInput.files[0]);
-    btn.disabled = true;
+    fd.append('comprobante', archivo);
+    const textoOriginal = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.textContent = 'Enviando…'; }
     setMsg(msg, 'info', 'Enviando comprobante…');
     try {
         const res = await subirFormData('/comcons/' + encodeURIComponent(String(pagoModal.id)) + '/inscripciones', fd);
         if (!pagoModal) return;
         pagoModal.exito = true;
         pagoModal.respuesta = res;
+        pagoModal.referencia = referencia;
         pagoModal.paso = 'exito';
         renderPasoPago();
     } catch (err) {
         setMsg(msg, 'error', mensajeError(err, 'No se pudo enviar el comprobante.'));
-        btn.disabled = false;
+        if (btn) { btn.disabled = false; btn.textContent = textoOriginal || 'Enviar comprobante'; }
     }
 }
 
 async function abrirModalPagoConcurso(id) {
     const origen = (vista === 'detalle' && Number(concursoActualId) === Number(id)) ? 'detalle' : 'lista';
     crearModalPagoBase();
-    pagoModal = { id, origen, paso: 'metodo', metodo: null, banco: null, telefono: '', cuenta: '', comcon: null, metodos: {}, tasa: 0, exito: false, respuesta: null, procesando: false, procesoTimer: null };
+    pagoModal = {
+        id, origen, paso: 'metodo', metodo: null, banco: null, bancoOtro: '', telefono: '', cuenta: '',
+        comcon: null, metodos: {}, tasa: 0, exito: false, respuesta: null, procesando: false,
+        procesoTimer: null, previewUrl: null, referencia: ''
+    };
     renderModalCargando();
     try {
         const [resC, resM, tasa] = await Promise.all([
