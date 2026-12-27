@@ -44,7 +44,7 @@ import {
 } from './panel-ui.js?v=d150a4b8a4';
 import { cargarGaleria, mostrarGaleria } from './galeria.js?v=a037036b75';
 import { setupProblogs, abrirProblogDesdeNotificacion, volverDesdeLectura } from './problogs.js?v=d110554b40';
-import { setupComcons } from './comcons.js?v=4d0b921953';
+import { setupComcons } from './comcons.js?v=a0c5b0e07d';
 import { setupChat, refrescarChatNoLeidos } from './chat.js?v=141771b170';
 import { setupPush } from './push.js?v=fd9031c210';
 // cuenta.js se carga lazy (13 KB) — solo cuando el usuario abre Mi Cuenta

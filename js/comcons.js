@@ -210,11 +210,7 @@ function estadoInscripcionEtiqueta(estado) {
 }
 
 function iconoVerificacionPagoHTML() {
-    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
-        + '<circle cx="10.5" cy="10.5" r="7"></circle>'
-        + '<path d="m15.8 15.8 4.7 4.7"></path>'
-        + '<polyline points="7.4 10.6 9.7 12.9 13.6 8.7"></polyline>'
-        + '</svg>';
+    return '<span class="comcons-verif-spinner" aria-hidden="true"></span>';
 }
 
 function estadoPagoCtaInfo(estado, pagoDisponible) {
@@ -573,7 +569,7 @@ function tarjetaConcursoHTML(c, indice = 0, total = 1) {
                     <span class="comcons-verif-label">${escapeHtml(estadoCta.texto)}</span>
                     <span class="comcons-verif-sub">${escapeHtml(estadoCta.sub)}</span>
                 </span>
-                <span class="comcons-verif-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+
             </button>`;
         } else {
             cta = `<button type="button" class="comcons-btn comcons-btn-cta comcons-btn-estado comcons-btn-estado-${estadoCta.clase}" ${attrCta}>

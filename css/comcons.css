@@ -7955,3 +7955,47 @@ body.comcons-modal-abierto .notification {
         opacity: 0.7;
     }
 }
+
+/* ==============================================
+   EN VERIFICACIÓN: solo círculo de carga, sin puntos ni anillo extra
+   ============================================== */
+.comcons-btn-estado-verificacion .comcons-verif-icono {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+}
+
+.comcons-btn-estado-verificacion .comcons-verif-icono::before {
+    display: none !important;
+}
+
+.comcons-verif-spinner {
+    width: 18px;
+    height: 18px;
+    box-sizing: border-box;
+    display: inline-block;
+    border-radius: 50%;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    animation: comconsGiro 0.8s linear infinite;
+}
+
+.comcons-estado-hero.comcons-estado-verificacion .comcons-estado-icono::before {
+    display: none !important;
+}
+
+.comcons-estado-hero.comcons-estado-verificacion .comcons-estado-icono .comcons-verif-spinner {
+    width: 30px;
+    height: 30px;
+    border-width: 3px;
+}
+
+.comcons-verif-dots {
+    display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .comcons-verif-spinner {
+        animation-duration: 1.6s !important;
+    }
+}
