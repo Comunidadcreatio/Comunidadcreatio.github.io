@@ -2014,118 +2014,26 @@ function diasEnMes(ano, mes) {
     return new Date(Number(ano), Number(mes), 0).getDate();
 }
 
-function parseMontoTexto(valor) {
-    const s = String(valor || '').replace(/[^0-9.,]/g, '');
-    if (!s) return { entero: '', decimales: '', tieneDecimal: false };
-    const lastSep = Math.max(s.lastIndexOf(','), s.lastIndexOf('.'));
-    let entero = s;
-    let decimales = '';
-    let tieneDecimal = false;
-    if (lastSep >= 0) {
-        const despues = s.slice(lastSep + 1).replace(/[^0-9]/g, '');
-        if (despues.length <= 2) {
-            entero = s.slice(0, lastSep).replace(/[^0-9]/g, '');
-            decimales = despues;
-            tieneDecimal = true;
-        } else {
-            entero = s.replace(/[^0-9]/g, '');
-        }
-    }
-    entero = entero.slice(0, 12).replace(/^0+(?=\d)/, '');
-    decimales = decimales.slice(0, 2);
-    return { entero, decimales, tieneDecimal };
-}
-
-function formatearMontoConSeparadores(valor, metodo) {
-    const datos = parseMontoTexto(valor);
+function formatearMontoCents(valor, metodo) {
+    let d = String(valor || '').replace(/\D/g, '');
+    if (!d) return '';
+    d = d.slice(0, 14);
+    const ent = (d.length > 2 ? d.slice(0, -2) : '0').replace(/^0+(?=\d)/, '');
+    const dec = d.length === 1 ? ('0' + d) : d.slice(-2);
     const sepMiles = esMetodoBancario(metodo) ? '.' : ',';
     const sepDec = esMetodoBancario(metodo) ? ',' : '.';
-    if (!datos.entero && !datos.tieneDecimal) return '';
-    const entFmt = datos.entero ? datos.entero.replace(/\B(?=(\d{3})+(?!\d))/g, sepMiles) : '';
-    if (datos.tieneDecimal) return (entFmt || '0') + sepDec + datos.decimales;
-    return entFmt;
+    const entFmt = ent.replace(/\B(?=(\d{3})+(?!\d))/g, sepMiles);
+    return entFmt + sepDec + dec;
 }
 
 function formatearMontoInput(input, metodo) {
-    const raw = input.value;
-    const pos = typeof input.selectionStart === 'number' ? input.selectionStart : raw.length;
-    const alFinal = pos >= raw.length;
-    const digitsAntes = raw.slice(0, pos).replace(/\D/g, '').length;
-    const formateado = formatearMontoConSeparadores(raw, metodo);
-    if (input.value === formateado) return formateado;
-    input.value = formateado;
-    if (document.activeElement === input) {
-        let nuevaPos = formateado.length;
-        if (!alFinal) {
-            let count = 0;
-            nuevaPos = formateado.length;
-            for (let i = 0; i < formateado.length; i++) {
-                if (/\d/.test(formateado[i])) count++;
-                if (count >= digitsAntes) { nuevaPos = i + 1; break; }
-            }
-            if (digitsAntes === 0) nuevaPos = 0;
-        }
-        try { input.setSelectionRange(nuevaPos, nuevaPos); } catch (e) { /* noop */ }
-    }
+    const digitos = String(input.value || '').replace(/\D/g, '').slice(0, 14);
+    const formateado = formatearMontoCents(digitos, metodo);
+    if (input.value !== formateado) input.value = formateado;
+    try {
+        if (document.activeElement === input) input.setSelectionRange(formateado.length, formateado.length);
+    } catch (e) { /* noop */ }
     return formateado;
-}
-
-function actualizarBotonVolverModal() {
-    const btn = document.getElementById('comcons-pago-volver');
-    if (!btn) return;
-    const mostrar = !!(pagoModal && !pagoModal.procesando && pasoAnteriorModal(pagoModal));
-    btn.classList.toggle('hidden', !mostrar);
-}
-
-function renderProgresoModal(paso) {
-    const modal = pagoModal;
-    const ind = document.getElementById('comcons-pago-indicador');
-    const bar = document.getElementById('comcons-pago-progreso');
-    if (!modal || !ind || !bar) return;
-    const pasos = pasosModal(modal.metodo);
-    const fill = bar.querySelector('span');
-    if (paso === 'exito') {
-        ind.textContent = 'Pago enviado';
-        if (fill) fill.style.width = '100%';
-        actualizarBotonVolverModal();
-        return;
-    }
-    let idx = pasos.indexOf(paso);
-    if (idx < 0) idx = 0;
-    ind.textContent = 'Paso ' + (idx + 1) + ' de ' + pasos.length;
-    if (fill) fill.style.width = Math.round(((idx + 1) / pasos.length) * 100) + '%';
-    actualizarBotonVolverModal();
-}
-
-function renderModalCargando() {
-    const ind = document.getElementById('comcons-pago-indicador');
-    const bar = document.getElementById('comcons-pago-progreso');
-    const body = document.getElementById('comcons-pago-cuerpo');
-    if (ind) ind.textContent = 'Cargando…';
-    if (bar) bar.classList.add('hidden');
-    const volver = document.getElementById('comcons-pago-volver');
-    if (volver) volver.classList.add('hidden');
-    if (body) body.innerHTML = '<div class="comcons-pago-cargando"><span class="comcons-pago-spinner" aria-hidden="true"></span><span>Preparando la pasarela…</span></div>';
-}
-
-function renderModalError(err) {
-    const ind = document.getElementById('comcons-pago-indicador');
-    const bar = document.getElementById('comcons-pago-progreso');
-    const body = document.getElementById('comcons-pago-cuerpo');
-    if (ind) ind.textContent = '';
-    if (bar) bar.classList.add('hidden');
-    const volver = document.getElementById('comcons-pago-volver');
-    if (volver) volver.classList.add('hidden');
-    if (!body) return;
-    body.innerHTML = `<div class="comcons-pago-error">
-        <div class="comcons-pago-error-icono" aria-hidden="true">!</div>
-        <h3 class="comcons-pago-titulo">No pudimos abrir el pago</h3>
-        <div class="comcons-aviso error">${escapeHtml(mensajeError(err, 'No se pudieron cargar los datos de pago.'))}</div>
-        <div class="comcons-pago-footer comcons-pago-footer-doble">
-            <button type="button" class="comcons-btn comcons-btn-secundario" data-comcons-modal-cerrar>Cerrar</button>
-            <button type="button" class="comcons-btn comcons-btn-primario comcons-pago-btn" data-comcons-modal-reintentar>Reintentar</button>
-        </div>
-    </div>`;
 }
 
 function htmlPasoMetodo() {
@@ -2395,9 +2303,9 @@ function htmlPasoMonto() {
         <p class="comcons-pago-sub">Escribe el monto exacto que pagaste en la transacción.</p>
         <form id="comcons-modal-form-monto" class="comcons-form comcons-pago-form" novalidate>
             <div class="comcons-pago-campo" id="comcons-pago-monto-campo">
-                <input name="monto" id="comcons-pago-monto" type="text" inputmode="decimal" autocomplete="off" maxlength="20" placeholder="Ej: ${escapeHtml(montoEsperado)}" value="${escapeHtml(modal.montoPagado || '')}" aria-label="Monto exacto pagado">
+                <input name="monto" id="comcons-pago-monto" type="text" inputmode="numeric" autocomplete="off" maxlength="24" placeholder="Ej: ${escapeHtml(montoEsperado)}" value="${escapeHtml(modal.montoPagado || '')}" aria-label="Monto exacto pagado">
             </div>
-            <p class="comcons-pago-telefono-ayuda">Solo números. Se agregan puntos de miles y decimales automáticamente.</p>
+            <p class="comcons-pago-telefono-ayuda">Solo números; los últimos 2 dígitos son los decimales.</p>
             <div class="comcons-form-msg" role="alert" aria-live="polite"></div>
             <div class="comcons-pago-footer">
                 <button type="submit" class="comcons-btn comcons-btn-primario comcons-pago-btn">Continuar</button>
@@ -2911,11 +2819,10 @@ function crearModalPagoBase() {
             const input = form.querySelector('[name="monto"]');
             const msg = form.querySelector('.comcons-form-msg');
             const campo = form.querySelector('#comcons-pago-monto-campo');
-            const valor = formatearMontoConSeparadores(input ? input.value : '', pagoModal.metodo);
-            if (input) input.value = valor;
-            if (!montoValido(valor)) {
+            const valor = formatearMontoInput(input || document.createElement('input'), pagoModal.metodo);
+            if (!valor || !montoValido(valor)) {
                 if (campo) campo.classList.add('error');
-                setMsg(msg, 'error', 'Ingresa un monto válido usando solo números.');
+                setMsg(msg, 'error', 'Ingresa el monto exacto que pagaste (solo números).');
                 if (input) input.focus();
                 return;
             }
