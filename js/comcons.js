@@ -2346,6 +2346,7 @@ function htmlPasoMonto() {
 function htmlPasoFecha() {
     const modal = pagoModal;
     if (!modal) return '';
+    const fechaValida = esFechaPagoValida(modal.fechaPago);
     return `
         <div class="comcons-pago-meta">
             <span class="comcons-pago-chip">${escapeHtml(metodoEtiqueta(modal.metodo))}</span>
@@ -2354,10 +2355,17 @@ function htmlPasoFecha() {
         <h3 id="comcons-pago-titulo" class="comcons-pago-titulo">Fecha del pago</h3>
         <p class="comcons-pago-sub">¿En qué fecha realizaste la transacción?</p>
         <form id="comcons-modal-form-fecha" class="comcons-form comcons-pago-form" novalidate>
-            <div class="comcons-pago-campo comcons-pago-campo-fecha" id="comcons-pago-fecha-campo">
-                <input name="fecha" id="comcons-pago-fecha" type="date" max="${fechaHoyISO()}" value="${escapeHtml(modal.fechaPago || '')}" aria-label="Fecha en que realizaste el pago">
-            </div>
-            <p class="comcons-pago-telefono-ayuda">Elige el día en que hiciste el pago.</p>
+            <label class="comcons-pago-fecha-card${fechaValida ? ' con-fecha' : ''}" id="comcons-pago-fecha-campo" for="comcons-pago-fecha">
+                <span class="comcons-pago-fecha-copy">
+                    <span class="comcons-pago-fecha-etiqueta">Fecha de la transacción</span>
+                    <strong class="comcons-pago-fecha-valor" id="comcons-pago-fecha-valor">${fechaValida ? escapeHtml(formatearFechaPagoDia(modal.fechaPago)) : 'Selecciona una fecha'}</strong>
+                </span>
+                <span class="comcons-pago-fecha-icono" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="2.5"></rect><path d="M8 2.5v4M16 2.5v4M3 9.5h18"></path></svg>
+                </span>
+                <input class="comcons-pago-fecha-input" name="fecha" id="comcons-pago-fecha" type="date" max="${fechaHoyISO()}" value="${escapeHtml(modal.fechaPago || '')}" aria-label="Fecha en que realizaste el pago">
+            </label>
+            <p class="comcons-pago-telefono-ayuda">Toca la tarjeta para elegir el día en que hiciste el pago.</p>
             <div class="comcons-form-msg" role="alert" aria-live="polite"></div>
             <div class="comcons-pago-footer">
                 <button type="submit" class="comcons-btn comcons-btn-primario comcons-pago-btn">Continuar</button>
@@ -2688,7 +2696,15 @@ function crearModalPagoBase() {
             const campo = overlay.querySelector('#comcons-pago-telefono-campo');
             if (campo) campo.classList.remove('error');
         }
-        const campo = t.closest ? t.closest('.comcons-pago-campo, .comcons-pago-telefono-campo') : null;
+        if (t.id === 'comcons-pago-fecha' && pagoModal) {
+            const v = t.value;
+            const card = overlay.querySelector('#comcons-pago-fecha-campo');
+            const valor = overlay.querySelector('#comcons-pago-fecha-valor');
+            const valida = esFechaPagoValida(v);
+            if (card) card.classList.toggle('con-fecha', valida);
+            if (valor) valor.textContent = valida ? formatearFechaPagoDia(v) : 'Selecciona una fecha';
+        }
+        const campo = t.closest ? t.closest('.comcons-pago-campo, .comcons-pago-telefono-campo, .comcons-pago-fecha-card') : null;
         if (campo) campo.classList.remove('error');
         const form = t.closest ? t.closest('form') : null;
         if (form) {
