@@ -2483,11 +2483,13 @@ function htmlPasoResumen() {
     filas.push(['fecha', 'Fecha del pago', formatearFechaPagoDia(modal.fechaPago)]);
     const filasHtml = filas.map(([tipo, label, valor]) => `
         <div class="comcons-pago-dato comcons-pago-resumen-item">
-            <span class="comcons-pago-resumen-icono" aria-hidden="true">${iconoResumenPago(tipo)}</span>
             <div class="comcons-pago-resumen-copy">
                 <span class="comcons-pago-dato-label">${escapeHtml(label)}</span>
                 <strong class="comcons-pago-dato-valor">${escapeHtml(valor || '—')}</strong>
             </div>
+            <span class="comcons-pago-check" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </span>
         </div>`).join('');
     return `
         <div class="comcons-pago-meta">
@@ -2515,44 +2517,58 @@ function resumenOrigenPago() {
 function htmlPasoComprobante() {
     const modal = pagoModal;
     if (!modal || !modal.comcon) return '';
-    const origen = resumenOrigenPago();
-    const chips = [];
-    if (modal.referenciaDatos) chips.push('Ref. ' + modal.referenciaDatos);
-    if (modal.montoPagado) chips.push(modal.montoPagado);
-    if (modal.fechaPago) chips.push(formatearFechaPagoDia(modal.fechaPago));
     return `
         <div class="comcons-pago-meta">
             <span class="comcons-pago-chip">Último paso</span>
-            <strong class="comcons-pago-precio">${escapeHtml(formatearUSD(modal.comcon.precio_inscripcion_centavos))}</strong>
         </div>
         <h3 id="comcons-pago-titulo" class="comcons-pago-titulo">Adjunta tu comprobante</h3>
-        <p class="comcons-pago-sub">Sube la imagen del comprobante que puedas descargar desde tu banco y toca <strong>Finalizar</strong>.</p>
-        <div class="comcons-pago-resumen-mini">
-            <div class="comcons-pago-resumen-mini-head">
-                <span>${escapeHtml(metodoEtiqueta(modal.metodo))}</span>
-                ${origen ? `<strong>${escapeHtml(origen)}</strong>` : ''}
-            </div>
-            ${chips.length ? `<div class="comcons-pago-resumen-mini-chips">${chips.map((c) => `<span class="comcons-pago-mini-chip">${escapeHtml(c)}</span>`).join('')}</div>` : ''}
-        </div>
+        <p class="comcons-pago-sub">Sube una captura clara del comprobante de pago y toca <strong>Finalizar</strong>.</p>
         <form id="comcons-modal-form-pago" class="comcons-form comcons-pago-form" novalidate>
             <label class="comcons-pago-archivo" id="comcons-pago-archivo-zona">
                 <input type="file" name="comprobante" id="comcons-pago-archivo-input" accept="image/*" required>
                 <span class="comcons-pago-archivo-icono" aria-hidden="true">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"></path><path d="m7 9 5-5 5 5"></path><path d="M4 16v2.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V16"></path></svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"></path><path d="m7 9 5-5 5 5"></path><path d="M4 16v2.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V16"></path></svg>
                 </span>
                 <span class="comcons-pago-archivo-texto">
                     <strong>Adjuntar comprobante *</strong>
-                    <small>Toca para subir una imagen · máx. 10 MB</small>
+                    <small>Toca para seleccionar una imagen</small>
                 </span>
                 <span class="comcons-pago-archivo-nombre" id="comcons-pago-archivo-nombre">Sin archivo seleccionado</span>
                 <img id="comcons-pago-archivo-preview" class="comcons-pago-archivo-preview hidden" alt="Vista previa del comprobante">
             </label>
-            <button type="button" class="comcons-pago-quitar-archivo hidden" id="comcons-pago-quitar-archivo" data-comcons-quitar-comprobante>Quitar imagen</button>
-            <p class="comcons-ayuda">Formatos: JPG, PNG, WEBP, GIF, AVIF, HEIC.</p>
+            <button type="button" class="comcons-pago-quitar-archivo hidden" id="comcons-pago-quitar-archivo" data-comcons-quitar-comprobante>
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+                <span>Quitar imagen</span>
+            </button>
             <div class="comcons-form-msg" role="alert" aria-live="polite"></div>
-            <div class="comcons-pago-seguro">
-                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2.5"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg>
-                <span>Tus datos se usan solo para verificar el pago.</span>
+            <div class="comcons-pago-guia">
+                <div class="comcons-pago-guia-item">
+                    <span class="comcons-pago-guia-icono" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="m21 15-5-5L5 21"></path></svg>
+                    </span>
+                    <div>
+                        <strong>Que se vea claro</strong>
+                        <span>Verifica que se lean el monto, la referencia y la fecha.</span>
+                    </div>
+                </div>
+                <div class="comcons-pago-guia-item">
+                    <span class="comcons-pago-guia-icono" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2.5"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg>
+                    </span>
+                    <div>
+                        <strong>Pago seguro</strong>
+                        <span>Tus datos se usan solo para verificar el pago.</span>
+                    </div>
+                </div>
+                <div class="comcons-pago-guia-item">
+                    <span class="comcons-pago-guia-icono" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.4 8.2-8 9-4.6-.8-8-4-8-9V6z"></path><path d="m9 12 2 2 4-4"></path></svg>
+                    </span>
+                    <div>
+                        <strong>Formatos permitidos</strong>
+                        <span>JPG, PNG, WEBP, GIF, AVIF o HEIC · máximo 10 MB.</span>
+                    </div>
+                </div>
             </div>
             <div class="comcons-pago-footer">
                 <button type="submit" class="comcons-btn comcons-btn-primario comcons-pago-btn">
