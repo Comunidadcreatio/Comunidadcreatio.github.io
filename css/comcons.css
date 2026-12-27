@@ -5372,3 +5372,124 @@ body.comcons-modal-abierto {
         min-height: 48px;
     }
 }
+
+/* ==============================================
+   PASO BANCO: lista con iconos y pie fijo sin tapar contenido
+   ============================================== */
+.comcons-pago-cuerpo {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+}
+
+.comcons-pago-footer {
+    position: fixed;
+    left: 50%;
+    bottom: 0;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 760px;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 12px 20px calc(12px + env(safe-area-inset-bottom, 0px));
+    background: var(--color-bg);
+    border-top: 1px solid var(--color-border-soft, var(--color-gray-200));
+    box-shadow: 0 -12px 28px -22px rgba(0, 0, 0, 0.45);
+    z-index: 5;
+}
+
+.comcons-pago-cuerpo .comcons-form .comcons-pago-footer {
+    position: fixed;
+}
+
+.comcons-pago-bancos {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    overflow: visible;
+}
+
+.comcons-pago-bancos .comcons-pago-opcion,
+.comcons-pago-bancos .comcons-pago-opcion:last-child {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 11px;
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    border-radius: 12px;
+    background: var(--color-bg);
+}
+
+.comcons-pago-bancos .comcons-pago-opcion.seleccionada {
+    border-color: var(--color-ink);
+    background: var(--color-gray-50);
+}
+
+.comcons-pago-bancos .comcons-pago-opcion:active:not(:disabled) {
+    transform: scale(0.99);
+    background: var(--color-gray-50);
+}
+
+.comcons-pago-banco-badge {
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    border: 1px solid var(--banco-color, #888);
+    background: transparent;
+    color: var(--banco-color, #888);
+    font-family: 'Nunito', sans-serif;
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    line-height: 1;
+    transition: background-color 150ms ease, color 150ms ease;
+}
+
+.comcons-pago-bancos .comcons-pago-opcion.seleccionada .comcons-pago-banco-badge {
+    background: var(--banco-color, #888);
+    color: #fff;
+}
+
+.comcons-pago-banco-opcion .comcons-pago-opcion-texto {
+    flex: 1;
+    gap: 1px;
+}
+
+.comcons-pago-banco-opcion .comcons-pago-opcion-texto strong {
+    font-size: 12.5px;
+    font-weight: 800;
+    line-height: 1.25;
+}
+
+.comcons-pago-banco-opcion .comcons-pago-opcion-texto small {
+    font-size: 9.5px;
+    font-weight: 600;
+    color: var(--color-text-muted);
+}
+
+.comcons-pago-bancos .comcons-pago-opcion-check {
+    width: 20px;
+    height: 20px;
+    font-size: 10px;
+}
+
+@media (max-width: 600px) {
+    .comcons-pago-cuerpo {
+        padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+    }
+    .comcons-pago-footer {
+        max-width: none;
+        padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+    }
+    .comcons-pago-bancos {
+        gap: 6px;
+    }
+    .comcons-pago-bancos .comcons-pago-opcion {
+        padding: 8px 10px;
+    }
+}

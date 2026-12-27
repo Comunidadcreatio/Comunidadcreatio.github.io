@@ -1771,23 +1771,22 @@ async function cargarAdminConfig() {
 // PASARELA DE PAGO (checkout minimalista por pasos)
 // ============================================
 const BANCOS_VE = [
-    'Banesco',
-    'Banco de Venezuela',
-    'Mercantil',
-    'Provincial',
-    'BNC (Banco Nacional de Crédito)',
-    'Bancaribe',
-    'BOD (Banco Occidental de Descuento)',
-    'Banco del Tesoro',
-    'Banco Exterior',
-    'Banco Caroní',
-    'Bicentenario',
-    'Banco Plaza',
-    'Banplus',
-    'Banco Activo',
-    'Banco Fondo Común',
-    'Venezolano de Crédito',
-    'Otro banco'
+    { nombre: 'Banco de Venezuela', corto: 'BDV', color: '#cf142b', codigo: '0102' },
+    { nombre: 'Banesco', corto: 'BAN', color: '#004a99', codigo: '0134' },
+    { nombre: 'Mercantil', corto: 'MER', color: '#002d62', codigo: '0105' },
+    { nombre: 'BBVA Provincial', corto: 'PRO', color: '#004481', codigo: '0108' },
+    { nombre: 'Banco Nacional de Crédito', corto: 'BNC', color: '#00a651', codigo: '0191' },
+    { nombre: 'Banco Bicentenario', corto: 'BIC', color: '#f58220', codigo: '0175' },
+    { nombre: 'Bancamiga', corto: 'AMI', color: '#e4002b', codigo: '0172' },
+    { nombre: 'Banplus', corto: 'PLU', color: '#0033a0', codigo: '0174' },
+    { nombre: 'Banco del Tesoro', corto: 'TES', color: '#c99700', codigo: '0163' },
+    { nombre: 'Sofitasa', corto: 'SOF', color: '#0057a8', codigo: '0137' },
+    { nombre: 'BFC Banco Fondo Común', corto: 'BFC', color: '#e30613', codigo: '0151' },
+    { nombre: 'Banco Exterior', corto: 'EXT', color: '#00457c', codigo: '0115' },
+    { nombre: 'Bancaribe', corto: 'CRI', color: '#d71920', codigo: '0114' },
+    { nombre: 'Banco Activo', corto: 'ACT', color: '#00693e', codigo: '0171' },
+    { nombre: 'Mi Banco', corto: 'MIB', color: '#005baa', codigo: '0169' },
+    { nombre: 'Otro banco', corto: '···', color: '#8a8a8a', codigo: '' }
 ];
 
 function pagoMovilTieneDatos(m) {
@@ -2095,9 +2094,14 @@ function htmlPasoBanco() {
     if (!modal) return '';
     const esOtro = modal.banco === 'Otro banco';
     const filas = BANCOS_VE.map((banco) => {
-        const sel = modal.banco === banco;
-        return `<button type="button" class="comcons-pago-opcion${sel ? ' seleccionada' : ''}" data-comcons-modal-banco="${escapeHtml(banco)}" aria-pressed="${sel}">
-            <span class="comcons-pago-opcion-texto"><strong>${escapeHtml(banco)}</strong></span>
+        const sel = modal.banco === banco.nombre;
+        const esOtroBanco = banco.nombre === 'Otro banco';
+        return `<button type="button" class="comcons-pago-opcion comcons-pago-banco-opcion${sel ? ' seleccionada' : ''}" data-comcons-modal-banco="${escapeHtml(banco.nombre)}" data-banco-buscar="${escapeHtml((banco.nombre + ' ' + banco.corto + ' ' + banco.codigo).toLowerCase())}" aria-pressed="${sel}">
+            <span class="comcons-pago-banco-badge" style="--banco-color:${escapeHtml(banco.color)}" aria-hidden="true">${escapeHtml(banco.corto)}</span>
+            <span class="comcons-pago-opcion-texto">
+                <strong>${escapeHtml(banco.nombre)}</strong>
+                <small>${esOtroBanco ? 'Banco no listado' : 'Código ' + escapeHtml(banco.codigo)}</small>
+            </span>
             <span class="comcons-pago-opcion-check" aria-hidden="true">✓</span>
         </button>`;
     }).join('');
@@ -2132,8 +2136,9 @@ function filtrarBancos(termino) {
     const q = String(termino || '').trim().toLowerCase();
     let visibles = 0;
     lista.querySelectorAll('[data-comcons-modal-banco]').forEach((btn) => {
-        const banco = btn.getAttribute('data-comcons-modal-banco') || '';
-        const coincide = banco === 'Otro banco' || !q || banco.toLowerCase().includes(q);
+        const nombre = btn.getAttribute('data-comcons-modal-banco') || '';
+        const buscar = btn.getAttribute('data-banco-buscar') || nombre.toLowerCase();
+        const coincide = nombre === 'Otro banco' || !q || buscar.includes(q);
         btn.classList.toggle('hidden', !coincide);
         if (coincide) visibles++;
     });
