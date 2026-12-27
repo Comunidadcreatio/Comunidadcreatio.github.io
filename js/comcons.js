@@ -145,6 +145,25 @@ function mostrarPreloaderComcons() {
     const cont = document.getElementById('comcons-vista');
     if (!cont) return;
     cont.innerHTML = htmlPreloaderComcons();
+    // Forzar UN solo barrido del brillo desde JS (además del CSS). Así no se
+    // repite aunque el WebView conserve en caché una hoja de estilos vieja con
+    // la animación infinita: se anula su animación CSS y se ejecuta una sola
+    // pasada con Web Animations API (con respaldo inline si no estuviera).
+    const brillo = cont.querySelector('.comcons-preloader-brillo');
+    if (brillo) {
+        brillo.style.animation = 'comconsBrilloBarrido 2.8s cubic-bezier(0.4, 0, 0.2, 1) 0.1s 1 both';
+        if (typeof brillo.animate === 'function') {
+            try {
+                brillo.style.animation = 'none';
+                brillo.animate(
+                    [{ backgroundPosition: '220% 0' }, { backgroundPosition: '-120% 0' }],
+                    { duration: 2800, delay: 100, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', iterations: 1, fill: 'both' }
+                );
+            } catch (e) {
+                brillo.style.animation = 'comconsBrilloBarrido 2.8s cubic-bezier(0.4, 0, 0.2, 1) 0.1s 1 both';
+            }
+        }
+    }
     preloaderTimer = setTimeout(() => {
         preloaderTimer = null;
         const seccion = document.getElementById('comcons');
