@@ -5535,3 +5535,87 @@ body.comcons-modal-abierto {
     background: var(--banco-color, #888);
     color: #fff;
 }
+
+/* ==============================================
+   PASO 4: campo de teléfono simple con prefijo +58
+   ============================================== */
+.comcons-pago-telefono-campo {
+    display: flex;
+    align-items: center;
+    height: 58px;
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    border-radius: 16px;
+    background: var(--color-gray-50);
+    overflow: hidden;
+    transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.comcons-pago-telefono-campo:focus-within {
+    background: var(--color-bg);
+    border-color: var(--color-ink);
+    box-shadow: 0 0 0 3px rgba(128, 128, 128, 0.12);
+}
+
+.comcons-pago-telefono-campo.error {
+    border-color: #dc2626;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.10);
+}
+
+.comcons-pago-telefono-prefijo {
+    display: inline-flex;
+    align-items: center;
+    height: 100%;
+    padding: 0 12px 0 16px;
+    border-right: 1px solid var(--color-border-soft, var(--color-gray-200));
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--color-text-muted);
+    flex-shrink: 0;
+}
+
+.comcons-pago-telefono-campo input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0 14px;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--color-ink);
+    font-family: 'Nunito', sans-serif;
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    font-variant-numeric: tabular-nums;
+}
+
+.comcons-pago-telefono-campo input::placeholder {
+    color: var(--color-text-muted);
+    opacity: 0.55;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.comcons-pago-telefono-ayuda {
+    margin: -5px 2px 0;
+    font-family: 'Nunito', sans-serif;
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--color-text-muted);
+}
+
+@media (max-width: 600px) {
+    .comcons-pago-telefono-campo {
+        height: 54px;
+        border-radius: 14px;
+    }
+    .comcons-pago-telefono-campo input {
+        font-size: 19px;
+    }
+    .comcons-pago-telefono-prefijo {
+        font-size: 14px;
+        padding: 0 10px 0 14px;
+    }
+}

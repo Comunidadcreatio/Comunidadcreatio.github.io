@@ -1894,6 +1894,24 @@ function esTelefonoLocalValido(valor) {
     return /^(?:\+58|0)4\d{9}$/.test(normalizarTelefonoLocal(valor));
 }
 
+function normalizarNumeroNacional(valor) {
+    let d = String(valor || '').replace(/\D/g, '');
+    if (d.length > 10 && d.startsWith('58')) d = d.slice(2);
+    if (d.length > 10 && d.startsWith('0')) d = d.slice(1);
+    return d.slice(0, 10);
+}
+
+function formatearNumeroNacional(digitos) {
+    const d = String(digitos || '').replace(/\D/g, '').slice(0, 10);
+    if (d.length <= 3) return d;
+    if (d.length <= 6) return d.slice(0, 3) + ' ' + d.slice(3);
+    return d.slice(0, 3) + ' ' + d.slice(3, 6) + ' ' + d.slice(6);
+}
+
+function numeroNacionalValido(digitos) {
+    return /^4\d{9}$/.test(String(digitos || ''));
+}
+
 function pasosModal(metodo) {
     if (!metodo) return ['metodo', 'pago', 'banco', 'numero', 'comprobante'];
     const pasos = ['metodo', 'pago'];
@@ -2153,19 +2171,20 @@ function filtrarBancos(termino) {
 function htmlPasoNumero() {
     const modal = pagoModal;
     if (!modal) return '';
+    const valorInicial = formatearNumeroNacional(modal.telefonoNacional || '');
     return `
         <div class="comcons-pago-meta">
             <span class="comcons-pago-chip">${escapeHtml(metodoEtiqueta(modal.metodo))}</span>
             <span class="comcons-pago-meta-paso">${escapeHtml(bancoOrigenPago() || 'Banco')}</span>
         </div>
         <h3 id="comcons-pago-titulo" class="comcons-pago-titulo">¿Desde qué número pagaste?</h3>
-        <p class="comcons-pago-sub">Escribe el número de teléfono desde el que realizaste el Pago Móvil.</p>
+        <p class="comcons-pago-sub">El número con el que hiciste el Pago Móvil.</p>
         <form id="comcons-modal-form-numero" class="comcons-form comcons-pago-form" novalidate>
-            <label class="comcons-campo">
-                <span>Número de teléfono *</span>
-                <input name="numero" id="comcons-pago-numero" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" placeholder="0412-1234567" value="${escapeHtml(modal.telefono || '')}">
-            </label>
-            <p class="comcons-ayuda">Puedes escribirlo con o sin guiones. Formatos: 0412-1234567 o +58 412-1234567.</p>
+            <div class="comcons-pago-telefono-campo" id="comcons-pago-telefono-campo">
+                <span class="comcons-pago-telefono-prefijo" aria-hidden="true">+58</span>
+                <input name="numero" id="comcons-pago-numero" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="12" placeholder="412 123 4567" value="${escapeHtml(valorInicial)}" aria-label="Número de teléfono desde el que pagaste">
+            </div>
+            <p class="comcons-pago-telefono-ayuda">Sin el 0 inicial · 10 dígitos</p>
             <div class="comcons-form-msg" role="alert" aria-live="polite"></div>
             <div class="comcons-pago-footer">
                 <button type="submit" class="comcons-btn comcons-btn-primario comcons-pago-btn">Continuar</button>
@@ -2400,6 +2419,7 @@ function crearModalPagoBase() {
             pagoModal.banco = null;
             pagoModal.bancoOtro = '';
             pagoModal.telefono = '';
+            pagoModal.telefonoNacional = '';
             pagoModal.cuenta = '';
             overlay.querySelectorAll('[data-comcons-modal-metodo]').forEach((b) => {
                 const sel = b === metodoBtn;
@@ -2467,6 +2487,13 @@ function crearModalPagoBase() {
             if (cont && pagoModal.banco === 'Otro banco') cont.disabled = pagoModal.bancoOtro.length < 2;
             return;
         }
+        if (t.id === 'comcons-pago-numero') {
+            const digitos = normalizarNumeroNacional(t.value);
+            pagoModal.telefonoNacional = digitos;
+            t.value = formatearNumeroNacional(digitos);
+            const campo = overlay.querySelector('#comcons-pago-telefono-campo');
+            if (campo) campo.classList.remove('error');
+        }
         const form = t.closest ? t.closest('form') : null;
         if (form) {
             const msg = form.querySelector('.comcons-form-msg');
@@ -2508,13 +2535,16 @@ function crearModalPagoBase() {
             ev.preventDefault();
             const input = form.querySelector('[name="numero"]');
             const msg = form.querySelector('.comcons-form-msg');
-            const normalizado = normalizarTelefonoLocal(input ? input.value : '');
-            if (!esTelefonoLocalValido(normalizado)) {
-                setMsg(msg, 'error', 'Ingresa un número venezolano válido (ej. 0412-1234567).');
+            const campo = form.querySelector('#comcons-pago-telefono-campo');
+            const digitos = normalizarNumeroNacional(input ? input.value : '');
+            if (!numeroNacionalValido(digitos)) {
+                if (campo) campo.classList.add('error');
+                setMsg(msg, 'error', 'Ingresa un número válido de 10 dígitos (ej. 412 123 4567).');
                 if (input) input.focus();
                 return;
             }
-            pagoModal.telefono = normalizado;
+            pagoModal.telefonoNacional = digitos;
+            pagoModal.telefono = '+58' + digitos;
             pagoModal.paso = 'comprobante';
             renderPasoPago();
             return;
@@ -2598,7 +2628,7 @@ async function abrirModalPagoConcurso(id) {
     const origen = (vista === 'detalle' && Number(concursoActualId) === Number(id)) ? 'detalle' : 'lista';
     crearModalPagoBase();
     pagoModal = {
-        id, origen, paso: 'metodo', metodo: null, banco: null, bancoOtro: '', telefono: '', cuenta: '',
+        id, origen, paso: 'metodo', metodo: null, banco: null, bancoOtro: '', telefono: '', telefonoNacional: '', cuenta: '',
         comcon: null, metodos: {}, tasa: 0, exito: false, respuesta: null, procesando: false,
         procesoTimer: null, previewUrl: null, referencia: ''
     };
