@@ -40,6 +40,9 @@ let tasaBcvCache = { valor: null, fuente: null, actualizado_en: null, cargadoEn:
 let tasaBcvSolicitud = null;
 let pagoModal = null;
 let pagoModalKeyHandler = null;
+let miInscripcionesPorComcon = {};
+let estadoModal = null;
+let estadoModalKeyHandler = null;
 
 // ============================================
 // UTILIDADES
@@ -203,6 +206,29 @@ function estadoInscripcionEtiqueta(estado) {
         case 'ganadora': return 'Ganadora';
         case 'reembolsada': return 'Reembolsada';
         default: return estado || 'Sin estado';
+    }
+}
+
+function estadoPagoCtaInfo(estado) {
+    const svg = (inner) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
+    const check = svg('<polyline points="20 6 9 17 4 12"></polyline>');
+    switch (estado) {
+        case 'pendiente_pago':
+            return { texto: 'En verificación', clase: 'verificacion', icono: '<span class="comcons-estado-spinner" aria-hidden="true"></span>' };
+        case 'pago_confirmado':
+            return { texto: 'Pago confirmado', clase: 'confirmado', icono: check };
+        case 'completa':
+            return { texto: 'Participando', clase: 'confirmado', icono: check };
+        case 'rechazada':
+            return { texto: 'Pago rechazado', clase: 'rechazado', icono: svg('<path d="M18 6 6 18"></path><path d="m6 6 12 12"></path>') };
+        case 'reembolsada':
+            return { texto: 'Pago reembolsado', clase: 'reembolsado', icono: svg('<path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v5h5"></path>') };
+        case 'finalista':
+            return { texto: 'Finalista', clase: 'confirmado', icono: svg('<path d="m12 3 2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.2l5.9-.8z"></path>') };
+        case 'ganadora':
+            return { texto: 'Ganadora', clase: 'ganadora', icono: svg('<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"></path><path d="M7 5H4v2a3 3 0 0 0 3 3M17 5h3v2a3 3 0 0 1-3 3"></path>') };
+        default:
+            return { texto: estadoInscripcionEtiqueta(estado), clase: 'confirmado', icono: check };
     }
 }
 
@@ -511,8 +537,17 @@ function tarjetaConcursoHTML(c, indice = 0, total = 1) {
         </div>`;
     const accionCta = abierto ? 'Inscribirme' : (preAbierta ? 'Preinscribirme' : null);
     const precioTexto = 'Solo por: ' + precio;
-    const cta = accionCta
-        ? `<button type="button" class="comcons-btn comcons-btn-acento comcons-btn-cta comcons-btn-con-precio" data-comcons-pago="${idEsc}" aria-label="${escapeHtml(accionCta)} — ${escapeHtml(precioTexto)}">
+    const miInscripcion = miInscripcionesPorComcon[String(c.id)] || null;
+    const estadoMi = miInscripcion && miInscripcion.estado ? String(miInscripcion.estado) : '';
+    const estadoCta = estadoMi ? estadoPagoCtaInfo(estadoMi) : null;
+    let cta;
+    if (estadoCta) {
+        cta = `<button type="button" class="comcons-btn comcons-btn-cta comcons-btn-estado comcons-btn-estado-${estadoCta.clase}" data-comcons-estado="${idEsc}" aria-label="${escapeHtml(estadoCta.texto)} — ver estado de tu pago">
+                <span class="comcons-estado-icono" aria-hidden="true">${estadoCta.icono}</span>
+                <span>${escapeHtml(estadoCta.texto)}</span>
+            </button>`;
+    } else if (accionCta) {
+        cta = `<button type="button" class="comcons-btn comcons-btn-acento comcons-btn-cta comcons-btn-con-precio" data-comcons-pago="${idEsc}" aria-label="${escapeHtml(accionCta)} — ${escapeHtml(precioTexto)}">
                 <span class="comcons-cta-rodillo" aria-hidden="true">
                     <span class="comcons-cta-pista">
                         <span class="comcons-cta-item">${escapeHtml(accionCta)}</span>
@@ -521,10 +556,12 @@ function tarjetaConcursoHTML(c, indice = 0, total = 1) {
                     </span>
                 </span>
                 <span class="comcons-cta-estatico">${escapeHtml(accionCta)} · ${escapeHtml(precioTexto)}</span>
-            </button>`
-        : `<button type="button" class="comcons-btn comcons-btn-primario comcons-btn-cta" data-comcons-ver="${idEsc}">Ver concurso</button>`;
+            </button>`;
+    } else {
+        cta = `<button type="button" class="comcons-btn comcons-btn-primario comcons-btn-cta" data-comcons-ver="${idEsc}">Ver concurso</button>`;
+    }
     return `
-        <article class="comcons-hero-card" aria-label="Concurso: ${escapeHtml(c.titulo || '')}">
+        <article class="comcons-hero-card" data-comcon-card="${idEsc}" aria-label="Concurso: ${escapeHtml(c.titulo || '')}">
             ${portada}
             <div class="comcons-hero-velo" aria-hidden="true"></div>
             <div class="comcons-hero-cabecera">
@@ -552,7 +589,7 @@ function tarjetaConcursoHTML(c, indice = 0, total = 1) {
                 <div class="comcons-hero-acciones">
                     ${cta}
                 </div>
-                ${accionCta ? `<div class="comcons-hero-tasa" data-comcons-tasa="${Math.round(Number(c.precio_inscripcion_centavos || 0))}" hidden></div>` : ''}
+                ${!estadoCta && accionCta ? `<div class="comcons-hero-tasa" data-comcons-tasa="${Math.round(Number(c.precio_inscripcion_centavos || 0))}" hidden></div>` : ''}
                 ${(abierto || preAbierta) ? `<button type="button" class="comcons-hero-enlace" data-comcons-bases="${idEsc}">Condiciones del concurso</button>` : ''}
             </div>
         </article>`;
@@ -643,8 +680,14 @@ async function renderLista() {
     await verificarAdmin();
     actualizarBotonAdmin();
     let res;
+    let resMis = null;
     try {
-        res = await apiRequest('/comcons');
+        const [resC, resM] = await Promise.all([
+            apiRequest('/comcons'),
+            (artistaActual && getAuthToken()) ? apiRequest('/comcons/mis-inscripciones').catch(() => null) : Promise.resolve(null)
+        ]);
+        res = resC;
+        resMis = resM;
     } catch (e) {
         cont.innerHTML = `<div class="comcons-aviso error">${escapeHtml(mensajeError(e, 'No se pudieron cargar los concursos.'))}</div>`;
         return;
@@ -652,6 +695,12 @@ async function renderLista() {
     if (!res || !res.success) {
         cont.innerHTML = '<div class="comcons-aviso error">No se pudieron cargar los concursos.</div>';
         return;
+    }
+    miInscripcionesPorComcon = {};
+    if (resMis && resMis.success && Array.isArray(resMis.inscripciones)) {
+        resMis.inscripciones.forEach((i) => {
+            if (i && i.comcon_id != null) miInscripcionesPorComcon[String(i.comcon_id)] = i;
+        });
     }
     const concursos = Array.isArray(res.comcons) ? res.comcons : [];
     const visibles = filtroFase === 'todos'
@@ -2681,6 +2730,11 @@ function cerrarModalPago() {
         if (seccion && !seccion.classList.contains('hidden') && vista === 'detalle' && Number(concursoActualId) === Number(modal.id)) {
             renderDetalle(modal.id, { enfoque: 'inscripcion' });
         }
+    } else if (modal.exito && modal.origen === 'lista') {
+        const seccion = document.getElementById('comcons');
+        if (seccion && !seccion.classList.contains('hidden') && vista === 'lista') {
+            renderLista();
+        }
     }
 }
 
@@ -3210,6 +3264,338 @@ async function abrirModalPagoConcurso(id) {
 }
 
 // ============================================
+// ESTADO DEL PAGO DEL ARTISTA (modal de consulta)
+// ============================================
+function normalizarInscripcionEstado(res) {
+    const i = (res && res.inscripcion) || {};
+    const p = i.pago || {};
+    return {
+        estado: i.estado || '',
+        motivo_rechazo: i.motivo_rechazo || '',
+        obra: i.obra || null,
+        fecha_pago_enviado: i.fecha_pago_enviado || '',
+        fecha_pago_confirmado: i.fecha_pago_confirmado || '',
+        fecha_obra_enviada: i.fecha_obra_enviada || '',
+        pago_estado: p.estado || '',
+        metodo: p.metodo || '',
+        referencia: p.referencia || '',
+        monto_recibido: p.monto_recibido || '',
+        moneda: p.moneda || '',
+        tasa_cambio: p.tasa_cambio || null,
+        monto_usd_centavos: p.monto_usd_centavos || 0,
+        banco_origen: p.banco_origen || '',
+        telefono_origen: p.telefono_origen || '',
+        cuenta_origen: p.cuenta_origen || '',
+        fecha_pago_real: p.fecha_pago_real || '',
+        comprobante_url: p.comprobante_url || '',
+        pago_creado_en: p.created_at || '',
+        reembolsado_en: p.reembolsado_en || '',
+        reembolso_referencia: p.reembolso_referencia || ''
+    };
+}
+
+function fechaPagoRealEstadoTexto(valor) {
+    if (!valor) return '—';
+    const s = String(valor);
+    if (/^\d{4}-\d{2}-\d{2}/.test(s)) return formatearFechaPagoDia(s.slice(0, 10));
+    return formatearFecha(s);
+}
+
+function montoPagadoEstadoTexto(ins) {
+    if (ins.monto_recibido) {
+        const moneda = ins.moneda === 'VES' ? 'Bs' : (ins.moneda || '');
+        return String(ins.monto_recibido) + (moneda ? ' ' + moneda : '');
+    }
+    if (ins.monto_usd_centavos) return formatearUSD(ins.monto_usd_centavos);
+    return '—';
+}
+
+function detalleEstadoPagoInfo(ins, concom) {
+    const svg = (inner) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
+    const check = svg('<polyline points="20 6 9 17 4 12"></polyline>');
+    switch (String(ins.estado || '')) {
+        case 'pendiente_pago':
+            return {
+                chip: 'En verificación',
+                titulo: 'Tu pago está en verificación',
+                texto: 'Estamos revisando los datos que enviaste. El estado cambiará cuando el administrador confirme que todo coincide.',
+                icono: '<span class="comcons-estado-spinner" aria-hidden="true"></span>',
+                clase: 'verificacion'
+            };
+        case 'pago_confirmado':
+            return {
+                chip: 'Pago confirmado',
+                titulo: '¡Pago confirmado!',
+                texto: (concom && concom.inscripcion_abierta)
+                    ? 'Tu pago fue verificado. Ya puedes subir tu obra del concurso.'
+                    : 'Tu pago fue verificado y tu plaza está reservada. Podrás subir tu obra cuando abra el concurso.',
+                icono: check,
+                clase: 'confirmado'
+            };
+        case 'completa':
+            return {
+                chip: 'Participando',
+                titulo: 'Estás participando',
+                texto: 'Tu obra ya fue enviada al concurso. Puedes revisar el detalle del concurso para seguir el proceso.',
+                icono: check,
+                clase: 'confirmado'
+            };
+        case 'rechazada':
+            return {
+                chip: 'Pago rechazado',
+                titulo: 'No pudimos verificar tu pago',
+                texto: 'El administrador revisó tu comprobante y no coincidió con los datos enviados. Si las inscripciones siguen abiertas, puedes enviar un nuevo comprobante.',
+                icono: svg('<path d="M18 6 6 18"></path><path d="m6 6 12 12"></path>'),
+                clase: 'rechazado'
+            };
+        case 'reembolsada':
+            return {
+                chip: 'Reembolsado',
+                titulo: 'Pago reembolsado',
+                texto: 'El concurso fue cancelado y tu pago fue reembolsado.',
+                icono: svg('<path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v5h5"></path>'),
+                clase: 'reembolsado'
+            };
+        case 'finalista':
+            return {
+                chip: 'Finalista',
+                titulo: '¡Eres finalista!',
+                texto: 'Tu obra pasó a la etapa final del concurso.',
+                icono: svg('<path d="m12 3 2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.2l5.9-.8z"></path>'),
+                clase: 'confirmado'
+            };
+        case 'ganadora':
+            return {
+                chip: 'Ganadora',
+                titulo: '¡Felicidades!',
+                texto: 'Tu obra fue seleccionada como ganadora del concurso.',
+                icono: svg('<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"></path><path d="M7 5H4v2a3 3 0 0 0 3 3M17 5h3v2a3 3 0 0 1-3 3"></path>'),
+                clase: 'ganadora'
+            };
+        default:
+            return {
+                chip: estadoInscripcionEtiqueta(ins.estado),
+                titulo: 'Estado de tu inscripción',
+                texto: '',
+                icono: check,
+                clase: 'confirmado'
+            };
+    }
+}
+
+function htmlEstadoPago(concom, ins) {
+    const det = detalleEstadoPagoInfo(ins, concom);
+    const filas = [];
+    if (ins.metodo) filas.push(['Método de pago', metodoEtiqueta(ins.metodo)]);
+    if (ins.banco_origen) filas.push(['Banco origen', ins.banco_origen]);
+    if (ins.telefono_origen) filas.push(['Teléfono origen', ins.telefono_origen]);
+    if (ins.cuenta_origen) filas.push([ins.metodo === 'binance' ? 'ID / correo Binance' : (ins.metodo === 'paypal' ? 'Correo PayPal' : 'Cuenta origen'), ins.cuenta_origen]);
+    if (ins.referencia) filas.push(['Número de referencia', ins.referencia]);
+    if (ins.monto_recibido || ins.monto_usd_centavos) filas.push(['Monto pagado', montoPagadoEstadoTexto(ins)]);
+    if (ins.fecha_pago_real) filas.push(['Fecha del pago', fechaPagoRealEstadoTexto(ins.fecha_pago_real)]);
+    const filasHtml = filas.map(([label, valor]) => `
+        <div class="comcons-pago-dato">
+            <span class="comcons-pago-dato-label">${escapeHtml(label)}</span>
+            <strong class="comcons-pago-dato-valor">${escapeHtml(valor || '—')}</strong>
+        </div>`).join('');
+    const motivo = ins.estado === 'rechazada' && ins.motivo_rechazo
+        ? `<div class="comcons-aviso error">Motivo: ${escapeHtml(ins.motivo_rechazo)}</div>`
+        : '';
+    const reembolso = ins.estado === 'reembolsada'
+        ? `<div class="comcons-aviso info">${ins.reembolsado_en
+            ? 'Reembolsado el ' + escapeHtml(formatearFechaHora(ins.reembolsado_en)) + (ins.reembolso_referencia ? ' · Ref. ' + escapeHtml(ins.reembolso_referencia) : '')
+            : 'Tu reembolso está siendo procesado.'}</div>`
+        : '';
+    const comprobante = ins.comprobante_url
+        ? `<div class="comcons-estado-bloque">
+                <div class="comcons-estado-bloque-head"><strong>Comprobante</strong></div>
+                <a class="comcons-estado-comprobante" href="${escapeHtml(String(ins.comprobante_url))}" target="_blank" rel="noopener">
+                    <img src="${escapeHtml(imgUrl(ins.comprobante_url, 600))}" alt="Comprobante de pago" loading="lazy">
+                    <span>Ver comprobante</span>
+                </a>
+            </div>`
+        : '';
+    const enviado = ins.pago_creado_en
+        ? `<p class="comcons-estado-nota">Pago enviado el ${escapeHtml(formatearFechaHora(ins.pago_creado_en))}</p>`
+        : '';
+    const pagoDisponible = !!(concom && (concom.inscripcion_abierta || concom.preinscripcion_abierta));
+    let accionPrincipal = '';
+    if (ins.estado === 'pago_confirmado') {
+        const texto = (concom && concom.inscripcion_abierta) ? 'Subir mi obra' : 'Ver concurso';
+        accionPrincipal = `<button type="button" class="comcons-btn comcons-btn-primario comcons-pago-btn" data-comcons-estado-accion="detalle">${texto}</button>`;
+    } else if (ins.estado === 'rechazada' && pagoDisponible) {
+        accionPrincipal = '<button type="button" class="comcons-btn comcons-btn-primario comcons-pago-btn" data-comcons-estado-accion="reintentar">Enviar nuevo comprobante</button>';
+    } else if (['completa', 'finalista', 'ganadora'].includes(ins.estado)) {
+        accionPrincipal = '<button type="button" class="comcons-btn comcons-btn-primario comcons-pago-btn" data-comcons-estado-accion="detalle">Ver concurso</button>';
+    }
+    const footer = accionPrincipal
+        ? `<div class="comcons-pago-footer comcons-pago-footer-doble">
+                <button type="button" class="comcons-btn comcons-btn-secundario" data-comcons-estado-accion="cerrar">Cerrar</button>
+                ${accionPrincipal}
+            </div>`
+        : `<div class="comcons-pago-footer">
+                <button type="button" class="comcons-btn comcons-btn-primario comcons-pago-btn" data-comcons-estado-accion="cerrar">Cerrar</button>
+            </div>`;
+    return `
+        <div class="comcons-estado-hero comcons-estado-${det.clase}">
+            <div class="comcons-estado-icono" aria-hidden="true">${det.icono}</div>
+            <span class="comcons-estado-chip">${escapeHtml(det.chip)}</span>
+            <h3 class="comcons-pago-titulo" id="comcons-estado-titulo">${escapeHtml(det.titulo)}</h3>
+            <p class="comcons-pago-sub">${escapeHtml(det.texto)}</p>
+        </div>
+        ${motivo}${reembolso}
+        <div class="comcons-estado-bloque">
+            <div class="comcons-estado-bloque-head">
+                <strong>Datos de tu pago</strong>
+                <button type="button" class="comcons-estado-actualizar" data-comcons-estado-actualizar>Actualizar estado</button>
+            </div>
+            ${filasHtml ? `<div class="comcons-pago-datos">${filasHtml}</div>` : '<p class="comcons-ayuda">No hay datos de pago registrados.</p>'}
+        </div>
+        ${comprobante}
+        ${enviado}
+        ${footer}`;
+}
+
+function renderEstadoCargando(overlay) {
+    const body = overlay && overlay.querySelector('#comcons-estado-cuerpo');
+    if (body) body.innerHTML = '<div class="comcons-pago-cargando"><span class="comcons-pago-spinner" aria-hidden="true"></span><span>Cargando estado de tu pago…</span></div>';
+}
+
+function renderEstadoError(mensaje, overlay) {
+    const body = overlay && overlay.querySelector('#comcons-estado-cuerpo');
+    if (!body) return;
+    body.innerHTML = `<div class="comcons-pago-error">
+        <div class="comcons-pago-error-icono" aria-hidden="true">!</div>
+        <h3 class="comcons-pago-titulo">No pudimos cargar tu estado</h3>
+        <div class="comcons-aviso error">${escapeHtml(mensaje || 'Intenta nuevamente en unos minutos.')}</div>
+        <div class="comcons-pago-footer comcons-pago-footer-doble">
+            <button type="button" class="comcons-btn comcons-btn-secundario" data-comcons-estado-accion="cerrar">Cerrar</button>
+            <button type="button" class="comcons-btn comcons-btn-primario comcons-pago-btn" data-comcons-estado-reintentar>Reintentar</button>
+        </div>
+    </div>`;
+}
+
+function cerrarEstadoModal(skipRefresh) {
+    const modal = estadoModal;
+    if (!modal) return;
+    estadoModal = null;
+    if (estadoModalKeyHandler) {
+        document.removeEventListener('keydown', estadoModalKeyHandler);
+        estadoModalKeyHandler = null;
+    }
+    const overlay = modal.overlay;
+    if (overlay) {
+        overlay.classList.add('saliendo');
+        setTimeout(() => { overlay.remove(); }, 220);
+    }
+    if (!document.getElementById('comcons-pago-overlay')) {
+        document.body.classList.remove('comcons-modal-abierto');
+    }
+    if (!skipRefresh && modal.cambio && vista === 'lista') {
+        const seccion = document.getElementById('comcons');
+        if (seccion && !seccion.classList.contains('hidden')) renderLista();
+    }
+}
+
+function crearEstadoModalBase() {
+    const existente = document.getElementById('comcons-estado-overlay');
+    if (existente) existente.remove();
+    const overlay = document.createElement('div');
+    overlay.id = 'comcons-estado-overlay';
+    overlay.className = 'comcons-pago-overlay comcons-estado-overlay';
+    overlay.innerHTML = `
+        <div class="comcons-pago-sheet" role="dialog" aria-modal="true" aria-labelledby="comcons-estado-titulo">
+            <div class="comcons-pago-top">
+                <span class="comcons-pago-paso">Estado de tu pago</span>
+                <div class="comcons-pago-acciones-top">
+                    <button type="button" class="comcons-pago-cerrar" id="comcons-estado-cerrar" aria-label="Cerrar">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+                    </button>
+                </div>
+            </div>
+            <div class="comcons-pago-cuerpo comcons-estado-cuerpo" id="comcons-estado-cuerpo"></div>
+        </div>`;
+    document.body.appendChild(overlay);
+    document.body.classList.add('comcons-modal-abierto');
+    overlay.addEventListener('click', (ev) => {
+        if (ev.target === overlay) { cerrarEstadoModal(); return; }
+        const t = ev.target instanceof Element ? ev.target : null;
+        if (!t) return;
+        if (t.closest('#comcons-estado-cerrar') || t.closest('[data-comcons-estado-accion="cerrar"]')) {
+            cerrarEstadoModal();
+            return;
+        }
+        if (t.closest('[data-comcons-estado-actualizar]') || t.closest('[data-comcons-estado-reintentar]')) {
+            if (!estadoModal) return;
+            renderEstadoCargando(overlay);
+            cargarEstadoPagoModal(estadoModal.id, overlay, true);
+            return;
+        }
+        const accion = t.closest('[data-comcons-estado-accion]');
+        if (accion && estadoModal) {
+            const tipo = accion.getAttribute('data-comcons-estado-accion');
+            const id = estadoModal.id;
+            if (tipo === 'detalle') {
+                cerrarEstadoModal(true);
+                vista = 'detalle';
+                concursoActualId = id;
+                renderDetalle(id, { enfoque: 'inscripcion' });
+                return;
+            }
+            if (tipo === 'reintentar') {
+                cerrarEstadoModal(true);
+                abrirModalPagoConcurso(id);
+                return;
+            }
+        }
+    });
+    estadoModalKeyHandler = (ev) => {
+        if (ev.key === 'Escape' && estadoModal) cerrarEstadoModal();
+    };
+    document.addEventListener('keydown', estadoModalKeyHandler);
+    return overlay;
+}
+
+async function cargarEstadoPagoModal(id, overlay, esRefresco) {
+    try {
+        const res = await apiRequest('/comcons/' + encodeURIComponent(String(id)) + '/mi-inscripcion');
+        if (!estadoModal || estadoModal.overlay !== overlay) return;
+        if (!res || !res.success) throw new Error('No se pudo cargar el estado de tu pago.');
+        if (!res.inscripcion) {
+            renderEstadoError('No encontramos una inscripción tuya en este concurso.', overlay);
+            return;
+        }
+        const ins = normalizarInscripcionEstado(res);
+        const concom = res.comcon || {};
+        const prev = estadoModal.ins ? estadoModal.ins.estado : null;
+        const cached = miInscripcionesPorComcon[String(id)];
+        if ((prev !== null && prev !== ins.estado) || (cached && cached.estado && cached.estado !== ins.estado)) {
+            estadoModal.cambio = true;
+        }
+        miInscripcionesPorComcon[String(id)] = { ...(cached || {}), estado: ins.estado };
+        estadoModal.comcon = concom;
+        estadoModal.ins = ins;
+        const body = overlay.querySelector('#comcons-estado-cuerpo');
+        if (body) {
+            body.innerHTML = htmlEstadoPago(concom, ins);
+            body.scrollTop = 0;
+        }
+    } catch (e) {
+        if (!estadoModal || estadoModal.overlay !== overlay) return;
+        renderEstadoError(mensajeError(e, 'No se pudo cargar el estado de tu pago.'), overlay);
+    }
+}
+
+function abrirEstadoPagoModal(id) {
+    if (estadoModal && Number(estadoModal.id) === Number(id)) return;
+    if (estadoModal) cerrarEstadoModal(true);
+    const overlay = crearEstadoModalBase();
+    estadoModal = { id, overlay, comcon: null, ins: null, cambio: false };
+    renderEstadoCargando(overlay);
+    cargarEstadoPagoModal(id, overlay, false);
+}
+
+// ============================================
 // NAVEGACIÓN / EVENTOS
 // ============================================
 async function abrirPanelAdmin() {
@@ -3333,6 +3719,13 @@ export function setupComcons() {
             ev.preventDefault();
             const id = Number(ir.getAttribute('data-comcons-ir'));
             if (id) irAConcurso(id);
+            return;
+        }
+        const estadoBtn = target.closest('[data-comcons-estado]');
+        if (estadoBtn) {
+            ev.preventDefault();
+            const id = Number(estadoBtn.getAttribute('data-comcons-estado'));
+            if (id) abrirEstadoPagoModal(id);
             return;
         }
         const pagoBtn = target.closest('[data-comcons-pago]');
