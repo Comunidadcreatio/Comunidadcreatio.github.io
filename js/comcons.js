@@ -2036,6 +2036,64 @@ function formatearMontoInput(input, metodo) {
     return formateado;
 }
 
+function actualizarBotonVolverModal() {
+    const btn = document.getElementById('comcons-pago-volver');
+    if (!btn) return;
+    const mostrar = !!(pagoModal && !pagoModal.procesando && pasoAnteriorModal(pagoModal));
+    btn.classList.toggle('hidden', !mostrar);
+}
+
+function renderProgresoModal(paso) {
+    const modal = pagoModal;
+    const ind = document.getElementById('comcons-pago-indicador');
+    const bar = document.getElementById('comcons-pago-progreso');
+    if (!modal || !ind || !bar) return;
+    const pasos = pasosModal(modal.metodo);
+    const fill = bar.querySelector('span');
+    if (paso === 'exito') {
+        ind.textContent = 'Pago enviado';
+        if (fill) fill.style.width = '100%';
+        actualizarBotonVolverModal();
+        return;
+    }
+    let idx = pasos.indexOf(paso);
+    if (idx < 0) idx = 0;
+    ind.textContent = 'Paso ' + (idx + 1) + ' de ' + pasos.length;
+    if (fill) fill.style.width = Math.round(((idx + 1) / pasos.length) * 100) + '%';
+    actualizarBotonVolverModal();
+}
+
+function renderModalCargando() {
+    const ind = document.getElementById('comcons-pago-indicador');
+    const bar = document.getElementById('comcons-pago-progreso');
+    const body = document.getElementById('comcons-pago-cuerpo');
+    if (ind) ind.textContent = 'Cargando…';
+    if (bar) bar.classList.add('hidden');
+    const volver = document.getElementById('comcons-pago-volver');
+    if (volver) volver.classList.add('hidden');
+    if (body) body.innerHTML = '<div class="comcons-pago-cargando"><span class="comcons-pago-spinner" aria-hidden="true"></span><span>Preparando la pasarela…</span></div>';
+}
+
+function renderModalError(err) {
+    const ind = document.getElementById('comcons-pago-indicador');
+    const bar = document.getElementById('comcons-pago-progreso');
+    const body = document.getElementById('comcons-pago-cuerpo');
+    if (ind) ind.textContent = '';
+    if (bar) bar.classList.add('hidden');
+    const volver = document.getElementById('comcons-pago-volver');
+    if (volver) volver.classList.add('hidden');
+    if (!body) return;
+    body.innerHTML = `<div class="comcons-pago-error">
+        <div class="comcons-pago-error-icono" aria-hidden="true">!</div>
+        <h3 class="comcons-pago-titulo">No pudimos abrir el pago</h3>
+        <div class="comcons-aviso error">${escapeHtml(mensajeError(err, 'No se pudieron cargar los datos de pago.'))}</div>
+        <div class="comcons-pago-footer comcons-pago-footer-doble">
+            <button type="button" class="comcons-btn comcons-btn-secundario" data-comcons-modal-cerrar>Cerrar</button>
+            <button type="button" class="comcons-btn comcons-btn-primario comcons-pago-btn" data-comcons-modal-reintentar>Reintentar</button>
+        </div>
+    </div>`;
+}
+
 function htmlPasoMetodo() {
     const modal = pagoModal;
     if (!modal) return '';
