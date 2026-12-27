@@ -155,6 +155,9 @@
                             <p class="forgot-password" style="margin:0 0 12px 0;">
                                 <a href="#" id="btn-olvide-contrasena">¿Olvidaste tu contraseña?</a>
                             </p>
+                            <p class="forgot-password" style="margin:0 0 12px 0;">
+                                <a href="#" id="btn-reenviar-verificacion">¿No te llegó el correo de verificación? Reenviar</a>
+                            </p>
                             <button type="submit" style="margin-bottom:6px;">Entrar</button>
                         </form>
                         <!-- Reingreso con sesión guardada: avatar + nombre, entra con huella/patrón/PIN -->
@@ -259,7 +262,7 @@
                     </div>
                     <div class="form-group">
                         <label for="reg-telefono" class="visually-hidden">Número de celular</label>
-                        <input type="text" id="reg-telefono" placeholder="Número de celular" required data-required="true">
+                        <input type="text" id="reg-telefono" placeholder="Ej: 0414-1234567 o +58 414-1234567" required data-required="true">
                     </div>
                     <div class="step-navigation">
                         <button type="button" class="nav-btn prev-btn" data-step="4">← Volver</button>
@@ -366,7 +369,7 @@
     <!-- Ciudades y banderas compartidas (registro + chat) -->
     <script src="js/ciudades.js?v=1ea2f83166"></script>
     <!-- auth-logic.js importa notificaciones.js como módulo -->
-    <script type="module" src="js/auth-logic.js?v=e1ce6d118d"></script>
+    <script type="module" src="js/auth-logic.js?v=f9039d733d"></script>
 
     <!-- Preloader: se oculta tras un breve timeout para dar tiempo al módulo auth-logic.js a verificar sesión -->
     <script>

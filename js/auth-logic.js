@@ -307,11 +307,18 @@ function esTLDSospechoso(email) {
     return !TLDS_VALIDOS.includes(tld) && !TLDS_VALIDOS.includes(dominioCompleto);
 }
 
+// Normaliza un teléfono venezolano: quita espacios, guiones, paréntesis y
+// puntos; convierte 58XXXXXXXXXX en +58XXXXXXXXXX. Devuelve 0414XXXXXXX,
+// +58414XXXXXXX o el texto limpio si no encaja.
+function normalizarTelefonoVE(telefono) {
+    let s = String(telefono || '').trim().replace(/[\s\-().]/g, '');
+    if (/^58\d{10}$/.test(s)) s = '+' + s;
+    return s;
+}
+
 function esTelefonoValido(telefono) {
-    // Acepta 7 a 15 dígitos, opcionalmente con + inicial
-    const limpio = telefono.replace(/[\s-]/g, '');
-    const re = /^\+?\d{7,15}$/;
-    return re.test(limpio);
+    // Formato venezolano: 0414XXXXXXX (11 dígitos) o +58414XXXXXXX
+    return /^(?:\+58|0)4\d{9}$/.test(normalizarTelefonoVE(telefono));
 }
 
 // Nivel mínimo aceptado para registrarse (3 = "Buena")
@@ -546,7 +553,7 @@ function validateStep(step) {
         }
         if (telefonoInput && !esTelefonoValido(telefonoInput.value)) {
             marcarInputError(telefonoInput);
-            showWarning('Ingresa un número de celular válido (solo dígitos).');
+            showWarning('Ingresa un número de celular venezolano válido (ej. 0414-1234567 o +58 414-1234567).');
             return false;
         }
     }
@@ -639,6 +646,34 @@ document.addEventListener('DOMContentLoaded', function() {
         btnOlvide.addEventListener('click', function(e) {
             e.preventDefault();
             showForgotSection();
+        });
+    }
+
+    // Reenviar correo de verificación (cuenta sin verificar o enlace vencido)
+    const btnReenviar = /** @type {HTMLElement | null} */ (document.getElementById('btn-reenviar-verificacion'));
+    if (btnReenviar) {
+        btnReenviar.addEventListener('click', async function(e) {
+            e.preventDefault();
+            const emailInput = /** @type {HTMLInputElement | null} */ (document.getElementById('login-email'));
+            const email = emailInput ? emailInput.value.trim() : '';
+            if (!email || !esEmailValido(email)) {
+                if (emailInput) marcarInputError(emailInput);
+                showWarning('Escribe primero tu correo electrónico para reenviar la verificación.');
+                return;
+            }
+            try {
+                const data = await apiRequest('/api/artistas/reenviar-verificacion', {
+                    method: 'POST',
+                    body: JSON.stringify({ email })
+                });
+                if (data && data.success) {
+                    showSuccess(data.message || 'Si el correo está registrado y sin verificar, recibirás un nuevo enlace.');
+                } else {
+                    showError((data && data.error) || 'No se pudo reenviar el correo de verificación.');
+                }
+            } catch (error) {
+                showError('Error de conexión. Inténtalo más tarde.');
+            }
         });
     }
 
@@ -930,7 +965,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
             const email = /** @type {HTMLInputElement} */ (document.getElementById('reg-email')).value;
             const password = /** @type {HTMLInputElement} */ (document.getElementById('reg-pass')).value;
-            const telefono = /** @type {HTMLInputElement} */ (document.getElementById('reg-telefono')).value;
+            const telefono = normalizarTelefonoVE(/** @type {HTMLInputElement} */ (document.getElementById('reg-telefono')).value);
             const genero = /** @type {HTMLInputElement} */ (document.getElementById('reg-genero')).value;
             const dia = /** @type {HTMLInputElement} */ (document.getElementById('reg-dia')).value;
             const mes = /** @type {HTMLInputElement} */ (document.getElementById('reg-mes')).value;

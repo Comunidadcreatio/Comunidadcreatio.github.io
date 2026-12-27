@@ -1145,17 +1145,9 @@ const btnGuardarPerfil = /** @type {HTMLButtonElement | null} */ (document.getEl
                 setButtonLoading(btnSubmit, false);
 
                 if (res && res.success) {
-                    showSuccess(res.message);
-                    const emailInput = /** @type {HTMLInputElement} */ (document.getElementById('cuenta-email-actual'));
-                    if (emailInput) emailInput.value = nuevoEmail;
-                    if (artistaActual) {
-                        artistaActual.email = nuevoEmail;
-                        try {
-                            localStorage.setItem(ARTISTA_KEY, JSON.stringify(artistaActual));
-                        } catch (e) {
-                            debugLog.error('No se pudo actualizar el correo en localStorage:', e);
-                        }
-                    }
+                    // El correo NO cambia todavía: se confirma en el enlace que se
+                    // envía al nuevo email. No actualizar la UI ni localStorage aquí.
+                    showSuccess(res.message || 'Te enviamos un enlace de verificación a tu nuevo correo. El cambio se aplicará cuando lo confirmes.');
                     ocultarFormularioCuenta('form-confirmar-email');
                     ocultarFormularioCuenta('form-cambiar-email');
                 } else {
