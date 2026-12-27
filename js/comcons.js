@@ -88,6 +88,32 @@ async function cargarTasaBcv() {
     return tasaBcvSolicitud;
 }
 
+function formatearPozoUSD(cents) {
+    return '$' + (Math.max(0, Number(cents) || 0) / 100).toFixed(2);
+}
+
+function animarPozosTarjetas() {
+    const sinMovimiento = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    $$('[data-comcons-pozo]').forEach((el) => {
+        const finalCents = Math.max(0, parseInt(el.getAttribute('data-comcons-pozo'), 10) || 0);
+        if (sinMovimiento || finalCents <= 0) {
+            el.textContent = formatearPozoUSD(finalCents);
+            return;
+        }
+        const duracion = 900;
+        const inicio = performance.now();
+        el.textContent = formatearPozoUSD(0);
+        const tick = (ahora) => {
+            const t = Math.min(1, (ahora - inicio) / duracion);
+            const suave = 1 - Math.pow(1 - t, 3);
+            el.textContent = formatearPozoUSD(Math.round(finalCents * suave));
+            if (t < 1) requestAnimationFrame(tick);
+            else el.textContent = formatearPozoUSD(finalCents);
+        };
+        requestAnimationFrame(tick);
+    });
+}
+
 function aplicarTasaEnTarjetas() {
     if (!tasaBcvCache.valor) return;
     const tasa = tasaBcvCache.valor;
@@ -360,9 +386,36 @@ function tarjetaConcursoHTML(c, indice = 0, total = 1) {
     const tipoLabel = c.tipo === 'fisico' ? 'Físico' : 'Digital';
     const abierto = !!c.inscripcion_abierta;
     const preAbierta = !!c.preinscripcion_abierta;
-    const min = Number(c.min_participantes || 0);
     const precio = formatearUSD(c.precio_inscripcion_centavos);
     const idEsc = escapeHtml(String(c.id));
+    const pozoCents = Math.max(0, Math.round(Number(c.pozo_centavos || 0)));
+    const pozoSvg = `
+        <svg class="comcons-hero-pozo-icono" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+            <defs>
+                <linearGradient id="pozoOroA-${idEsc}" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#fff4c2"/>
+                    <stop offset="42%" stop-color="#f5c542"/>
+                    <stop offset="100%" stop-color="#c98a12"/>
+                </linearGradient>
+                <linearGradient id="pozoOroB-${idEsc}" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#fffbe6"/>
+                    <stop offset="100%" stop-color="#e0a92a"/>
+                </linearGradient>
+            </defs>
+            <circle cx="32" cy="32" r="29" fill="rgba(245,197,66,0.12)" stroke="rgba(245,197,66,0.38)" stroke-width="1"/>
+            <g class="comcons-hero-pozo-destellos">
+                <path d="M48 11l1.5 3.2 3.2 1.5-3.2 1.5L48 20.4l-1.5-3.2-3.2-1.5 3.2-1.5z" fill="#fff4c2"/>
+                <path d="M15 40l1.1 2.3 2.3 1.1-2.3 1.1L15 46.8l-1.1-2.3-2.3-1.1 2.3-1.1z" fill="#f5c542" opacity="0.85"/>
+            </g>
+            <path d="M21.5 15.5h21v9.8c0 7.4-4.7 12.2-10.5 12.2s-10.5-4.8-10.5-12.2z" fill="url(#pozoOroA-${idEsc})"/>
+            <path d="M21.5 18.5h-4.2c-2 0-3.4 1.7-3.1 3.6.7 4.6 3.6 7.4 8 8.1" fill="none" stroke="url(#pozoOroA-${idEsc})" stroke-width="3" stroke-linecap="round"/>
+            <path d="M42.5 18.5h4.2c2 0 3.4 1.7 3.1 3.6-.7 4.6-3.6 7.4-8 8.1" fill="none" stroke="url(#pozoOroA-${idEsc})" stroke-width="3" stroke-linecap="round"/>
+            <path d="M30 18.5h4v20.5c0 3.5-1.8 5.6-2 7.5-.2-1.9-2-4-2-7.5z" fill="rgba(255,255,255,0.22)"/>
+            <rect x="29.4" y="37.2" width="5.2" height="7.6" rx="2" fill="url(#pozoOroB-${idEsc})"/>
+            <rect x="23" y="43.2" width="18" height="4.2" rx="2.1" fill="url(#pozoOroA-${idEsc})"/>
+            <rect x="20" y="47.4" width="24" height="5" rx="2.5" fill="url(#pozoOroA-${idEsc})"/>
+            <path d="M32 20.6l1.45 2.95 3.25.48-2.35 2.3.55 3.25L32 28.03l-2.9 1.55.55-3.25-2.35-2.3 3.25-.48z" fill="#3b2b07" opacity="0.72"/>
+        </svg>`;
     const accionCta = abierto ? 'Inscribirme' : (preAbierta ? 'Preinscribirme' : null);
     const precioTexto = 'Solo por: ' + precio;
     const cta = accionCta
@@ -395,13 +448,12 @@ function tarjetaConcursoHTML(c, indice = 0, total = 1) {
                 </div>
             </div>
             <div class="comcons-hero-contenido">
-                <div class="comcons-hero-stats">
-                    <div class="comcons-hero-stat">
-                        <span>Pozo de premios</span>
-                        <strong>${escapeHtml(formatearUSD(c.pozo_centavos))}</strong>
-                    </div>
+                <div class="comcons-hero-pozo">
+                    <span class="comcons-hero-pozo-halo" aria-hidden="true"></span>
+                    ${pozoSvg}
+                    <span class="comcons-hero-pozo-etiqueta">Pozo de premios</span>
+                    <strong class="comcons-hero-pozo-monto" data-comcons-pozo="${pozoCents}">${escapeHtml(formatearUSD(pozoCents))}</strong>
                 </div>
-                ${min > 0 ? htmlProgresoMinimo(c) : ''}
                 <div class="comcons-hero-acciones">
                     ${cta}
                 </div>
@@ -521,6 +573,7 @@ async function renderLista() {
     cont.innerHTML = html;
     if (visibles.length) {
         inicializarCarruselComcons(cont);
+        animarPozosTarjetas();
         aplicarTasaEnTarjetas();
         cargarTasaBcv().then(() => aplicarTasaEnTarjetas());
     }
