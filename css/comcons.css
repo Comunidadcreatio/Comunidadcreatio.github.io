@@ -53,9 +53,16 @@
     position: sticky;
     top: calc(64px + var(--status-bar-height, 24px));
     z-index: 60;
-    width: 100%;
+    width: auto;
+    /* Sin aire lateral: ocupa todo el ancho aunque main tenga padding. */
+    margin-left: -24px;
+    margin-right: -24px;
     box-sizing: border-box;
-    background: var(--color-bg);
+    /* Sin fondo sólido: deja ver el fondo de la app (solo un desenfoque suave
+       tipo cristal, como el header). */
+    background: transparent;
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--color-border-soft, var(--color-gray-200));
 }
 
@@ -66,8 +73,8 @@
 .comcons-tabs-inner {
     display: flex;
     align-items: stretch;
-    max-width: 920px;
-    margin: 0 auto;
+    width: 100%;
+    margin: 0;
     box-sizing: border-box;
 }
 
@@ -87,26 +94,22 @@
     text-align: center;
     white-space: nowrap;
     cursor: pointer;
-    transition: color 0.15s ease, background 0.15s ease;
-}
-
-.comcons-tab:first-child {
-    border-left: 1px solid var(--color-border-soft, var(--color-gray-200));
+    transition: color 0.15s ease;
 }
 
 .comcons-tab:last-child {
-    border-right: 1px solid var(--color-border-soft, var(--color-gray-200));
+    border-right: none;
 }
 
 .comcons-tab:hover {
     color: var(--color-ink);
-    background: var(--color-gray-50);
+    background: transparent;
 }
 
 .comcons-tab.activo {
     color: var(--color-ink);
     font-weight: 800;
-    background: var(--color-gray-50);
+    background: transparent;
     box-shadow: inset 0 -2px 0 var(--color-ink);
 }
 
