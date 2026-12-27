@@ -326,7 +326,13 @@ function tarjetaConcursoHTML(c, indice = 0, total = 1) {
             ${portada}
             <div class="comcons-hero-velo" aria-hidden="true"></div>
             <div class="comcons-hero-cabecera">
+                <span class="comcons-hero-etiqueta">Concurso</span>
                 <h3 class="comcons-hero-titulo">${escapeHtml(c.titulo || 'Concurso')}</h3>
+                <div class="comcons-hero-fechas" aria-label="Fechas de inscripción">
+                    <span>${escapeHtml(formatearFecha(c.fecha_apertura))}</span>
+                    <span class="comcons-hero-fechas-sep" aria-hidden="true">—</span>
+                    <span>${escapeHtml(formatearFecha(c.fecha_cierre))}</span>
+                </div>
             </div>
             <div class="comcons-hero-contenido">
                 <div class="comcons-hero-badges">
@@ -342,10 +348,6 @@ function tarjetaConcursoHTML(c, indice = 0, total = 1) {
                     <div class="comcons-hero-stat">
                         <span>${etiquetaPrecio}</span>
                         <strong>${escapeHtml(precio)}</strong>
-                    </div>
-                    <div class="comcons-hero-stat">
-                        <span>Fechas</span>
-                        <strong>${escapeHtml(formatearFecha(c.fecha_apertura))} – ${escapeHtml(formatearFecha(c.fecha_cierre))}</strong>
                     </div>
                 </div>
                 ${min > 0 ? htmlProgresoMinimo(c) : ''}
