@@ -683,8 +683,8 @@ async function renderLista() {
     let resMis = null;
     try {
         const [resC, resM] = await Promise.all([
-            apiRequest('/comcons'),
-            artistaActual ? apiRequest('/comcons/mis-inscripciones').catch(() => null) : Promise.resolve(null)
+            apiRequest('/comcons', { cache: 'no-store' }),
+            artistaActual ? apiRequest('/comcons/mis-inscripciones', { cache: 'no-store' }).catch(() => null) : Promise.resolve(null)
         ]);
         res = resC;
         resMis = resM;
