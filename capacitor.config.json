@@ -3,7 +3,7 @@
   "appName": "Creatio",
   "webDir": "www",
   "server": {
-    "url": "https://comunidadcreatio.vercel.app/?v=10899",
+    "url": "https://comunidadcreatio.vercel.app/?v=10900",
     "hostname": "comunidadcreatio.vercel.app",
     "cleartext": false
   },

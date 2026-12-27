@@ -2219,3 +2219,100 @@ body.comcons-modo-lista-activo main {
         gap: 5px;
     }
 }
+
+/* Botón principal animado: alterna en bucle etiqueta y precio con un
+   rodillo vertical suave + brillo que cruza el botón. */
+.comcons-hero-card .comcons-btn-con-precio {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    padding-left: 26px;
+    padding-right: 26px;
+    box-shadow: 0 8px 24px rgba(245, 197, 66, 0.22);
+}
+
+.comcons-hero-card .comcons-btn-con-precio::after {
+    content: '';
+    position: absolute;
+    top: -12%;
+    bottom: -12%;
+    left: -45%;
+    width: 45%;
+    z-index: 0;
+    pointer-events: none;
+    background: linear-gradient(
+        110deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.15) 25%,
+        rgba(255, 255, 255, 0.62) 50%,
+        rgba(255, 255, 255, 0.15) 75%,
+        transparent 100%
+    );
+    transform: translateX(0) skewX(-18deg);
+    opacity: 0;
+    animation: comconsCtaBrillo 5.4s ease-in-out infinite;
+}
+
+.comcons-cta-rodillo {
+    position: relative;
+    z-index: 1;
+    display: block;
+    height: 1.3em;
+    overflow: hidden;
+}
+
+.comcons-cta-pista {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    will-change: transform;
+    animation: comconsCtaRodillo 5.4s cubic-bezier(0.77, 0, 0.175, 1) infinite;
+}
+
+.comcons-cta-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 1.3em;
+    line-height: 1.3;
+    white-space: nowrap;
+}
+
+.comcons-cta-precio {
+    font-weight: 900;
+    letter-spacing: 0.01em;
+}
+
+.comcons-cta-estatico {
+    position: relative;
+    z-index: 1;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+}
+
+@keyframes comconsCtaRodillo {
+    0%, 48% { transform: translateY(0); }
+    58%, 80% { transform: translateY(-1.3em); }
+    90%, 100% { transform: translateY(-2.6em); }
+}
+
+@keyframes comconsCtaBrillo {
+    0%, 46% { transform: translateX(0) skewX(-18deg); opacity: 0; }
+    50% { opacity: 0.9; }
+    78% { transform: translateX(420%) skewX(-18deg); opacity: 0; }
+    100% { transform: translateX(420%) skewX(-18deg); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .comcons-hero-card .comcons-btn-con-precio::after {
+        display: none;
+    }
+    .comcons-btn-con-precio .comcons-cta-rodillo {
+        display: none;
+    }
+    .comcons-btn-con-precio .comcons-cta-estatico {
+        display: inline-flex;
+    }
+}

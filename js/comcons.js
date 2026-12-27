@@ -320,11 +320,19 @@ function tarjetaConcursoHTML(c, indice = 0, total = 1) {
     const precio = formatearUSD(c.precio_inscripcion_centavos);
     const etiquetaPrecio = (preAbierta && !abierto) ? 'Preinscripción' : 'Inscripción';
     const idEsc = escapeHtml(String(c.id));
-    const cta = abierto
-        ? `<button type="button" class="comcons-btn comcons-btn-acento comcons-btn-cta" data-comcons-ver="${idEsc}">Inscribirme</button>`
-        : (preAbierta
-            ? `<button type="button" class="comcons-btn comcons-btn-acento comcons-btn-cta" data-comcons-ver="${idEsc}">Preinscribirme</button>`
-            : `<button type="button" class="comcons-btn comcons-btn-primario comcons-btn-cta" data-comcons-ver="${idEsc}">Ver concurso</button>`);
+    const accionCta = abierto ? 'Inscribirme' : (preAbierta ? 'Preinscribirme' : null);
+    const cta = accionCta
+        ? `<button type="button" class="comcons-btn comcons-btn-acento comcons-btn-cta comcons-btn-con-precio" data-comcons-ver="${idEsc}" aria-label="${escapeHtml(accionCta)} — ${escapeHtml(precio)}">
+                <span class="comcons-cta-rodillo" aria-hidden="true">
+                    <span class="comcons-cta-pista">
+                        <span class="comcons-cta-item">${escapeHtml(accionCta)}</span>
+                        <span class="comcons-cta-item comcons-cta-precio">${escapeHtml(precio)}</span>
+                        <span class="comcons-cta-item">${escapeHtml(accionCta)}</span>
+                    </span>
+                </span>
+                <span class="comcons-cta-estatico">${escapeHtml(accionCta)} · ${escapeHtml(precio)}</span>
+            </button>`
+        : `<button type="button" class="comcons-btn comcons-btn-primario comcons-btn-cta" data-comcons-ver="${idEsc}">Ver concurso</button>`;
     return `
         <article class="comcons-hero-card" aria-label="Concurso: ${escapeHtml(c.titulo || '')}">
             ${portada}
