@@ -2693,3 +2693,460 @@ body.comcons-modo-lista-activo main {
         display: none;
     }
 }
+
+/* ==============================================
+   PASARELA DE PAGO EN PASOS (modal estilo checkout)
+   ============================================== */
+body.comcons-modal-abierto {
+    overflow: hidden;
+}
+
+.comcons-pago-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 4000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    box-sizing: border-box;
+    background: rgba(8, 8, 10, 0.62);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    animation: comconsPagoFondo 180ms ease-out;
+}
+
+.comcons-pago-overlay.saliendo {
+    opacity: 0;
+    transition: opacity 200ms ease;
+    pointer-events: none;
+}
+
+.comcons-pago-sheet {
+    width: 100%;
+    max-width: 520px;
+    max-height: min(90dvh, 780px);
+    display: flex;
+    flex-direction: column;
+    background: var(--color-bg);
+    color: var(--color-ink);
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    border-radius: 24px;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
+    overflow: hidden;
+    animation: comconsPagoSheet 280ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@keyframes comconsPagoFondo {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes comconsPagoSheet {
+    from { opacity: 0; transform: translateY(18px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.comcons-pago-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 20px 6px;
+}
+
+.comcons-pago-paso {
+    font-family: 'Nunito', sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+}
+
+.comcons-pago-cerrar {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    background: var(--color-gray-50);
+    color: var(--color-ink);
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color 150ms ease, transform 120ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.comcons-pago-cerrar:active {
+    transform: scale(0.94);
+}
+
+.comcons-pago-stepper {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 20px 14px;
+    border-bottom: 1px solid var(--color-border-soft, var(--color-gray-200));
+    overflow: hidden;
+}
+
+.comcons-pago-step {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+}
+
+.comcons-pago-step-num {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    border: 1px solid var(--color-gray-300);
+    background: transparent;
+    color: var(--color-text-muted);
+    font-family: 'Nunito', sans-serif;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.comcons-pago-step-label {
+    font-family: 'Nunito', sans-serif;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--color-text-muted);
+    white-space: nowrap;
+}
+
+.comcons-pago-step.activo .comcons-pago-step-num {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: var(--color-bg);
+}
+
+.comcons-pago-step.activo .comcons-pago-step-label {
+    color: var(--color-ink);
+}
+
+.comcons-pago-step.completado .comcons-pago-step-num {
+    background: var(--color-success-dark, #15803d);
+    border-color: var(--color-success-dark, #15803d);
+    color: #fff;
+}
+
+.comcons-pago-step.completado .comcons-pago-step-label {
+    color: var(--color-ink);
+}
+
+.comcons-pago-step-linea {
+    flex: 1;
+    height: 1px;
+    min-width: 8px;
+    background: var(--color-gray-300);
+}
+
+.comcons-pago-cuerpo {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 20px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    text-align: left;
+}
+
+.comcons-pago-titulo {
+    margin: 0;
+    font-family: 'Nunito', sans-serif;
+    font-size: 19px;
+    font-weight: 800;
+    line-height: 1.2;
+    color: var(--color-ink);
+}
+
+.comcons-pago-sub {
+    margin: 0;
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--color-text-muted);
+}
+
+.comcons-pago-sub strong {
+    color: var(--color-ink);
+    font-weight: 800;
+}
+
+.comcons-pago-metodos {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    padding: 4px;
+    border-radius: 999px;
+    background: var(--color-gray-100);
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+}
+
+.comcons-pago-metodo {
+    min-height: 36px;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--color-text-muted);
+    font-family: 'Nunito', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease;
+}
+
+.comcons-pago-metodo.activo {
+    background: var(--color-bg);
+    color: var(--color-ink);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.comcons-pago-metodo:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.comcons-pago-tasa-nota {
+    margin-bottom: 2px;
+    text-align: center;
+    font-family: 'Nunito', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--color-text-muted);
+}
+
+.comcons-pago-datos {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.comcons-pago-dato {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 12px;
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    border-radius: 14px;
+    background: var(--color-gray-50);
+}
+
+.comcons-pago-dato-texto {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.comcons-pago-dato-label {
+    font-family: 'Nunito', sans-serif;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+}
+
+.comcons-pago-dato-valor {
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--color-ink);
+    overflow-wrap: anywhere;
+}
+
+.comcons-pago-copiar {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 10px;
+    border: 1px solid var(--color-gray-300);
+    border-radius: 999px;
+    background: var(--color-bg);
+    color: var(--color-ink);
+    font-family: 'Nunito', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease,
+        transform 120ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.comcons-pago-copiar:active {
+    transform: scale(0.96);
+}
+
+.comcons-pago-copiar.copiado {
+    background: var(--color-success-soft, #d4edda);
+    border-color: var(--color-success, #16a34a);
+    color: var(--color-success-dark, #15803d);
+}
+
+[data-theme="dark"] .comcons-pago-copiar.copiado {
+    background: rgba(34, 197, 94, 0.16);
+    color: #86efac;
+}
+
+.comcons-pago-instrucciones {
+    padding: 10px 12px;
+    border: 1px dashed var(--color-gray-300);
+    border-radius: 12px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--color-text-muted);
+}
+
+.comcons-pago-footer {
+    display: flex;
+    gap: 10px;
+    margin-top: 4px;
+}
+
+.comcons-pago-footer-doble {
+    justify-content: space-between;
+}
+
+.comcons-pago-btn {
+    flex: 1;
+    min-height: 46px;
+    font-size: 14px;
+}
+
+.comcons-pago-footer .comcons-btn-secundario {
+    flex: 0 0 auto;
+}
+
+.comcons-pago-cargando {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 36px 12px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px;
+    color: var(--color-text-muted);
+}
+
+.comcons-pago-spinner {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 2px solid var(--color-gray-200);
+    border-top-color: var(--color-ink);
+    animation: comconsGiro 0.8s linear infinite;
+}
+
+@keyframes comconsGiro {
+    to { transform: rotate(360deg); }
+}
+
+.comcons-pago-error {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.comcons-pago-exito {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 12px;
+    padding: 8px 0 2px;
+}
+
+.comcons-pago-exito-icono {
+    width: 64px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: rgba(245, 197, 66, 0.16);
+    border: 1px solid rgba(22, 163, 74, 0.25);
+    color: var(--color-success-dark, #15803d);
+    animation: comconsPagoExito 450ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@keyframes comconsPagoExito {
+    from { opacity: 0; transform: scale(0.7); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+.comcons-pago-exito .comcons-pago-footer {
+    width: 100%;
+    justify-content: center;
+}
+
+.comcons-pago-exito .comcons-pago-btn {
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: 260px;
+}
+
+@media (max-width: 600px) {
+    .comcons-pago-overlay {
+        align-items: flex-end;
+        padding: 0;
+    }
+    .comcons-pago-sheet {
+        width: 100%;
+        max-width: none;
+        max-height: 92dvh;
+        border-radius: 24px 24px 0 0;
+        border-left: none;
+        border-right: none;
+        border-bottom: none;
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        animation: comconsPagoSheetMovil 280ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    .comcons-pago-top {
+        padding: 14px 16px 6px;
+    }
+    .comcons-pago-stepper {
+        padding: 4px 16px 12px;
+        gap: 4px;
+    }
+    .comcons-pago-step-label {
+        font-size: 9px;
+    }
+    .comcons-pago-step-num {
+        width: 20px;
+        height: 20px;
+        font-size: 9px;
+    }
+    .comcons-pago-cuerpo {
+        padding: 14px 16px 18px;
+    }
+}
+
+@keyframes comconsPagoSheetMovil {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .comcons-pago-overlay,
+    .comcons-pago-sheet,
+    .comcons-pago-exito-icono,
+    .comcons-pago-spinner {
+        animation: none;
+    }
+}
