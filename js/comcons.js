@@ -186,6 +186,11 @@ function ocultarTabsComcons() {
     if (tabs) tabs.classList.add('hidden');
 }
 
+function marcarModoCarruselComcons(activo) {
+    const seccion = document.getElementById('comcons');
+    if (seccion) seccion.classList.toggle('comcons-modo-lista', !!activo);
+}
+
 function pintarTabsComcons() {
     const tabs = document.getElementById('comcons-tabs');
     if (!tabs) return;
@@ -202,6 +207,7 @@ function pintarTabsComcons() {
 function mostrarPreloaderComcons() {
     cancelarPreloaderComcons();
     ocultarTabsComcons();
+    marcarModoCarruselComcons(false);
     const cont = document.getElementById('comcons-vista');
     if (!cont) return;
     cont.innerHTML = htmlPreloaderComcons();
@@ -296,37 +302,122 @@ function actualizarBotonAdmin() {
 // LISTADO PÚBLICO
 // ============================================
 function tarjetaConcursoHTML(c) {
-    const portada = c.portada_url ? `<div class="comcons-card-portada"><img src="${escapeHtml(imgUrl(c.portada_url, 800))}" alt="" loading="lazy"></div>` : '';
+    const portada = c.portada_url
+        ? `<img class="comcons-hero-portada" src="${escapeHtml(imgUrl(c.portada_url, 1440))}" alt="" loading="lazy" decoding="async">`
+        : `<div class="comcons-hero-fondo" aria-hidden="true"></div><img class="comcons-hero-marca" src="iconos/Comcons.svg" alt="" aria-hidden="true">`;
     const tipoLabel = c.tipo === 'fisico' ? 'Físico' : 'Digital';
     const descripcion = String(c.descripcion || '').replace(/\s+/g, ' ').trim();
     const abierto = !!c.inscripcion_abierta;
     const preAbierta = !!c.preinscripcion_abierta;
     const min = Number(c.min_participantes || 0);
+    const precio = formatearUSD(c.precio_inscripcion_centavos);
+    const etiquetaPrecio = (preAbierta && !abierto) ? 'Preinscripción' : 'Inscripción';
+    const idEsc = escapeHtml(String(c.id));
     return `
-        <article class="comcons-card">
+        <article class="comcons-hero-card" aria-label="Concurso: ${escapeHtml(c.titulo || '')}">
             ${portada}
-            <div class="comcons-card-body">
-                <div class="comcons-card-badges">
-                    <span class="comcons-chip tipo">${tipoLabel}</span>
-                    <span class="comcons-chip fase-${escapeHtml(c.fase || '')}">${escapeHtml(faseEtiqueta(c.fase))}</span>
+            <div class="comcons-hero-velo" aria-hidden="true"></div>
+            <div class="comcons-hero-contenido">
+                <div class="comcons-hero-badges">
+                    <span class="comcons-hero-chip">${tipoLabel}</span>
+                    <span class="comcons-hero-chip fase-${escapeHtml(c.fase || '')}">${escapeHtml(faseEtiqueta(c.fase))}</span>
                 </div>
-                <h3 class="comcons-card-titulo">${escapeHtml(c.titulo || 'Concurso')}</h3>
-                ${descripcion ? `<p class="comcons-card-desc">${escapeHtml(descripcion)}</p>` : ''}
-                <div class="comcons-card-datos">
-                    <span>Inscripción: ${escapeHtml(formatearFecha(c.fecha_apertura))} – ${escapeHtml(formatearFecha(c.fecha_cierre))}</span>
-                    ${c.lugar ? `<span>Lugar: ${escapeHtml(c.lugar)}</span>` : ''}
-                    <span>Pozo de premios: ${escapeHtml(formatearUSD(c.pozo_centavos))}</span>
-                    <span>Participantes: ${Number(c.inscripciones_count || 0)}</span>
-                    ${min > 0 ? `<span>Preinscritos: ${Number(c.preinscritos_count || 0)} / ${min}${c.minimo_alcanzado ? ' ✓' : ` · faltan ${Number(c.faltan_participantes || 0)}`}</span>` : ''}
-                    <span>Inscripción: ${escapeHtml(formatearUSD(c.precio_inscripcion_centavos))}</span>
+                <h3 class="comcons-hero-titulo">${escapeHtml(c.titulo || 'Concurso')}</h3>
+                ${descripcion ? `<p class="comcons-hero-desc">${escapeHtml(descripcion)}</p>` : ''}
+                <div class="comcons-hero-stats">
+                    <div class="comcons-hero-stat">
+                        <span>Pozo de premios</span>
+                        <strong>${escapeHtml(formatearUSD(c.pozo_centavos))}</strong>
+                    </div>
+                    <div class="comcons-hero-stat">
+                        <span>${etiquetaPrecio}</span>
+                        <strong>${escapeHtml(precio)}</strong>
+                    </div>
+                    <div class="comcons-hero-stat">
+                        <span>Fechas</span>
+                        <strong>${escapeHtml(formatearFecha(c.fecha_apertura))} – ${escapeHtml(formatearFecha(c.fecha_cierre))}</strong>
+                    </div>
                 </div>
-                <div class="comcons-card-acciones">
-                    <button type="button" class="comcons-btn comcons-btn-primario" data-comcons-ver="${escapeHtml(String(c.id))}">Ver concurso</button>
-                    ${abierto ? `<button type="button" class="comcons-btn comcons-btn-acento" data-comcons-ver="${escapeHtml(String(c.id))}">Inscribirme</button>` : ''}
-                    ${!abierto && preAbierta ? `<button type="button" class="comcons-btn comcons-btn-acento" data-comcons-ver="${escapeHtml(String(c.id))}">Preinscribirme</button>` : ''}
+                ${min > 0 ? htmlProgresoMinimo(c) : ''}
+                <div class="comcons-hero-acciones">
+                    <button type="button" class="comcons-btn comcons-btn-primario" data-comcons-ver="${idEsc}">Ver concurso</button>
+                    ${abierto ? `<button type="button" class="comcons-btn comcons-btn-acento" data-comcons-ver="${idEsc}">Inscribirme</button>` : ''}
+                    ${!abierto && preAbierta ? `<button type="button" class="comcons-btn comcons-btn-acento" data-comcons-ver="${idEsc}">Preinscribirme</button>` : ''}
                 </div>
             </div>
         </article>`;
+}
+
+function inicializarCarruselComcons(cont) {
+    const carrusel = cont.querySelector('.comcons-carrusel');
+    if (!carrusel) return;
+    const puntos = $$('[data-comcons-punto]', cont);
+    const flechas = $$('[data-comcons-carrusel]', cont);
+    const tarjetas = () => Array.from(carrusel.querySelectorAll('.comcons-hero-card'));
+    const indiceActual = () => {
+        const cards = tarjetas();
+        if (!cards.length) return 0;
+        const centro = carrusel.scrollLeft + carrusel.clientWidth / 2;
+        let idx = 0;
+        let mejor = Infinity;
+        cards.forEach((card, i) => {
+            const c = card.offsetLeft + card.offsetWidth / 2;
+            const d = Math.abs(c - centro);
+            if (d < mejor) { mejor = d; idx = i; }
+        });
+        return idx;
+    };
+    const actualizar = () => {
+        const idx = indiceActual();
+        const total = tarjetas().length;
+        puntos.forEach((p, i) => {
+            p.classList.toggle('activo', i === idx);
+            p.setAttribute('aria-current', i === idx ? 'true' : 'false');
+        });
+        flechas.forEach((b) => {
+            const dir = b.getAttribute('data-comcons-carrusel');
+            b.disabled = dir === 'prev' ? idx <= 0 : idx >= total - 1;
+        });
+    };
+    let raf = null;
+    carrusel.addEventListener('scroll', () => {
+        if (raf) return;
+        raf = requestAnimationFrame(() => { raf = null; actualizar(); });
+    }, { passive: true });
+    const ir = (idx) => {
+        const cards = tarjetas();
+        if (!cards.length) return;
+        const card = cards[Math.max(0, Math.min(cards.length - 1, idx))];
+        if (!card) return;
+        const left = card.offsetLeft - (carrusel.clientWidth - card.offsetWidth) / 2;
+        const sinMovimiento = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        carrusel.scrollTo({ left, behavior: sinMovimiento ? 'auto' : 'smooth' });
+    };
+    flechas.forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const dir = btn.getAttribute('data-comcons-carrusel');
+            ir(indiceActual() + (dir === 'next' ? 1 : -1));
+        });
+    });
+    puntos.forEach((p, i) => p.addEventListener('click', () => ir(i)));
+    actualizar();
+}
+
+function htmlCarruselConcursos(concursos) {
+    const flechaIzq = '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>';
+    const flechaDer = '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>';
+    const varios = concursos.length > 1;
+    return `
+        <div class="comcons-carrusel-wrap">
+            ${varios ? `<button type="button" class="comcons-carrusel-flecha prev" data-comcons-carrusel="prev" aria-label="Concurso anterior">${flechaIzq}</button>` : ''}
+            <div class="comcons-carrusel" id="comcons-carrusel" aria-label="Concursos">
+                ${concursos.map(tarjetaConcursoHTML).join('')}
+            </div>
+            ${varios ? `<button type="button" class="comcons-carrusel-flecha next" data-comcons-carrusel="next" aria-label="Concurso siguiente">${flechaDer}</button>` : ''}
+        </div>
+        ${varios ? `<div class="comcons-carrusel-puntos" role="tablist" aria-label="Seleccionar concurso">
+            ${concursos.map((c, i) => `<button type="button" class="comcons-carrusel-punto${i === 0 ? ' activo' : ''}" data-comcons-punto="${i}" role="tab" aria-label="Concurso ${i + 1}: ${escapeHtml(c.titulo || '')}"></button>`).join('')}
+        </div>` : ''}`;
 }
 
 async function renderLista() {
@@ -334,6 +425,7 @@ async function renderLista() {
     vista = 'lista';
     concursoActualId = null;
     pintarTabsComcons();
+    marcarModoCarruselComcons(true);
     const cont = document.getElementById('comcons-vista');
     if (!cont) return;
     cont.innerHTML = '<div class="comcons-cargando">Cargando concursos…</div>';
@@ -360,9 +452,10 @@ async function renderLista() {
             ? 'No hay concursos en este filtro.'
             : (adminEs ? 'Aún no hay concursos publicados. Crea el primero desde el Panel admin.' : 'Aún no hay concursos publicados. Vuelve pronto.')}</div>`;
     } else {
-        html = '<div class="comcons-grid">' + visibles.map(tarjetaConcursoHTML).join('') + '</div>';
+        html = htmlCarruselConcursos(visibles);
     }
     cont.innerHTML = html;
+    if (visibles.length) inicializarCarruselComcons(cont);
 }
 
 // ============================================
@@ -719,6 +812,7 @@ function bindFormObra(form, comconId) {
 async function renderDetalle(id, opciones = {}) {
     cancelarPreloaderComcons();
     ocultarTabsComcons();
+    marcarModoCarruselComcons(false);
     vista = 'detalle';
     concursoActualId = id;
     actualizarBotonAdmin();
@@ -924,6 +1018,7 @@ function mostrarAvisoAdmin(cont, texto, tipo) {
 function renderAdmin() {
     cancelarPreloaderComcons();
     ocultarTabsComcons();
+    marcarModoCarruselComcons(false);
     vista = 'admin';
     actualizarBotonAdmin();
     const cont = document.getElementById('comcons-vista');
