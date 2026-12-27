@@ -33,6 +33,11 @@ let adminRetorno = null;
 let preloaderTimer = null;
 const DURACION_PRELOADER_COMCONS = 3000;
 
+// Tasa oficial BCV (se consulta al backend, que la cachea y hace de proxy).
+const TASA_FRONTEND_TTL_MS = 2 * 60 * 1000;
+let tasaBcvCache = { valor: null, fuente: null, actualizado_en: null, cargadoEn: 0 };
+let tasaBcvSolicitud = null;
+
 // ============================================
 // UTILIDADES
 // ============================================
@@ -59,6 +64,46 @@ function formatearFechaHora(valor) {
     const d = new Date(valor);
     if (isNaN(d.getTime())) return '—';
     return formatearFecha(d) + ' · ' + d.toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit' });
+}
+
+async function cargarTasaBcv() {
+    if (tasaBcvCache.valor && Date.now() - tasaBcvCache.cargadoEn < TASA_FRONTEND_TTL_MS) {
+        return tasaBcvCache;
+    }
+    if (tasaBcvSolicitud) return tasaBcvSolicitud;
+    tasaBcvSolicitud = apiRequest('/comcons/tasa-bcv')
+        .then((res) => {
+            if (res && res.success && Number(res.tasa) > 0) {
+                tasaBcvCache = {
+                    valor: Number(res.tasa),
+                    fuente: res.fuente || null,
+                    actualizado_en: res.actualizado_en || null,
+                    cargadoEn: Date.now()
+                };
+            }
+            return tasaBcvCache;
+        })
+        .catch(() => tasaBcvCache)
+        .finally(() => { tasaBcvSolicitud = null; });
+    return tasaBcvSolicitud;
+}
+
+function aplicarTasaEnTarjetas() {
+    if (!tasaBcvCache.valor) return;
+    const tasa = tasaBcvCache.valor;
+    const esManual = !!(tasaBcvCache.fuente && /manual/i.test(String(tasaBcvCache.fuente)));
+    $$('[data-comcons-tasa]').forEach((el) => {
+        const centavos = Number(el.getAttribute('data-comcons-tasa') || 0);
+        if (!(centavos > 0)) { el.hidden = true; return; }
+        const usd = centavos / 100;
+        const usdTexto = Number.isInteger(usd) ? String(usd) : usd.toFixed(2);
+        const bs = (usd * tasa).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const etiqueta = usd === 1 ? 'dólar' : 'dólares';
+        el.textContent = `${esManual ? 'Tasa referencial' : 'Tasa oficial'}: ${usdTexto} ${etiqueta} es igual a ${bs} Bs`;
+        el.title = 'Fuente: ' + (tasaBcvCache.fuente || 'BCV') +
+            (tasaBcvCache.actualizado_en ? ' · ' + formatearFechaHora(tasaBcvCache.actualizado_en) : '');
+        el.hidden = false;
+    });
 }
 
 function aInputLocal(valor) {
@@ -318,7 +363,6 @@ function tarjetaConcursoHTML(c, indice = 0, total = 1) {
     const preAbierta = !!c.preinscripcion_abierta;
     const min = Number(c.min_participantes || 0);
     const precio = formatearUSD(c.precio_inscripcion_centavos);
-    const etiquetaPrecio = (preAbierta && !abierto) ? 'Preinscripción' : 'Inscripción';
     const idEsc = escapeHtml(String(c.id));
     const accionCta = abierto ? 'Inscribirme' : (preAbierta ? 'Preinscribirme' : null);
     const precioTexto = 'Solo por: ' + precio;
@@ -357,15 +401,12 @@ function tarjetaConcursoHTML(c, indice = 0, total = 1) {
                         <span>Pozo de premios</span>
                         <strong>${escapeHtml(formatearUSD(c.pozo_centavos))}</strong>
                     </div>
-                    <div class="comcons-hero-stat">
-                        <span>${etiquetaPrecio}</span>
-                        <strong>${escapeHtml(precio)}</strong>
-                    </div>
                 </div>
                 ${min > 0 ? htmlProgresoMinimo(c) : ''}
                 <div class="comcons-hero-acciones">
                     ${cta}
                 </div>
+                ${accionCta ? `<div class="comcons-hero-tasa" data-comcons-tasa="${Math.round(Number(c.precio_inscripcion_centavos || 0))}" hidden></div>` : ''}
                 ${(abierto || preAbierta) ? `<button type="button" class="comcons-hero-enlace" data-comcons-bases="${idEsc}">Condiciones del concurso</button>` : ''}
             </div>
         </article>`;
@@ -479,7 +520,11 @@ async function renderLista() {
         html = htmlCarruselConcursos(visibles);
     }
     cont.innerHTML = html;
-    if (visibles.length) inicializarCarruselComcons(cont);
+    if (visibles.length) {
+        inicializarCarruselComcons(cont);
+        aplicarTasaEnTarjetas();
+        cargarTasaBcv().then(() => aplicarTasaEnTarjetas());
+    }
 }
 
 // ============================================

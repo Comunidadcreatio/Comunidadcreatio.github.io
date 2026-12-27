@@ -2428,3 +2428,35 @@ body.comcons-modo-lista-activo main {
         min-width: min(230px, 100%);
     }
 }
+
+/* Tasa oficial debajo del botón principal y antes de "Condiciones del concurso". */
+.comcons-hero-tasa {
+    align-self: center;
+    display: block;
+    max-width: 100%;
+    padding: 0 4px;
+    text-align: center;
+    font-family: 'Nunito', sans-serif;
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0.01em;
+    color: rgba(255, 255, 255, 0.68);
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.4);
+}
+
+.comcons-hero-tasa[hidden] {
+    display: none;
+}
+
+/* Solo queda el bloque del pozo de premios (se quitó el de precio). */
+.comcons-hero-stats {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 300px;
+}
+
+@media (max-width: 480px) {
+    .comcons-hero-tasa {
+        font-size: 10px;
+    }
+}
