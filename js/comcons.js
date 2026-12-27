@@ -1914,6 +1914,54 @@ function numeroNacionalValido(digitos) {
     return /^4\d{9}$/.test(String(digitos || ''));
 }
 
+function esMetodoBancario(metodo) {
+    return metodo === 'pago_movil' || metodo === 'transferencia';
+}
+
+function sanitizarReferencia(valor, metodo) {
+    const s = String(valor || '');
+    if (esMetodoBancario(metodo)) return s.replace(/\D/g, '').slice(0, 30);
+    return s.replace(/[^A-Za-z0-9._-]/g, '').slice(0, 60);
+}
+
+function referenciaValida(valor, metodo) {
+    const v = String(valor || '');
+    if (esMetodoBancario(metodo)) return /^\d{3,30}$/.test(v);
+    return /^[A-Za-z0-9._-]{4,60}$/.test(v);
+}
+
+function sanitizarMonto(valor) {
+    return String(valor || '').replace(/[^0-9.,]/g, '').slice(0, 20);
+}
+
+function montoValido(valor) {
+    const v = String(valor || '');
+    return /^[0-9.,]{1,20}$/.test(v) && /\d/.test(v);
+}
+
+function sanitizarCuenta(valor, metodo) {
+    const s = String(valor || '');
+    if (metodo === 'paypal') return s.replace(/[^A-Za-z0-9._%+@-]/g, '').slice(0, 150);
+    return s.replace(/[^A-Za-z0-9._@-]/g, '').slice(0, 150);
+}
+
+function cuentaValida(valor, metodo) {
+    const v = String(valor || '');
+    if (metodo === 'paypal') return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+    return /^[A-Za-z0-9._@-]{3,150}$/.test(v);
+}
+
+function sanitizarNombreBanco(valor) {
+    return String(valor || '')
+        .replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ\s.'&-]/g, '')
+        .replace(/\s{2,}/g, ' ')
+        .slice(0, 100);
+}
+
+function nombreBancoValido(valor) {
+    return /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ\s.'&-]{2,100}$/.test(String(valor || '').trim());
+}
+
 function pasosModal(metodo) {
     if (!metodo) return ['metodo', 'pago', 'banco', 'numero', 'referencia', 'monto', 'fecha', 'resumen', 'comprobante'];
     const pasos = ['metodo', 'pago'];
@@ -2153,7 +2201,7 @@ function htmlPasoBanco() {
             <span class="comcons-pago-opcion-check" aria-hidden="true">✓</span>
         </button>`;
     }).join('');
-    const puedeContinuar = modal.banco && (modal.banco !== 'Otro banco' || String(modal.bancoOtro || '').trim().length >= 2);
+    const puedeContinuar = modal.banco && (modal.banco !== 'Otro banco' || nombreBancoValido(modal.bancoOtro));
     return `
         <div class="comcons-pago-meta">
             <span class="comcons-pago-chip">${escapeHtml(metodoEtiqueta(modal.metodo))}</span>
@@ -2163,14 +2211,14 @@ function htmlPasoBanco() {
         <p class="comcons-pago-sub">Busca y selecciona el banco desde el que realizaste la operación.</p>
         <div class="comcons-pago-buscar-wrap">
             <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.2-3.2"></path></svg>
-            <input id="comcons-pago-buscar-banco" class="comcons-pago-buscar" type="search" placeholder="Buscar mi banco…" aria-label="Buscar banco" autocomplete="off">
+            <input id="comcons-pago-buscar-banco" class="comcons-pago-buscar" type="search" maxlength="60" placeholder="Buscar mi banco…" aria-label="Buscar banco" autocomplete="off">
         </div>
         <div class="comcons-pago-bancos" id="comcons-pago-bancos-lista">${filas}</div>
         <div class="comcons-pago-sin-resultados hidden" id="comcons-pago-bancos-vacio">No encontramos ese banco. Prueba con otro nombre o elige “Otro banco”.</div>
         <div class="comcons-pago-otro${esOtro ? '' : ' hidden'}" id="comcons-pago-banco-otro-caja">
             <label class="comcons-campo">
                 <span>Escribe el nombre de tu banco *</span>
-                <input type="text" id="comcons-pago-banco-otro" maxlength="100" placeholder="Ej: Banco Mi Banco" value="${escapeHtml(modal.bancoOtro || '')}" autocomplete="off">
+                <input type="text" id="comcons-pago-banco-otro" maxlength="100" inputmode="text" placeholder="Ej: Banco Mi Banco" value="${escapeHtml(modal.bancoOtro || '')}" autocomplete="off">
             </label>
         </div>
         <div class="comcons-pago-footer">
@@ -2225,8 +2273,9 @@ function htmlPasoCuenta() {
     const etiqueta = esBinance ? 'ID o correo de Binance *' : 'Correo de PayPal *';
     const placeholder = esBinance ? 'Tu ID de Binance o correo' : 'correo@ejemplo.com';
     const ayuda = esBinance
-        ? 'Escribe el ID o correo de la cuenta de Binance desde la que hiciste el pago.'
-        : 'Escribe el correo de la cuenta de PayPal con la que hiciste el pago.';
+        ? 'Escribe solo letras y números, sin espacios (ID o correo de Binance).'
+        : 'Escribe el correo de PayPal con el que hiciste el pago.';
+    const inputmode = esBinance ? 'email' : 'email';
     return `
         <div class="comcons-pago-meta">
             <span class="comcons-pago-chip">${escapeHtml(metodoEtiqueta(modal.metodo))}</span>
@@ -2235,10 +2284,10 @@ function htmlPasoCuenta() {
         <h3 id="comcons-pago-titulo" class="comcons-pago-titulo">¿Desde qué cuenta pagaste?</h3>
         <p class="comcons-pago-sub">${ayuda}</p>
         <form id="comcons-modal-form-cuenta" class="comcons-form comcons-pago-form" novalidate>
-            <label class="comcons-campo">
-                <span>${etiqueta}</span>
-                <input name="cuenta" id="comcons-pago-cuenta" type="text" autocomplete="off" maxlength="150" placeholder="${placeholder}" value="${escapeHtml(modal.cuenta || '')}">
-            </label>
+            <div class="comcons-pago-campo" id="comcons-pago-cuenta-campo">
+                <input name="cuenta" id="comcons-pago-cuenta" type="text" inputmode="${inputmode}" autocomplete="off" maxlength="150" placeholder="${placeholder}" value="${escapeHtml(modal.cuenta || '')}" aria-label="${etiqueta}">
+            </div>
+            <p class="comcons-pago-telefono-ayuda">${esBinance ? 'Sin espacios ni caracteres especiales.' : 'Debe ser un correo válido.'}</p>
             <div class="comcons-form-msg" role="alert" aria-live="polite"></div>
             <div class="comcons-pago-footer">
                 <button type="submit" class="comcons-btn comcons-btn-primario comcons-pago-btn">Continuar</button>
@@ -2249,6 +2298,9 @@ function htmlPasoCuenta() {
 function htmlPasoReferencia() {
     const modal = pagoModal;
     if (!modal) return '';
+    const bancario = esMetodoBancario(modal.metodo);
+    const ayuda = bancario ? 'Solo números · mínimo 3 dígitos.' : 'Solo letras y números, sin espacios.';
+    const placeholder = bancario ? 'Ej: 123456789' : 'Ej: 8f3a9c2b';
     return `
         <div class="comcons-pago-meta">
             <span class="comcons-pago-chip">${escapeHtml(metodoEtiqueta(modal.metodo))}</span>
@@ -2258,9 +2310,9 @@ function htmlPasoReferencia() {
         <p class="comcons-pago-sub">Escribe el número de referencia de la transacción.</p>
         <form id="comcons-modal-form-referencia" class="comcons-form comcons-pago-form" novalidate>
             <div class="comcons-pago-campo" id="comcons-pago-referencia-campo">
-                <input name="referencia" id="comcons-pago-referencia" type="text" autocomplete="off" maxlength="60" inputmode="text" placeholder="Ej: 123456789" value="${escapeHtml(modal.referenciaDatos || '')}" aria-label="Número de referencia de la transacción">
+                <input name="referencia" id="comcons-pago-referencia" type="text" autocomplete="off" maxlength="${bancario ? 30 : 60}" inputmode="${bancario ? 'numeric' : 'text'}" placeholder="${placeholder}" value="${escapeHtml(modal.referenciaDatos || '')}" aria-label="Número de referencia de la transacción">
             </div>
-            <p class="comcons-pago-telefono-ayuda">Aparece en el comprobante o en el detalle de la transacción.</p>
+            <p class="comcons-pago-telefono-ayuda">${ayuda}</p>
             <div class="comcons-form-msg" role="alert" aria-live="polite"></div>
             <div class="comcons-pago-footer">
                 <button type="submit" class="comcons-btn comcons-btn-primario comcons-pago-btn">Continuar</button>
@@ -2580,7 +2632,7 @@ function crearModalPagoBase() {
         }
         const bancoContinuar = t.closest('[data-comcons-modal-banco-continuar]');
         if (bancoContinuar && pagoModal) {
-            if (pagoModal.banco === 'Otro banco' && String(pagoModal.bancoOtro || '').trim().length < 2) return;
+            if (pagoModal.banco === 'Otro banco' && !nombreBancoValido(pagoModal.bancoOtro)) return;
             if (!pagoModal.banco) return;
             pagoModal.paso = pagoModal.metodo === 'pago_movil' ? 'numero' : 'referencia';
             renderPasoPago();
@@ -2607,10 +2659,27 @@ function crearModalPagoBase() {
         if (!t || !pagoModal) return;
         if (t.id === 'comcons-pago-buscar-banco') { filtrarBancos(t.value); return; }
         if (t.id === 'comcons-pago-banco-otro') {
-            pagoModal.bancoOtro = t.value.trim();
+            const limpio = sanitizarNombreBanco(t.value);
+            if (t.value !== limpio) t.value = limpio;
+            pagoModal.bancoOtro = limpio.trim();
             const cont = overlay.querySelector('[data-comcons-modal-banco-continuar]');
-            if (cont && pagoModal.banco === 'Otro banco') cont.disabled = pagoModal.bancoOtro.length < 2;
+            if (cont && pagoModal.banco === 'Otro banco') cont.disabled = !nombreBancoValido(pagoModal.bancoOtro);
             return;
+        }
+        if (t.id === 'comcons-pago-referencia') {
+            const limpio = sanitizarReferencia(t.value, pagoModal.metodo);
+            if (t.value !== limpio) t.value = limpio;
+            pagoModal.referenciaDatos = limpio;
+        }
+        if (t.id === 'comcons-pago-monto') {
+            const limpio = sanitizarMonto(t.value);
+            if (t.value !== limpio) t.value = limpio;
+            pagoModal.montoPagado = limpio;
+        }
+        if (t.id === 'comcons-pago-cuenta') {
+            const limpio = sanitizarCuenta(t.value, pagoModal.metodo);
+            if (t.value !== limpio) t.value = limpio;
+            pagoModal.cuenta = limpio;
         }
         if (t.id === 'comcons-pago-numero') {
             const digitos = normalizarNumeroNacional(t.value);
@@ -2680,13 +2749,18 @@ function crearModalPagoBase() {
             ev.preventDefault();
             const input = form.querySelector('[name="cuenta"]');
             const msg = form.querySelector('.comcons-form-msg');
-            const valor = input ? input.value.trim() : '';
-            if (valor.length < 3) {
-                setMsg(msg, 'error', 'Ingresa la cuenta o correo con el que realizaste el pago.');
+            const valor = sanitizarCuenta(input ? input.value : '', pagoModal.metodo);
+            if (input) input.value = valor;
+            if (!cuentaValida(valor, pagoModal.metodo)) {
+                const campo = form.querySelector('#comcons-pago-cuenta-campo');
+                if (campo) campo.classList.add('error');
+                setMsg(msg, 'error', pagoModal.metodo === 'paypal'
+                    ? 'Ingresa un correo de PayPal válido.'
+                    : 'Ingresa un ID o correo de Binance válido, sin espacios.');
                 if (input) input.focus();
                 return;
             }
-            pagoModal.cuenta = valor.slice(0, 150);
+            pagoModal.cuenta = valor;
             pagoModal.paso = 'referencia';
             renderPasoPago();
             return;
@@ -2696,14 +2770,17 @@ function crearModalPagoBase() {
             const input = form.querySelector('[name="referencia"]');
             const msg = form.querySelector('.comcons-form-msg');
             const campo = form.querySelector('#comcons-pago-referencia-campo');
-            const valor = input ? input.value.trim() : '';
-            if (valor.length < 3) {
+            const valor = sanitizarReferencia(input ? input.value : '', pagoModal.metodo);
+            if (input) input.value = valor;
+            if (!referenciaValida(valor, pagoModal.metodo)) {
                 if (campo) campo.classList.add('error');
-                setMsg(msg, 'error', 'Ingresa el número de referencia de la transacción (mínimo 3 caracteres).');
+                setMsg(msg, 'error', esMetodoBancario(pagoModal.metodo)
+                    ? 'La referencia debe tener solo números (mínimo 3 dígitos).'
+                    : 'La referencia debe tener solo letras y números, sin espacios (mínimo 4).');
                 if (input) input.focus();
                 return;
             }
-            pagoModal.referenciaDatos = valor.slice(0, 60);
+            pagoModal.referenciaDatos = valor;
             pagoModal.paso = 'monto';
             renderPasoPago();
             return;
@@ -2713,14 +2790,15 @@ function crearModalPagoBase() {
             const input = form.querySelector('[name="monto"]');
             const msg = form.querySelector('.comcons-form-msg');
             const campo = form.querySelector('#comcons-pago-monto-campo');
-            const valor = input ? input.value.trim() : '';
-            if (!valor || !/\d/.test(valor)) {
+            const valor = sanitizarMonto(input ? input.value : '');
+            if (input) input.value = valor;
+            if (!montoValido(valor)) {
                 if (campo) campo.classList.add('error');
-                setMsg(msg, 'error', 'Ingresa el monto exacto que pagaste.');
+                setMsg(msg, 'error', 'Ingresa un monto válido usando solo números (coma o punto para decimales).');
                 if (input) input.focus();
                 return;
             }
-            pagoModal.montoPagado = valor.slice(0, 60);
+            pagoModal.montoPagado = valor;
             pagoModal.paso = 'fecha';
             renderPasoPago();
             return;
@@ -2799,6 +2877,10 @@ async function enviarComprobanteModal(form) {
     const archivo = fileInput.files[0];
     if (archivo.size > 10 * 1024 * 1024) {
         setMsg(msg, 'error', 'El comprobante supera el máximo de 10 MB.');
+        return;
+    }
+    if (archivo.type && !archivo.type.startsWith('image/')) {
+        setMsg(msg, 'error', 'El comprobante debe ser una imagen.');
         return;
     }
     const fd = new FormData();
