@@ -209,13 +209,11 @@ function estadoInscripcionEtiqueta(estado) {
     }
 }
 
-function iconoRelojArenaHTML() {
+function iconoVerificacionPagoHTML() {
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
-        + '<path d="M7 3h10M7 21h10"></path>'
-        + '<path d="M8 3v3.5c0 2.1 1.6 3.8 4 5.5-2.4 1.7-4 3.4-4 5.5V21"></path>'
-        + '<path d="M16 3v3.5c0 2.1-1.6 3.8-4 5.5 2.4 1.7 4 3.4 4 5.5V21"></path>'
-        + '<path d="M10 5.6h4c0 1.4-.9 2.6-2 3.2-1.1-.6-2-1.8-2-3.2z" fill="currentColor" stroke="none" opacity="0.38"></path>'
-        + '<path d="M10 18.4h4c0-1.4-.9-2.6-2-3.2-1.1.6-2 1.8-2 3.2z" fill="currentColor" stroke="none" opacity="0.26"></path>'
+        + '<circle cx="10.5" cy="10.5" r="7"></circle>'
+        + '<path d="m15.8 15.8 4.7 4.7"></path>'
+        + '<polyline points="7.4 10.6 9.7 12.9 13.6 8.7"></polyline>'
         + '</svg>';
 }
 
@@ -224,7 +222,7 @@ function estadoPagoCtaInfo(estado, pagoDisponible) {
     const check = svg('<polyline points="20 6 9 17 4 12"></polyline>');
     switch (estado) {
         case 'pendiente_pago':
-            return { texto: 'En verificación', clase: 'verificacion', icono: iconoRelojArenaHTML(), accion: 'estado' };
+            return { texto: 'En verificación', sub: 'Revisando tu pago', clase: 'verificacion', icono: iconoVerificacionPagoHTML(), accion: 'estado' };
         case 'pago_confirmado':
             return {
                 texto: 'Acceder al concurso',
@@ -568,10 +566,21 @@ function tarjetaConcursoHTML(c, indice = 0, total = 1) {
         const attrCta = estadoCta.accion === 'acceder'
             ? `data-comcons-ver="${idEsc}" aria-label="Acceder al concurso"`
             : `data-comcons-estado="${idEsc}" aria-label="${escapeHtml(estadoCta.texto)} — ver estado de tu pago"`;
-        cta = `<button type="button" class="comcons-btn comcons-btn-cta comcons-btn-estado comcons-btn-estado-${estadoCta.clase}" ${attrCta}>
+        if (estadoCta.sub) {
+            cta = `<button type="button" class="comcons-btn comcons-btn-cta comcons-btn-estado comcons-btn-estado-${estadoCta.clase}" ${attrCta}>
+                <span class="comcons-estado-icono comcons-verif-icono" aria-hidden="true">${estadoCta.icono}</span>
+                <span class="comcons-verif-copy">
+                    <span class="comcons-verif-label">${escapeHtml(estadoCta.texto)}</span>
+                    <span class="comcons-verif-sub">${escapeHtml(estadoCta.sub)}</span>
+                </span>
+                <span class="comcons-verif-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            </button>`;
+        } else {
+            cta = `<button type="button" class="comcons-btn comcons-btn-cta comcons-btn-estado comcons-btn-estado-${estadoCta.clase}" ${attrCta}>
                 <span class="comcons-estado-icono" aria-hidden="true">${estadoCta.icono}</span>
                 <span>${escapeHtml(estadoCta.texto)}</span>
             </button>`;
+        }
     } else if (accionCta) {
         cta = `<button type="button" class="comcons-btn comcons-btn-acento comcons-btn-cta comcons-btn-con-precio" data-comcons-pago="${idEsc}" aria-label="${escapeHtml(accionCta)} — ${escapeHtml(precioTexto)}">
                 <span class="comcons-cta-rodillo" aria-hidden="true">
@@ -3352,7 +3361,7 @@ function detalleEstadoPagoInfo(ins, concom) {
                 chip: 'En verificación',
                 titulo: 'Tu pago está en verificación',
                 texto: 'Estamos revisando los datos que enviaste. El estado cambiará cuando el administrador confirme que todo coincide.',
-                icono: iconoRelojArenaHTML(),
+                icono: iconoVerificacionPagoHTML(),
                 clase: 'verificacion'
             };
         case 'pago_confirmado':

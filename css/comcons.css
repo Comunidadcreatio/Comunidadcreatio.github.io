@@ -7775,3 +7775,183 @@ body.comcons-modal-abierto .notification {
     border-color: rgba(248, 113, 113, 0.55);
     color: #fee2e2;
 }
+
+/* ==============================================
+   BOTÓN "EN VERIFICACIÓN": diseño premium con anillo, brillo y puntos
+   ============================================== */
+.comcons-hero-card .comcons-btn-estado.comcons-btn-estado-verificacion {
+    position: relative;
+    overflow: hidden;
+    min-height: 56px;
+    padding: 0 18px;
+    gap: 11px;
+    background: linear-gradient(135deg, rgba(245, 197, 66, 0.34), rgba(245, 197, 66, 0.12) 48%, rgba(245, 197, 66, 0.26));
+    border-color: rgba(245, 197, 66, 0.70);
+    color: #fff7dc;
+    box-shadow: 0 12px 30px -16px rgba(245, 197, 66, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    animation: comconsEstadoGlow 3.2s ease-in-out infinite;
+}
+
+.comcons-hero-card .comcons-btn-estado.comcons-btn-estado-verificacion::after {
+    content: '';
+    position: absolute;
+    top: -25%;
+    bottom: -25%;
+    left: -55%;
+    width: 42%;
+    background: linear-gradient(110deg, transparent 0%, rgba(255, 255, 255, 0.08) 25%, rgba(255, 255, 255, 0.42) 50%, rgba(255, 255, 255, 0.08) 75%, transparent 100%);
+    transform: translateX(0) skewX(-18deg);
+    animation: comconsVerifBarrido 3.8s ease-in-out infinite;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.comcons-verif-icono,
+.comcons-verif-copy,
+.comcons-verif-dots {
+    position: relative;
+    z-index: 1;
+}
+
+.comcons-btn-estado-verificacion .comcons-verif-icono {
+    width: 28px;
+    height: 28px;
+    flex: 0 0 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.comcons-btn-estado-verificacion .comcons-verif-icono::before {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 2px solid rgba(245, 197, 66, 0.22);
+    border-top-color: #f5c542;
+    border-right-color: #fff4c2;
+    animation: comconsGiro 1.8s linear infinite;
+    pointer-events: none;
+}
+
+.comcons-btn-estado-verificacion .comcons-verif-icono svg {
+    width: 18px;
+    height: 18px;
+    display: block;
+    animation: comconsVerifLatido 2.4s ease-in-out infinite;
+}
+
+.comcons-verif-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+    line-height: 1.1;
+    text-align: left;
+}
+
+.comcons-verif-label {
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: -0.01em;
+    color: #fff7dc;
+}
+
+.comcons-verif-sub {
+    font-family: 'Nunito', sans-serif;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: rgba(255, 247, 220, 0.76);
+}
+
+.comcons-verif-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    margin-left: 1px;
+}
+
+.comcons-verif-dots i {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #fff7dc;
+    opacity: 0.35;
+    animation: comconsVerifPunto 1.4s ease-in-out infinite;
+}
+
+.comcons-verif-dots i:nth-child(2) {
+    animation-delay: 0.18s;
+}
+
+.comcons-verif-dots i:nth-child(3) {
+    animation-delay: 0.36s;
+}
+
+/* Icono grande del modal de estado: mismo lenguaje visual */
+.comcons-estado-hero.comcons-estado-verificacion .comcons-estado-icono {
+    position: relative;
+}
+
+.comcons-estado-hero.comcons-estado-verificacion .comcons-estado-icono::before {
+    content: '';
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+    border: 2px solid rgba(245, 197, 66, 0.25);
+    border-top-color: #f5c542;
+    border-right-color: #fff4c2;
+    animation: comconsGiro 2s linear infinite;
+    pointer-events: none;
+}
+
+.comcons-estado-hero.comcons-estado-verificacion .comcons-estado-icono svg {
+    animation: comconsVerifLatido 2.4s ease-in-out infinite;
+    transform-origin: 50% 50%;
+}
+
+@keyframes comconsVerifLatido {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+}
+
+@keyframes comconsVerifBarrido {
+    0%, 42% { transform: translateX(0) skewX(-18deg); opacity: 0; }
+    48% { opacity: 1; }
+    72% { transform: translateX(380%) skewX(-18deg); opacity: 0; }
+    100% { transform: translateX(380%) skewX(-18deg); opacity: 0; }
+}
+
+@keyframes comconsVerifPunto {
+    0%, 100% { transform: translateY(0); opacity: 0.35; }
+    42% { transform: translateY(-3px); opacity: 1; }
+}
+
+@media (max-width: 600px) {
+    .comcons-hero-card .comcons-btn-estado.comcons-btn-estado-verificacion {
+        min-height: 54px;
+        padding: 0 16px;
+        gap: 10px;
+    }
+    .comcons-verif-label {
+        font-size: 13.5px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .comcons-hero-card .comcons-btn-estado.comcons-btn-estado-verificacion,
+    .comcons-hero-card .comcons-btn-estado.comcons-btn-estado-verificacion::after,
+    .comcons-btn-estado-verificacion .comcons-verif-icono::before,
+    .comcons-btn-estado-verificacion .comcons-verif-icono svg,
+    .comcons-verif-dots i,
+    .comcons-estado-hero.comcons-estado-verificacion .comcons-estado-icono::before,
+    .comcons-estado-hero.comcons-estado-verificacion .comcons-estado-icono svg {
+        animation: none !important;
+    }
+    .comcons-verif-dots i {
+        opacity: 0.7;
+    }
+}
