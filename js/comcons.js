@@ -41,19 +41,24 @@ function formatearUSD(centavos) {
     return '$' + valor.toFixed(2);
 }
 
+const MESES_COMPLETOS = [
+    'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
+    'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'
+];
+
 function formatearFecha(valor) {
     if (!valor) return '—';
     const d = new Date(valor);
     if (isNaN(d.getTime())) return '—';
-    return d.toLocaleDateString('es-VE', { day: '2-digit', month: 'short', year: 'numeric' });
+    // Fecha completa, sin abreviaturas: "27 de diciembre de 2026".
+    return d.getDate() + ' de ' + MESES_COMPLETOS[d.getMonth()] + ' de ' + d.getFullYear();
 }
 
 function formatearFechaHora(valor) {
     if (!valor) return '—';
     const d = new Date(valor);
     if (isNaN(d.getTime())) return '—';
-    return d.toLocaleDateString('es-VE', { day: '2-digit', month: 'short', year: 'numeric' }) +
-        ' · ' + d.toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit' });
+    return formatearFecha(d) + ' · ' + d.toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit' });
 }
 
 function aInputLocal(valor) {
@@ -354,6 +359,7 @@ function tarjetaConcursoHTML(c, indice = 0, total = 1) {
                 <div class="comcons-hero-acciones">
                     ${cta}
                 </div>
+                ${(abierto || preAbierta) ? `<button type="button" class="comcons-hero-enlace" data-comcons-bases="${idEsc}">Condiciones del concurso</button>` : ''}
             </div>
         </article>`;
 }
@@ -870,7 +876,7 @@ async function renderDetalle(id, opciones = {}) {
                 ${htmlProgresoMinimo(comcon)}
                 ${comcon.descripcion ? `<div class="comcons-bloque"><h3>Descripción</h3><p class="comcons-texto-largo">${textoConSaltos(comcon.descripcion)}</p></div>` : ''}
                 ${comcon.premios ? `<div class="comcons-bloque"><h3>Premios</h3><p class="comcons-texto-largo">${textoConSaltos(comcon.premios)}</p></div>` : ''}
-                ${comcon.bases ? `<div class="comcons-bloque"><h3>Bases del concurso</h3><p class="comcons-texto-largo">${textoConSaltos(comcon.bases)}</p></div>` : ''}
+                ${comcon.bases ? `<div class="comcons-bloque" id="comcons-bases"><h3>Bases del concurso</h3><p class="comcons-texto-largo">${textoConSaltos(comcon.bases)}</p></div>` : ''}
                 <section class="comcons-panel" id="comcons-panel-inscripcion">
                     <h3>Mi inscripción</h3>
                     ${htmlPanelInscripcion(comcon, mi, metodos, esArtista())}
@@ -886,6 +892,11 @@ async function renderDetalle(id, opciones = {}) {
             const panel = cont.querySelector('#comcons-panel-inscripcion');
             if (panel && typeof panel.scrollIntoView === 'function') {
                 panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        } else if (opciones.enfoque === 'bases') {
+            const basesEl = cont.querySelector('#comcons-bases');
+            if (basesEl && typeof basesEl.scrollIntoView === 'function') {
+                basesEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }
         }
     } catch (e) {
@@ -1669,6 +1680,18 @@ export function setupComcons() {
             ev.preventDefault();
             const id = Number(ir.getAttribute('data-comcons-ir'));
             if (id) irAConcurso(id);
+            return;
+        }
+        const bases = target.closest('[data-comcons-bases]');
+        if (bases) {
+            ev.preventDefault();
+            const id = Number(bases.getAttribute('data-comcons-bases'));
+            if (id) {
+                cancelarPreloaderComcons();
+                vista = 'detalle';
+                concursoActualId = id;
+                renderDetalle(id, { enfoque: 'bases' });
+            }
             return;
         }
         const ver = target.closest('[data-comcons-ver]');
