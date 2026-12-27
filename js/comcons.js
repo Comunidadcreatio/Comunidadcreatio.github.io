@@ -219,26 +219,39 @@ function iconoRelojArenaHTML() {
         + '</svg>';
 }
 
-function estadoPagoCtaInfo(estado) {
+function estadoPagoCtaInfo(estado, pagoDisponible) {
     const svg = (inner) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
     const check = svg('<polyline points="20 6 9 17 4 12"></polyline>');
     switch (estado) {
         case 'pendiente_pago':
-            return { texto: 'En verificación', clase: 'verificacion', icono: iconoRelojArenaHTML() };
+            return { texto: 'En verificación', clase: 'verificacion', icono: iconoRelojArenaHTML(), accion: 'estado' };
         case 'pago_confirmado':
-            return { texto: 'Pago confirmado', clase: 'confirmado', icono: check };
+            return {
+                texto: 'Acceder al concurso',
+                clase: 'confirmado',
+                icono: svg('<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" y1="12" x2="3" y2="12"></line>'),
+                accion: 'acceder'
+            };
         case 'completa':
-            return { texto: 'Participando', clase: 'confirmado', icono: check };
+            return { texto: 'Participando', clase: 'confirmado', icono: check, accion: 'estado' };
         case 'rechazada':
-            return { texto: 'Pago rechazado', clase: 'rechazado', icono: svg('<path d="M18 6 6 18"></path><path d="m6 6 12 12"></path>') };
+            if (pagoDisponible) {
+                return {
+                    texto: 'Reintentar pago',
+                    clase: 'rechazado',
+                    icono: svg('<path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v5h5"></path>'),
+                    accion: 'estado'
+                };
+            }
+            return { texto: 'Pago rechazado', clase: 'rechazado', icono: svg('<path d="M18 6 6 18"></path><path d="m6 6 12 12"></path>'), accion: 'estado' };
         case 'reembolsada':
-            return { texto: 'Pago reembolsado', clase: 'reembolsado', icono: svg('<path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v5h5"></path>') };
+            return { texto: 'Pago reembolsado', clase: 'reembolsado', icono: svg('<path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v5h5"></path>'), accion: 'estado' };
         case 'finalista':
-            return { texto: 'Finalista', clase: 'confirmado', icono: svg('<path d="m12 3 2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.2l5.9-.8z"></path>') };
+            return { texto: 'Finalista', clase: 'confirmado', icono: svg('<path d="m12 3 2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.2l5.9-.8z"></path>'), accion: 'estado' };
         case 'ganadora':
-            return { texto: 'Ganadora', clase: 'ganadora', icono: svg('<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"></path><path d="M7 5H4v2a3 3 0 0 0 3 3M17 5h3v2a3 3 0 0 1-3 3"></path>') };
+            return { texto: 'Ganadora', clase: 'ganadora', icono: svg('<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"></path><path d="M7 5H4v2a3 3 0 0 0 3 3M17 5h3v2a3 3 0 0 1-3 3"></path>'), accion: 'estado' };
         default:
-            return { texto: estadoInscripcionEtiqueta(estado), clase: 'confirmado', icono: check };
+            return { texto: estadoInscripcionEtiqueta(estado), clase: 'confirmado', icono: check, accion: 'estado' };
     }
 }
 
@@ -549,10 +562,13 @@ function tarjetaConcursoHTML(c, indice = 0, total = 1) {
     const precioTexto = 'Solo por: ' + precio;
     const miInscripcion = miInscripcionesPorComcon[String(c.id)] || null;
     const estadoMi = miInscripcion && miInscripcion.estado ? String(miInscripcion.estado) : '';
-    const estadoCta = estadoMi ? estadoPagoCtaInfo(estadoMi) : null;
+    const estadoCta = estadoMi ? estadoPagoCtaInfo(estadoMi, abierto || preAbierta) : null;
     let cta;
     if (estadoCta) {
-        cta = `<button type="button" class="comcons-btn comcons-btn-cta comcons-btn-estado comcons-btn-estado-${estadoCta.clase}" data-comcons-estado="${idEsc}" aria-label="${escapeHtml(estadoCta.texto)} — ver estado de tu pago">
+        const attrCta = estadoCta.accion === 'acceder'
+            ? `data-comcons-ver="${idEsc}" aria-label="Acceder al concurso"`
+            : `data-comcons-estado="${idEsc}" aria-label="${escapeHtml(estadoCta.texto)} — ver estado de tu pago"`;
+        cta = `<button type="button" class="comcons-btn comcons-btn-cta comcons-btn-estado comcons-btn-estado-${estadoCta.clase}" ${attrCta}>
                 <span class="comcons-estado-icono" aria-hidden="true">${estadoCta.icono}</span>
                 <span>${escapeHtml(estadoCta.texto)}</span>
             </button>`;
