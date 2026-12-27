@@ -7050,3 +7050,53 @@ body.comcons-modal-abierto {
         transition: none;
     }
 }
+
+/* ==============================================
+   COMPROBANTE LISTO: mismo recuadro, mismos efectos,
+   solo cambia el mensaje
+   ============================================== */
+.comcons-pago-archivo.con-archivo {
+    min-height: 238px;
+    padding: 28px 20px;
+    align-items: center;
+    border-style: dashed;
+    border-color: var(--color-gray-300);
+    background:
+        radial-gradient(120% 90% at 50% 0%, rgba(245, 197, 66, 0.14), transparent 62%),
+        linear-gradient(180deg, var(--color-gray-50), var(--color-bg));
+    animation: none;
+}
+
+.comcons-pago-archivo.con-archivo::before {
+    display: block;
+}
+
+.comcons-pago-archivo.con-archivo .comcons-pago-archivo-icono {
+    display: inline-flex;
+}
+
+.comcons-pago-archivo.con-archivo .comcons-pago-archivo-texto {
+    display: flex;
+}
+
+.comcons-pago-archivo.con-archivo .comcons-pago-archivo-cta {
+    display: inline-flex;
+}
+
+.comcons-pago-archivo-texto small {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.comcons-pago-overlay .comcons-pago-archivo.con-archivo .comcons-pago-archivo-nombre {
+    display: none;
+}
+
+@media (max-width: 600px) {
+    .comcons-pago-archivo.con-archivo {
+        min-height: 218px;
+        padding: 24px 16px;
+    }
+}

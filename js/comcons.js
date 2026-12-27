@@ -2530,20 +2530,10 @@ function htmlPasoComprobante() {
                     <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"></path><path d="m7 9 5-5 5 5"></path><path d="M4 16v2.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V16"></path></svg>
                 </span>
                 <span class="comcons-pago-archivo-texto">
-                    <strong>Sube tu comprobante de pago</strong>
-                    <small>Toca para seleccionar una imagen</small>
+                    <strong id="comcons-pago-archivo-titulo">Sube tu comprobante de pago</strong>
+                    <small id="comcons-pago-archivo-subtitulo">Toca para seleccionar una imagen</small>
                 </span>
-                <span class="comcons-pago-archivo-cta" aria-hidden="true">Seleccionar imagen</span>
-                <span class="comcons-pago-archivo-listo hidden" id="comcons-pago-archivo-listo">
-                    <span class="comcons-pago-archivo-listo-icono" aria-hidden="true">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                    </span>
-                    <span class="comcons-pago-archivo-listo-copy">
-                        <strong>¡Comprobante listo!</strong>
-                        <small id="comcons-pago-archivo-nombre">Archivo adjuntado</small>
-                    </span>
-                    <span class="comcons-pago-archivo-listo-cambiar">Cambiar</span>
-                </span>
+                <span class="comcons-pago-archivo-cta" id="comcons-pago-archivo-cta" aria-hidden="true">Seleccionar imagen</span>
             </label>
             <button type="button" class="comcons-pago-quitar-archivo hidden" id="comcons-pago-quitar-archivo" data-comcons-quitar-comprobante>
                 <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
@@ -2762,16 +2752,16 @@ function crearModalPagoBase() {
         if (t.closest('[data-comcons-quitar-comprobante]') && pagoModal) {
             const input = overlay.querySelector('#comcons-pago-archivo-input');
             const zona = overlay.querySelector('#comcons-pago-archivo-zona');
-            const nombre = overlay.querySelector('#comcons-pago-archivo-nombre');
-            const listo = overlay.querySelector('#comcons-pago-archivo-listo');
+            const titulo = overlay.querySelector('#comcons-pago-archivo-titulo');
+            const subtitulo = overlay.querySelector('#comcons-pago-archivo-subtitulo');
+            const cta = overlay.querySelector('#comcons-pago-archivo-cta');
             const quitar = overlay.querySelector('#comcons-pago-quitar-archivo');
             if (input) input.value = '';
             if (zona) zona.classList.remove('con-archivo');
-            if (nombre) nombre.textContent = 'Archivo adjuntado';
-            if (listo) listo.classList.add('hidden');
+            if (titulo) titulo.textContent = 'Sube tu comprobante de pago';
+            if (subtitulo) subtitulo.textContent = 'Toca para seleccionar una imagen';
+            if (cta) cta.textContent = 'Seleccionar imagen';
             if (quitar) quitar.classList.add('hidden');
-            const tituloArchivo = overlay.querySelector('#comcons-pago-archivo-zona .comcons-pago-archivo-texto strong');
-            if (tituloArchivo) tituloArchivo.textContent = 'Sube tu comprobante de pago';
             if (pagoModal.previewUrl) { try { URL.revokeObjectURL(pagoModal.previewUrl); } catch (e) { /* noop */ } }
             pagoModal.previewUrl = null;
             const msg = overlay.querySelector('#comcons-modal-form-pago .comcons-form-msg');
@@ -2899,17 +2889,17 @@ function crearModalPagoBase() {
         if (!t || t.id !== 'comcons-pago-archivo-input' || !pagoModal) return;
         const file = t.files && t.files[0];
         const zona = overlay.querySelector('#comcons-pago-archivo-zona');
-        const nombre = overlay.querySelector('#comcons-pago-archivo-nombre');
-        const listo = overlay.querySelector('#comcons-pago-archivo-listo');
+        const titulo = overlay.querySelector('#comcons-pago-archivo-titulo');
+        const subtitulo = overlay.querySelector('#comcons-pago-archivo-subtitulo');
+        const cta = overlay.querySelector('#comcons-pago-archivo-cta');
         const quitar = overlay.querySelector('#comcons-pago-quitar-archivo');
         const msg = overlay.querySelector('#comcons-modal-form-pago .comcons-form-msg');
-        const tituloArchivo = overlay.querySelector('#comcons-pago-archivo-zona .comcons-pago-archivo-texto strong');
         const resetear = () => {
             if (zona) zona.classList.remove('con-archivo');
-            if (nombre) nombre.textContent = 'Archivo adjuntado';
-            if (listo) listo.classList.add('hidden');
+            if (titulo) titulo.textContent = 'Sube tu comprobante de pago';
+            if (subtitulo) subtitulo.textContent = 'Toca para seleccionar una imagen';
+            if (cta) cta.textContent = 'Seleccionar imagen';
             if (quitar) quitar.classList.add('hidden');
-            if (tituloArchivo) tituloArchivo.textContent = 'Sube tu comprobante de pago';
         };
         if (!file) { resetear(); return; }
         if (file.size > 10 * 1024 * 1024) {
@@ -2926,10 +2916,10 @@ function crearModalPagoBase() {
         }
         if (msg) setMsg(msg, '', '');
         if (zona) zona.classList.add('con-archivo');
-        if (nombre) nombre.textContent = file.name + ' · ' + (file.size / (1024 * 1024)).toFixed(2) + ' MB';
-        if (listo) listo.classList.remove('hidden');
+        if (titulo) titulo.textContent = '¡Comprobante listo!';
+        if (subtitulo) subtitulo.textContent = file.name + ' · ' + (file.size / (1024 * 1024)).toFixed(2) + ' MB';
+        if (cta) cta.textContent = 'Cambiar imagen';
         if (quitar) quitar.classList.remove('hidden');
-        if (tituloArchivo) tituloArchivo.textContent = 'Cambiar comprobante';
         if (pagoModal.previewUrl) { try { URL.revokeObjectURL(pagoModal.previewUrl); } catch (e) { /* noop */ } }
         pagoModal.previewUrl = null;
     });
