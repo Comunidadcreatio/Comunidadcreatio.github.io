@@ -2008,6 +2008,68 @@ function formatearFechaPagoDia(valor) {
     return d.getDate() + ' de ' + MESES_COMPLETOS[d.getMonth()] + ' de ' + d.getFullYear();
 }
 
+const MESES_PAGO = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+
+function diasEnMes(ano, mes) {
+    return new Date(Number(ano), Number(mes), 0).getDate();
+}
+
+function parseMontoTexto(valor) {
+    const s = String(valor || '').replace(/[^0-9.,]/g, '');
+    if (!s) return { entero: '', decimales: '', tieneDecimal: false };
+    const lastSep = Math.max(s.lastIndexOf(','), s.lastIndexOf('.'));
+    let entero = s;
+    let decimales = '';
+    let tieneDecimal = false;
+    if (lastSep >= 0) {
+        const despues = s.slice(lastSep + 1).replace(/[^0-9]/g, '');
+        if (despues.length <= 2) {
+            entero = s.slice(0, lastSep).replace(/[^0-9]/g, '');
+            decimales = despues;
+            tieneDecimal = true;
+        } else {
+            entero = s.replace(/[^0-9]/g, '');
+        }
+    }
+    entero = entero.slice(0, 12).replace(/^0+(?=\d)/, '');
+    decimales = decimales.slice(0, 2);
+    return { entero, decimales, tieneDecimal };
+}
+
+function formatearMontoConSeparadores(valor, metodo) {
+    const datos = parseMontoTexto(valor);
+    const sepMiles = esMetodoBancario(metodo) ? '.' : ',';
+    const sepDec = esMetodoBancario(metodo) ? ',' : '.';
+    if (!datos.entero && !datos.tieneDecimal) return '';
+    const entFmt = datos.entero ? datos.entero.replace(/\B(?=(\d{3})+(?!\d))/g, sepMiles) : '';
+    if (datos.tieneDecimal) return (entFmt || '0') + sepDec + datos.decimales;
+    return entFmt;
+}
+
+function formatearMontoInput(input, metodo) {
+    const raw = input.value;
+    const pos = typeof input.selectionStart === 'number' ? input.selectionStart : raw.length;
+    const alFinal = pos >= raw.length;
+    const digitsAntes = raw.slice(0, pos).replace(/\D/g, '').length;
+    const formateado = formatearMontoConSeparadores(raw, metodo);
+    if (input.value === formateado) return formateado;
+    input.value = formateado;
+    if (document.activeElement === input) {
+        let nuevaPos = formateado.length;
+        if (!alFinal) {
+            let count = 0;
+            nuevaPos = formateado.length;
+            for (let i = 0; i < formateado.length; i++) {
+                if (/\d/.test(formateado[i])) count++;
+                if (count >= digitsAntes) { nuevaPos = i + 1; break; }
+            }
+            if (digitsAntes === 0) nuevaPos = 0;
+        }
+        try { input.setSelectionRange(nuevaPos, nuevaPos); } catch (e) { /* noop */ }
+    }
+    return formateado;
+}
+
 function actualizarBotonVolverModal() {
     const btn = document.getElementById('comcons-pago-volver');
     if (!btn) return;
@@ -2333,9 +2395,9 @@ function htmlPasoMonto() {
         <p class="comcons-pago-sub">Escribe el monto exacto que pagaste en la transacción.</p>
         <form id="comcons-modal-form-monto" class="comcons-form comcons-pago-form" novalidate>
             <div class="comcons-pago-campo" id="comcons-pago-monto-campo">
-                <input name="monto" id="comcons-pago-monto" type="text" inputmode="decimal" autocomplete="off" maxlength="60" placeholder="Ej: ${escapeHtml(montoEsperado)}" value="${escapeHtml(modal.montoPagado || '')}" aria-label="Monto exacto pagado">
+                <input name="monto" id="comcons-pago-monto" type="text" inputmode="decimal" autocomplete="off" maxlength="20" placeholder="Ej: ${escapeHtml(montoEsperado)}" value="${escapeHtml(modal.montoPagado || '')}" aria-label="Monto exacto pagado">
             </div>
-            <p class="comcons-pago-telefono-ayuda">Debe coincidir con lo que enviaste en tu banco o billetera.</p>
+            <p class="comcons-pago-telefono-ayuda">Solo números. Se agregan puntos de miles y decimales automáticamente.</p>
             <div class="comcons-form-msg" role="alert" aria-live="polite"></div>
             <div class="comcons-pago-footer">
                 <button type="submit" class="comcons-btn comcons-btn-primario comcons-pago-btn">Continuar</button>
@@ -2347,6 +2409,29 @@ function htmlPasoFecha() {
     const modal = pagoModal;
     if (!modal) return '';
     const fechaValida = esFechaPagoValida(modal.fechaPago);
+    const partes = fechaValida ? String(modal.fechaPago).split('-') : ['', '', ''];
+    const anoActual = new Date().getFullYear();
+    const anoActualTexto = String(anoActual);
+    const mesesActual = String(new Date().getMonth() + 1).padStart(2, '0');
+    const diaActual = String(new Date().getDate()).padStart(2, '0');
+    let maxDia = 31;
+    if (partes[0] && partes[1]) maxDia = diasEnMes(partes[0], partes[1]);
+    else if (partes[0] === anoActualTexto && partes[1] === mesesActual) maxDia = Number(diaActual);
+    let opcionesDias = '<option value="" disabled' + (partes[2] ? '' : ' selected') + '>Día</option>';
+    for (let d = 1; d <= maxDia; d++) {
+        const val = String(d).padStart(2, '0');
+        opcionesDias += '<option value="' + val + '"' + (partes[2] === val ? ' selected' : '') + '>' + d + '</option>';
+    }
+    let opcionesMeses = '<option value="" disabled' + (partes[1] ? '' : ' selected') + '>Mes</option>';
+    MESES_PAGO.forEach((nombre, idx) => {
+        const val = String(idx + 1).padStart(2, '0');
+        opcionesMeses += '<option value="' + val + '"' + (partes[1] === val ? ' selected' : '') + '>' + nombre + '</option>';
+    });
+    let opcionesAnos = '<option value="" disabled' + (partes[0] ? '' : ' selected') + '>Año</option>';
+    for (let a = anoActual; a >= 2000; a--) {
+        const val = String(a);
+        opcionesAnos += '<option value="' + val + '"' + (partes[0] === val ? ' selected' : '') + '>' + val + '</option>';
+    }
     return `
         <div class="comcons-pago-meta">
             <span class="comcons-pago-chip">${escapeHtml(metodoEtiqueta(modal.metodo))}</span>
@@ -2355,22 +2440,48 @@ function htmlPasoFecha() {
         <h3 id="comcons-pago-titulo" class="comcons-pago-titulo">Fecha del pago</h3>
         <p class="comcons-pago-sub">¿En qué fecha realizaste la transacción?</p>
         <form id="comcons-modal-form-fecha" class="comcons-form comcons-pago-form" novalidate>
-            <label class="comcons-pago-fecha-card${fechaValida ? ' con-fecha' : ''}" id="comcons-pago-fecha-campo" for="comcons-pago-fecha">
-                <span class="comcons-pago-fecha-copy">
-                    <span class="comcons-pago-fecha-etiqueta">Fecha de la transacción</span>
-                    <strong class="comcons-pago-fecha-valor" id="comcons-pago-fecha-valor">${fechaValida ? escapeHtml(formatearFechaPagoDia(modal.fechaPago)) : 'Selecciona una fecha'}</strong>
-                </span>
-                <span class="comcons-pago-fecha-icono" aria-hidden="true">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="2.5"></rect><path d="M8 2.5v4M16 2.5v4M3 9.5h18"></path></svg>
-                </span>
-                <input class="comcons-pago-fecha-input" name="fecha" id="comcons-pago-fecha" type="date" max="${fechaHoyISO()}" value="${escapeHtml(modal.fechaPago || '')}" aria-label="Fecha en que realizaste el pago">
-            </label>
-            <p class="comcons-pago-telefono-ayuda">Toca la tarjeta para elegir el día en que hiciste el pago.</p>
+            <div class="comcons-pago-fecha-grid" id="comcons-pago-fecha-campo">
+                <label class="comcons-pago-fecha-select">
+                    <span>Día</span>
+                    <select id="comcons-pago-fecha-dia" name="dia" aria-label="Día">${opcionesDias}</select>
+                </label>
+                <label class="comcons-pago-fecha-select">
+                    <span>Mes</span>
+                    <select id="comcons-pago-fecha-mes" name="mes" aria-label="Mes">${opcionesMeses}</select>
+                </label>
+                <label class="comcons-pago-fecha-select">
+                    <span>Año</span>
+                    <select id="comcons-pago-fecha-ano" name="ano" aria-label="Año">${opcionesAnos}</select>
+                </label>
+            </div>
+            <p class="comcons-pago-telefono-ayuda">Elige el día, mes y año en que hiciste el pago.</p>
             <div class="comcons-form-msg" role="alert" aria-live="polite"></div>
             <div class="comcons-pago-footer">
                 <button type="submit" class="comcons-btn comcons-btn-primario comcons-pago-btn">Continuar</button>
             </div>
         </form>`;
+}
+
+function actualizarDiasFechaModal(overlay) {
+    if (!overlay) return;
+    const form = overlay.querySelector('#comcons-modal-form-fecha');
+    if (!form) return;
+    const diaSel = form.querySelector('[name="dia"]');
+    const mesSel = form.querySelector('[name="mes"]');
+    const anoSel = form.querySelector('[name="ano"]');
+    if (!diaSel || !mesSel || !anoSel) return;
+    const mes = Number(mesSel.value || 0);
+    const ano = Number(anoSel.value || 0);
+    let maxDia = 31;
+    if (ano && mes) maxDia = diasEnMes(ano, mes);
+    const actual = diaSel.value;
+    let html = '<option value="" disabled>Día</option>';
+    for (let d = 1; d <= maxDia; d++) {
+        const val = String(d).padStart(2, '0');
+        html += '<option value="' + val + '"' + (actual === val ? ' selected' : '') + '>' + d + '</option>';
+    }
+    diaSel.innerHTML = html;
+    if (!actual || Number(actual) > maxDia) diaSel.value = '';
 }
 
 function htmlPasoResumen() {
@@ -2680,9 +2791,8 @@ function crearModalPagoBase() {
             pagoModal.referenciaDatos = limpio;
         }
         if (t.id === 'comcons-pago-monto') {
-            const limpio = sanitizarMonto(t.value);
-            if (t.value !== limpio) t.value = limpio;
-            pagoModal.montoPagado = limpio;
+            const formateado = formatearMontoInput(t, pagoModal.metodo);
+            pagoModal.montoPagado = formateado;
         }
         if (t.id === 'comcons-pago-cuenta') {
             const limpio = sanitizarCuenta(t.value, pagoModal.metodo);
@@ -2696,15 +2806,10 @@ function crearModalPagoBase() {
             const campo = overlay.querySelector('#comcons-pago-telefono-campo');
             if (campo) campo.classList.remove('error');
         }
-        if (t.id === 'comcons-pago-fecha' && pagoModal) {
-            const v = t.value;
-            const card = overlay.querySelector('#comcons-pago-fecha-campo');
-            const valor = overlay.querySelector('#comcons-pago-fecha-valor');
-            const valida = esFechaPagoValida(v);
-            if (card) card.classList.toggle('con-fecha', valida);
-            if (valor) valor.textContent = valida ? formatearFechaPagoDia(v) : 'Selecciona una fecha';
+        if ((t.id === 'comcons-pago-fecha-mes' || t.id === 'comcons-pago-fecha-ano') && pagoModal) {
+            actualizarDiasFechaModal(overlay);
         }
-        const campo = t.closest ? t.closest('.comcons-pago-campo, .comcons-pago-telefono-campo, .comcons-pago-fecha-card') : null;
+        const campo = t.closest ? t.closest('.comcons-pago-campo, .comcons-pago-telefono-campo, .comcons-pago-fecha-select, .comcons-pago-fecha-grid') : null;
         if (campo) campo.classList.remove('error');
         const form = t.closest ? t.closest('form') : null;
         if (form) {
@@ -2806,11 +2911,11 @@ function crearModalPagoBase() {
             const input = form.querySelector('[name="monto"]');
             const msg = form.querySelector('.comcons-form-msg');
             const campo = form.querySelector('#comcons-pago-monto-campo');
-            const valor = sanitizarMonto(input ? input.value : '');
+            const valor = formatearMontoConSeparadores(input ? input.value : '', pagoModal.metodo);
             if (input) input.value = valor;
             if (!montoValido(valor)) {
                 if (campo) campo.classList.add('error');
-                setMsg(msg, 'error', 'Ingresa un monto válido usando solo números (coma o punto para decimales).');
+                setMsg(msg, 'error', 'Ingresa un monto válido usando solo números.');
                 if (input) input.focus();
                 return;
             }
@@ -2821,14 +2926,15 @@ function crearModalPagoBase() {
         }
         if (form.id === 'comcons-modal-form-fecha') {
             ev.preventDefault();
-            const input = form.querySelector('[name="fecha"]');
+            const dia = (form.querySelector('[name="dia"]') || {}).value || '';
+            const mes = (form.querySelector('[name="mes"]') || {}).value || '';
+            const ano = (form.querySelector('[name="ano"]') || {}).value || '';
             const msg = form.querySelector('.comcons-form-msg');
             const campo = form.querySelector('#comcons-pago-fecha-campo');
-            const valor = input ? input.value.trim() : '';
+            const valor = (dia && mes && ano) ? (ano + '-' + mes + '-' + dia) : '';
             if (!esFechaPagoValida(valor)) {
                 if (campo) campo.classList.add('error');
                 setMsg(msg, 'error', 'Selecciona una fecha válida. No puede ser futura.');
-                if (input) input.focus();
                 return;
             }
             pagoModal.fechaPago = valor;
