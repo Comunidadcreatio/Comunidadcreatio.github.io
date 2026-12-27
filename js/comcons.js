@@ -2068,7 +2068,7 @@ function htmlPasoPago() {
             <strong class="comcons-pago-precio">${escapeHtml(formatearUSD(c.precio_inscripcion_centavos))}</strong>
         </div>
         <h3 id="comcons-pago-titulo" class="comcons-pago-titulo">Realiza el pago</h3>
-        <p class="comcons-pago-sub">Copia los datos, realiza la transacción en tu banco de preferencia y cuando termines, toca el botón.</p>
+        <p class="comcons-pago-sub">Copia los datos, realiza la transacción en tu banco de preferencia y cuando termines, toca <strong>Ya pagué</strong>.</p>
         ${datos.error
             ? `<div class="comcons-aviso advertencia">${escapeHtml(datos.error)}</div>`
             : `<div class="comcons-pago-datos">${datos.filas.map(datoPagoHTML).join('')}</div>

@@ -5122,3 +5122,253 @@ body.comcons-modal-abierto {
         padding: 13px 14px;
     }
 }
+
+/* ==============================================
+   CHECKOUT: todos los elementos informativos más pequeños
+   ============================================== */
+.comcons-pago-cuerpo {
+    gap: 10px;
+}
+
+.comcons-pago-chip {
+    height: 22px;
+    padding: 0 9px;
+    font-size: 8.5px;
+}
+
+.comcons-pago-precio {
+    font-size: 18px;
+}
+
+.comcons-pago-meta-paso {
+    font-size: 10px;
+}
+
+.comcons-pago-titulo {
+    font-size: 20px;
+}
+
+.comcons-pago-sub {
+    font-size: 11.5px;
+    line-height: 1.4;
+}
+
+.comcons-pago-opciones {
+    gap: 7px;
+}
+
+.comcons-pago-opcion {
+    padding: 9px 10px;
+    border-radius: 12px;
+    gap: 9px;
+}
+
+.comcons-pago-opcion-icono {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+}
+
+.comcons-pago-opcion-svg {
+    width: 16px;
+    height: 16px;
+}
+
+.comcons-pago-opcion-texto strong {
+    font-size: 12.5px;
+}
+
+.comcons-pago-opcion-texto small {
+    font-size: 10px;
+}
+
+.comcons-pago-opcion-check {
+    width: 18px;
+    height: 18px;
+    font-size: 9px;
+}
+
+.comcons-pago-buscar {
+    height: 42px;
+    font-size: 14.5px;
+    border-radius: 11px;
+}
+
+.comcons-pago-bancos {
+    border-radius: 12px;
+}
+
+.comcons-pago-bancos .comcons-pago-opcion {
+    padding: 8px 11px;
+}
+
+.comcons-pago-bancos .comcons-pago-opcion-texto strong {
+    font-size: 12px;
+}
+
+.comcons-pago-datos {
+    gap: 7px;
+}
+
+.comcons-pago-dato,
+.comcons-pago-dato.destacado {
+    padding: 11px 13px;
+    gap: 3px;
+    border-radius: 12px;
+}
+
+.comcons-pago-dato.destacado {
+    padding: 12px 13px;
+}
+
+.comcons-pago-dato-label {
+    font-size: 8.5px;
+}
+
+.comcons-pago-dato-valor {
+    font-size: 12.5px;
+}
+
+.comcons-pago-dato.destacado .comcons-pago-dato-valor {
+    font-size: 18px;
+}
+
+.comcons-pago-dato-sub {
+    font-size: 9px;
+}
+
+.comcons-pago-copiar-todo {
+    height: 37px;
+    padding: 0 14px;
+    font-size: 10.5px;
+    gap: 6px;
+}
+
+.comcons-pago-copiar-todo svg {
+    width: 12px;
+    height: 12px;
+}
+
+.comcons-pago-instrucciones {
+    padding: 9px 11px;
+    font-size: 10.5px;
+    border-radius: 11px;
+}
+
+.comcons-pago-form {
+    gap: 11px;
+}
+
+.comcons-pago-form .comcons-campo > span {
+    font-size: 9.5px;
+}
+
+.comcons-pago-form .comcons-campo input {
+    height: 45px;
+    border-radius: 11px;
+}
+
+.comcons-pago-form .comcons-ayuda {
+    font-size: 10.5px;
+}
+
+.comcons-pago-form .comcons-form-msg {
+    font-size: 10.5px;
+    min-height: 15px;
+}
+
+.comcons-pago-archivo {
+    padding: 10px;
+    border-radius: 12px;
+    grid-template-columns: 34px 1fr;
+    gap: 3px 9px;
+}
+
+.comcons-pago-archivo-icono {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+}
+
+.comcons-pago-archivo-icono svg {
+    width: 17px;
+    height: 17px;
+}
+
+.comcons-pago-archivo-texto strong {
+    font-size: 11.5px;
+}
+
+.comcons-pago-archivo-texto small {
+    font-size: 9.5px;
+}
+
+.comcons-pago-archivo-nombre {
+    font-size: 9.5px;
+}
+
+.comcons-pago-archivo-preview {
+    max-height: 140px;
+}
+
+.comcons-pago-procesando strong {
+    font-size: 15px;
+}
+
+.comcons-pago-procesando > span:last-child {
+    font-size: 10.5px;
+}
+
+.comcons-pago-exito .comcons-pago-titulo {
+    font-size: 20px;
+}
+
+.comcons-pago-exito .comcons-pago-sub {
+    font-size: 11.5px;
+}
+
+.comcons-pago-exito-resumen > div {
+    padding: 8px 11px;
+    font-size: 10.5px;
+}
+
+.comcons-pago-siguientes {
+    padding: 10px 11px;
+    border-radius: 12px;
+}
+
+.comcons-pago-siguientes > strong {
+    font-size: 10.5px;
+}
+
+.comcons-pago-siguientes ol {
+    font-size: 10.5px;
+    gap: 3px;
+}
+
+.comcons-pago-footer .comcons-btn {
+    min-height: 48px;
+    font-size: 13.5px;
+}
+
+@media (max-width: 600px) {
+    .comcons-pago-titulo {
+        font-size: 19px;
+    }
+    .comcons-pago-sub {
+        font-size: 11px;
+    }
+    .comcons-pago-precio {
+        font-size: 17px;
+    }
+    .comcons-pago-dato,
+    .comcons-pago-dato.destacado {
+        padding: 10px 12px;
+    }
+    .comcons-pago-dato.destacado .comcons-pago-dato-valor {
+        font-size: 17px;
+    }
+    .comcons-pago-footer .comcons-btn {
+        min-height: 48px;
+    }
+}
