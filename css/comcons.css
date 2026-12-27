@@ -2671,3 +2671,15 @@ body.comcons-modo-lista-activo main {
         display: none;
     }
 }
+
+/* El bucle del carrusel solo se activa cuando las preinscripciones están
+   habilitadas (la diapositiva de preinscritos existe). Si no, queda fijo
+   mostrando solo el pozo de premios. */
+.comcons-hero-pozo-track {
+    animation: none;
+    transform: translateY(0);
+}
+
+.comcons-hero-pozo-carrusel.con-preinscritos .comcons-hero-pozo-track {
+    animation: comconsPozoCarrusel 10s cubic-bezier(0.77, 0, 0.175, 1) infinite;
+}
