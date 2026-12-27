@@ -6169,3 +6169,9 @@ body.comcons-modal-abierto {
         padding-bottom: calc(136px + env(safe-area-inset-bottom, 0px));
     }
 }
+
+/* La última tarjeta de datos también debe conservar su borde inferior. */
+.comcons-pago-dato:last-child,
+.comcons-pago-dato.destacado:last-child {
+    border-bottom: 1px solid var(--color-border-soft, var(--color-gray-200)) !important;
+}
