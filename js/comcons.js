@@ -2533,8 +2533,16 @@ function htmlPasoComprobante() {
                     <strong>Adjuntar comprobante *</strong>
                     <small>Toca para seleccionar una imagen</small>
                 </span>
-                <span class="comcons-pago-archivo-nombre" id="comcons-pago-archivo-nombre">Sin archivo seleccionado</span>
-                <img id="comcons-pago-archivo-preview" class="comcons-pago-archivo-preview hidden" alt="Vista previa del comprobante">
+                <span class="comcons-pago-archivo-listo hidden" id="comcons-pago-archivo-listo">
+                    <span class="comcons-pago-archivo-listo-icono" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    </span>
+                    <span class="comcons-pago-archivo-listo-copy">
+                        <strong>¡Comprobante listo!</strong>
+                        <small id="comcons-pago-archivo-nombre">Archivo adjuntado</small>
+                    </span>
+                    <span class="comcons-pago-archivo-listo-cambiar">Cambiar</span>
+                </span>
             </label>
             <button type="button" class="comcons-pago-quitar-archivo hidden" id="comcons-pago-quitar-archivo" data-comcons-quitar-comprobante>
                 <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
@@ -2779,12 +2787,12 @@ function crearModalPagoBase() {
             const input = overlay.querySelector('#comcons-pago-archivo-input');
             const zona = overlay.querySelector('#comcons-pago-archivo-zona');
             const nombre = overlay.querySelector('#comcons-pago-archivo-nombre');
-            const preview = overlay.querySelector('#comcons-pago-archivo-preview');
+            const listo = overlay.querySelector('#comcons-pago-archivo-listo');
             const quitar = overlay.querySelector('#comcons-pago-quitar-archivo');
             if (input) input.value = '';
             if (zona) zona.classList.remove('con-archivo');
-            if (nombre) nombre.textContent = 'Sin archivo seleccionado';
-            if (preview) { preview.classList.add('hidden'); preview.removeAttribute('src'); }
+            if (nombre) nombre.textContent = 'Archivo adjuntado';
+            if (listo) listo.classList.add('hidden');
             if (quitar) quitar.classList.add('hidden');
             const tituloArchivo = overlay.querySelector('#comcons-pago-archivo-zona .comcons-pago-archivo-texto strong');
             if (tituloArchivo) tituloArchivo.textContent = 'Adjuntar comprobante *';
@@ -2916,53 +2924,38 @@ function crearModalPagoBase() {
         const file = t.files && t.files[0];
         const zona = overlay.querySelector('#comcons-pago-archivo-zona');
         const nombre = overlay.querySelector('#comcons-pago-archivo-nombre');
-        const preview = overlay.querySelector('#comcons-pago-archivo-preview');
+        const listo = overlay.querySelector('#comcons-pago-archivo-listo');
         const quitar = overlay.querySelector('#comcons-pago-quitar-archivo');
         const msg = overlay.querySelector('#comcons-modal-form-pago .comcons-form-msg');
         const tituloArchivo = overlay.querySelector('#comcons-pago-archivo-zona .comcons-pago-archivo-texto strong');
-        if (!file) {
+        const resetear = () => {
             if (zona) zona.classList.remove('con-archivo');
-            if (nombre) nombre.textContent = 'Sin archivo seleccionado';
-            if (preview) { preview.classList.add('hidden'); preview.removeAttribute('src'); }
+            if (nombre) nombre.textContent = 'Archivo adjuntado';
+            if (listo) listo.classList.add('hidden');
             if (quitar) quitar.classList.add('hidden');
             if (tituloArchivo) tituloArchivo.textContent = 'Adjuntar comprobante *';
-            return;
-        }
+        };
+        if (!file) { resetear(); return; }
         if (file.size > 10 * 1024 * 1024) {
             t.value = '';
-            if (zona) zona.classList.remove('con-archivo');
-            if (nombre) nombre.textContent = 'Sin archivo seleccionado';
-            if (preview) { preview.classList.add('hidden'); preview.removeAttribute('src'); }
-            if (quitar) quitar.classList.add('hidden');
+            resetear();
             if (msg) setMsg(msg, 'error', 'El comprobante supera el máximo de 10 MB.');
             return;
         }
         if (file.type && !file.type.startsWith('image/')) {
             t.value = '';
-            if (zona) zona.classList.remove('con-archivo');
-            if (nombre) nombre.textContent = 'Sin archivo seleccionado';
-            if (preview) { preview.classList.add('hidden'); preview.removeAttribute('src'); }
-            if (quitar) quitar.classList.add('hidden');
+            resetear();
             if (msg) setMsg(msg, 'error', 'El comprobante debe ser una imagen.');
             return;
         }
         if (msg) setMsg(msg, '', '');
         if (zona) zona.classList.add('con-archivo');
         if (nombre) nombre.textContent = file.name + ' · ' + (file.size / (1024 * 1024)).toFixed(2) + ' MB';
+        if (listo) listo.classList.remove('hidden');
         if (quitar) quitar.classList.remove('hidden');
         if (tituloArchivo) tituloArchivo.textContent = 'Cambiar comprobante';
-        if (preview) {
-            if (pagoModal.previewUrl) { try { URL.revokeObjectURL(pagoModal.previewUrl); } catch (e) { /* noop */ } }
-            if (/^image\//.test(file.type)) {
-                pagoModal.previewUrl = URL.createObjectURL(file);
-                preview.src = pagoModal.previewUrl;
-                preview.classList.remove('hidden');
-            } else {
-                preview.classList.add('hidden');
-                preview.removeAttribute('src');
-                pagoModal.previewUrl = null;
-            }
-        }
+        if (pagoModal.previewUrl) { try { URL.revokeObjectURL(pagoModal.previewUrl); } catch (e) { /* noop */ } }
+        pagoModal.previewUrl = null;
     });
     overlay.addEventListener('submit', (ev) => {
         const form = ev.target;

@@ -6672,3 +6672,105 @@ body.comcons-modal-abierto {
         max-height: 180px;
     }
 }
+
+/* ==============================================
+   COMPROBANTE LISTO: sin vista previa, mensaje de éxito
+   ============================================== */
+.comcons-pago-archivo.con-archivo {
+    min-height: 108px;
+    padding: 14px;
+    align-items: stretch;
+    border-style: solid;
+    border-color: rgba(22, 163, 74, 0.35);
+    background: rgba(22, 163, 74, 0.06);
+}
+
+.comcons-pago-archivo.con-archivo .comcons-pago-archivo-icono,
+.comcons-pago-archivo.con-archivo .comcons-pago-archivo-texto {
+    display: none;
+}
+
+.comcons-pago-archivo-listo {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    width: 100%;
+    text-align: left;
+}
+
+.comcons-pago-archivo-listo-icono {
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: rgba(22, 163, 74, 0.14);
+    border: 1px solid rgba(22, 163, 74, 0.28);
+    color: #15803d;
+}
+
+[data-theme="dark"] .comcons-pago-archivo-listo-icono {
+    color: #86efac;
+    background: rgba(34, 197, 94, 0.16);
+    border-color: rgba(34, 197, 94, 0.30);
+}
+
+.comcons-pago-archivo-listo-copy {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.comcons-pago-archivo-listo-copy strong {
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--color-ink);
+    line-height: 1.25;
+}
+
+.comcons-pago-archivo-listo-copy small {
+    font-family: 'Nunito', sans-serif;
+    font-size: 9.5px;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.comcons-pago-archivo-listo-cambiar {
+    flex-shrink: 0;
+    padding: 5px 9px;
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    border-radius: 999px;
+    background: var(--color-bg);
+    color: var(--color-ink);
+    font-family: 'Nunito', sans-serif;
+    font-size: 9.5px;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.comcons-pago-archivo.con-archivo .comcons-pago-archivo-nombre {
+    display: none;
+}
+
+@media (max-width: 600px) {
+    .comcons-pago-archivo.con-archivo {
+        min-height: 100px;
+        padding: 12px;
+    }
+    .comcons-pago-archivo-listo-icono {
+        width: 40px;
+        height: 40px;
+        flex: 0 0 40px;
+    }
+    .comcons-pago-archivo-listo-copy strong {
+        font-size: 13px;
+    }
+}
