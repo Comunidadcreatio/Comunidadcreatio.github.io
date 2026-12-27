@@ -7300,3 +7300,37 @@ body.comcons-modal-abierto {
         padding: 0 4px;
     }
 }
+
+/* ==============================================
+   ALERTAS DEL CHECKOUT: abajo, encima del pie, sin tapar la cabecera
+   ============================================== */
+body.comcons-modal-abierto .notification-container {
+    top: auto;
+    bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+    right: 20px;
+    left: 20px;
+    align-items: flex-end;
+    gap: 8px;
+}
+
+body.comcons-modal-abierto .notification {
+    min-width: 0;
+    width: 100%;
+    max-width: 420px;
+    margin-left: auto;
+}
+
+@media (max-width: 600px) {
+    body.comcons-modal-abierto .notification-container {
+        top: auto;
+        bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+        right: 12px;
+        left: 12px;
+        align-items: stretch;
+    }
+    body.comcons-modal-abierto .notification {
+        max-width: none;
+        width: 100%;
+        margin-left: 0;
+    }
+}
