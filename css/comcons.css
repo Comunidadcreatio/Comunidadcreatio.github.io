@@ -2202,3 +2202,20 @@ body.comcons-modo-lista-activo main {
         scroll-margin-top: calc(60px + var(--status-bar-height, 24px) + 20px);
     }
 }
+
+/* Etiquetas (Físico/Digital y fase) debajo de las fechas, centradas. */
+.comcons-hero-cabecera .comcons-hero-badges {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 6px;
+    width: 100%;
+}
+
+@media (max-width: 480px) {
+    .comcons-hero-cabecera .comcons-hero-badges {
+        margin-top: 5px;
+        gap: 5px;
+    }
+}

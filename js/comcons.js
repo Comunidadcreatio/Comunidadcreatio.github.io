@@ -314,7 +314,6 @@ function tarjetaConcursoHTML(c, indice = 0, total = 1) {
         ? `<img class="comcons-hero-portada" src="${escapeHtml(imgUrl(c.portada_url, 1440))}" alt="" loading="lazy" decoding="async">`
         : `<div class="comcons-hero-fondo" aria-hidden="true"></div><img class="comcons-hero-marca" src="iconos/Comcons.svg" alt="" aria-hidden="true">`;
     const tipoLabel = c.tipo === 'fisico' ? 'Físico' : 'Digital';
-    const descripcion = String(c.descripcion || '').replace(/\s+/g, ' ').trim();
     const abierto = !!c.inscripcion_abierta;
     const preAbierta = !!c.preinscripcion_abierta;
     const min = Number(c.min_participantes || 0);
@@ -338,13 +337,12 @@ function tarjetaConcursoHTML(c, indice = 0, total = 1) {
                     <span class="comcons-hero-fechas-sep" aria-hidden="true">—</span>
                     <span>${escapeHtml(formatearFecha(c.fecha_cierre))}</span>
                 </div>
-            </div>
-            <div class="comcons-hero-contenido">
                 <div class="comcons-hero-badges">
                     <span class="comcons-hero-chip">${tipoLabel}</span>
                     <span class="comcons-hero-chip fase-${escapeHtml(c.fase || '')}">${escapeHtml(faseEtiqueta(c.fase))}</span>
                 </div>
-                ${descripcion ? `<p class="comcons-hero-desc">${escapeHtml(descripcion)}</p>` : ''}
+            </div>
+            <div class="comcons-hero-contenido">
                 <div class="comcons-hero-stats">
                     <div class="comcons-hero-stat">
                         <span>Pozo de premios</span>
