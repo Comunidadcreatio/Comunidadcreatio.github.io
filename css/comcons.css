@@ -2683,3 +2683,13 @@ body.comcons-modo-lista-activo main {
 .comcons-hero-pozo-carrusel.con-preinscritos .comcons-hero-pozo-track {
     animation: comconsPozoCarrusel 10s cubic-bezier(0.77, 0, 0.175, 1) infinite;
 }
+
+@media (prefers-reduced-motion: reduce) {
+    .comcons-hero-pozo-carrusel.con-preinscritos .comcons-hero-pozo-track {
+        animation: none !important;
+        transform: translateY(0) !important;
+    }
+    .comcons-hero-pozo-carrusel.con-preinscritos .comcons-hero-pozo-slide:nth-child(n+2) {
+        display: none;
+    }
+}
