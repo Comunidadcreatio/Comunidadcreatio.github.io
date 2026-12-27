@@ -1877,8 +1877,10 @@ function datoPagoHTML(fila) {
 function textoCopiarDatosPago(metodo, filas) {
     const lineas = ['Datos de pago · ' + metodoEtiqueta(metodo)];
     filas.forEach((fila) => {
+        // Solo copiamos la etiqueta y su valor principal. La tasa/equivalencia
+        // se queda visible en pantalla, pero no se pega para no confundir el
+        // monto a pagar en el banco.
         lineas.push(fila.label + ': ' + fila.valor);
-        if (fila.sub) lineas.push(fila.sub);
     });
     return lineas.join('\n');
 }
