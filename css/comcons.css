@@ -2392,3 +2392,39 @@ body.comcons-modo-lista-activo main {
         animation: none !important;
     }
 }
+
+/* Fix: el texto "Solo por: $precio" se recortaba a los lados dentro del botón.
+   Damos margen horizontal interno al rodillo y reducimos el "pop" del precio
+   para que nunca exceda el ancho visible; además el botón gana algo de ancho. */
+.comcons-cta-rodillo {
+    padding: 0 12px;
+    margin: 0 -12px;
+}
+
+.comcons-cta-pista {
+    align-items: center;
+}
+
+.comcons-cta-item {
+    width: 100%;
+    padding: 0 2px;
+    box-sizing: border-box;
+}
+
+.comcons-hero-card .comcons-btn-con-precio {
+    min-width: min(260px, 100%);
+}
+
+@keyframes comconsCtaPrecioPop {
+    0%, 40% { transform: scale(0.92); opacity: 0.65; }
+    49% { transform: scale(1.07); opacity: 1; }
+    58%, 72% { transform: scale(1.02); opacity: 1; }
+    80% { transform: scale(0.95); opacity: 0.8; }
+    100% { transform: scale(0.92); opacity: 0.65; }
+}
+
+@media (max-width: 480px) {
+    .comcons-hero-card .comcons-btn-con-precio {
+        min-width: min(230px, 100%);
+    }
+}
