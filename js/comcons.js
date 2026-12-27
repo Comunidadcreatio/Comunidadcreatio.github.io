@@ -398,23 +398,29 @@ function tarjetaConcursoHTML(c, indice = 0, total = 1) {
                     <stop offset="100%" stop-color="#c98a12"/>
                 </linearGradient>
                 <linearGradient id="pozoOroB-${idEsc}" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stop-color="#fffbe6"/>
-                    <stop offset="100%" stop-color="#e0a92a"/>
+                    <stop offset="0%" stop-color="#e8b532"/>
+                    <stop offset="100%" stop-color="#a66f0c"/>
                 </linearGradient>
             </defs>
             <circle cx="32" cy="32" r="29" fill="rgba(245,197,66,0.12)" stroke="rgba(245,197,66,0.38)" stroke-width="1"/>
             <g class="comcons-hero-pozo-destellos">
-                <path d="M48 11l1.5 3.2 3.2 1.5-3.2 1.5L48 20.4l-1.5-3.2-3.2-1.5 3.2-1.5z" fill="#fff4c2"/>
-                <path d="M15 40l1.1 2.3 2.3 1.1-2.3 1.1L15 46.8l-1.1-2.3-2.3-1.1 2.3-1.1z" fill="#f5c542" opacity="0.85"/>
+                <path d="M49 12l1.5 3.1 3.1 1.5-3.1 1.5L49 21.2l-1.5-3.1-3.1-1.5 3.1-1.5z" fill="#fff4c2"/>
+                <path d="M14.5 37l1.1 2.2 2.2 1.1-2.2 1.1-1.1 2.2-1.1-2.2-2.2-1.1 2.2-1.1z" fill="#f5c542" opacity="0.85"/>
             </g>
-            <path d="M21.5 15.5h21v9.8c0 7.4-4.7 12.2-10.5 12.2s-10.5-4.8-10.5-12.2z" fill="url(#pozoOroA-${idEsc})"/>
-            <path d="M21.5 18.5h-4.2c-2 0-3.4 1.7-3.1 3.6.7 4.6 3.6 7.4 8 8.1" fill="none" stroke="url(#pozoOroA-${idEsc})" stroke-width="3" stroke-linecap="round"/>
-            <path d="M42.5 18.5h4.2c2 0 3.4 1.7 3.1 3.6-.7 4.6-3.6 7.4-8 8.1" fill="none" stroke="url(#pozoOroA-${idEsc})" stroke-width="3" stroke-linecap="round"/>
-            <path d="M30 18.5h4v20.5c0 3.5-1.8 5.6-2 7.5-.2-1.9-2-4-2-7.5z" fill="rgba(255,255,255,0.22)"/>
-            <rect x="29.4" y="37.2" width="5.2" height="7.6" rx="2" fill="url(#pozoOroB-${idEsc})"/>
-            <rect x="23" y="43.2" width="18" height="4.2" rx="2.1" fill="url(#pozoOroA-${idEsc})"/>
-            <rect x="20" y="47.4" width="24" height="5" rx="2.5" fill="url(#pozoOroA-${idEsc})"/>
-            <path d="M32 20.6l1.45 2.95 3.25.48-2.35 2.3.55 3.25L32 28.03l-2.9 1.55.55-3.25-2.35-2.3 3.25-.48z" fill="#3b2b07" opacity="0.72"/>
+            <!-- Pila de monedas -->
+            <path d="M17 44.5v4c0 3 6.7 5.5 15 5.5s15-2.5 15-5.5v-4" fill="url(#pozoOroB-${idEsc})"/>
+            <ellipse cx="32" cy="44.5" rx="15" ry="5.4" fill="url(#pozoOroA-${idEsc})"/>
+            <path d="M19 38.8v4.2c0 2.9 5.8 5.2 13 5.2s13-2.3 13-5.2v-4.2" fill="url(#pozoOroB-${idEsc})"/>
+            <ellipse cx="32" cy="38.8" rx="13" ry="4.8" fill="url(#pozoOroA-${idEsc})"/>
+            <path d="M21 33.5v4c0 2.6 4.9 4.7 11 4.7s11-2.1 11-4.7v-4" fill="url(#pozoOroB-${idEsc})"/>
+            <ellipse cx="32" cy="33.5" rx="11" ry="4.2" fill="url(#pozoOroA-${idEsc})"/>
+            <!-- Moneda principal con estrella -->
+            <g transform="rotate(-12 32 21)">
+                <circle cx="32" cy="21" r="11" fill="url(#pozoOroA-${idEsc})"/>
+                <circle cx="32" cy="21" r="8.4" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1"/>
+                <path d="M25.5 16.2c1.7-1.8 4-2.9 6.5-3.2" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="1.4" stroke-linecap="round"/>
+                <path d="M32 15.1l1.8 3.6 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z" fill="#3b2b07" opacity="0.72"/>
+            </g>
         </svg>`;
     const accionCta = abierto ? 'Inscribirme' : (preAbierta ? 'Preinscribirme' : null);
     const precioTexto = 'Solo por: ' + precio;
