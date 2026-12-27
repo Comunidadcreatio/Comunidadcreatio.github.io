@@ -4,7 +4,7 @@
 import { apiRequest, API_BASE_URL, getAuthToken, cerrarSesionLocal } from './config.js?v=29a6813d18';
 import { artistaActual, esArtista } from './auth.js?v=00ee6a34fb';
 import { debugLog, escapeHtml, cloudinaryUrl, safeImgUrl } from './utils.js?v=6fc6bda81b';
-import { cambiarSeccion, encontrarSeccionActual, actualizarVisibilidadIconosHeader } from './galeria-ui.js?v=d2e31aa819';
+import { cambiarSeccion, encontrarSeccionActual, actualizarVisibilidadIconosHeader } from './galeria-ui.js?v=9c9e7cc80b';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -1290,6 +1290,9 @@ export function setupComcons() {
     document.addEventListener('seccion-cambiada', (ev) => {
         const seccion = ev && ev.detail ? ev.detail.seccion : null;
         if (seccion === 'comcons') {
+            // Reconfirmar es_admin al entrar (por si la sesión se reanudó con
+            // localStorage antiguo): el icono del header debe aparecer ya.
+            verificarAdmin().then(() => actualizarBotonAdmin());
             if (vista === 'admin') {
                 // Abrir el panel admin desde el icono del header no debe esperar
                 // el preloader: se muestra directo.

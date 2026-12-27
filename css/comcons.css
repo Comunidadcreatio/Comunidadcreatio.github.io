@@ -137,24 +137,28 @@
     pointer-events: none;
     -webkit-mask: url('../iconos/Comcons.svg') center / contain no-repeat;
     mask: url('../iconos/Comcons.svg') center / contain no-repeat;
+    /* Brillo metálico plateado (gris/blanco, sin dorado). El degradado es más
+       ancho y con transiciones suaves para que el reflejo se vea elegante. */
     background: linear-gradient(
-        115deg,
+        112deg,
         transparent 0%,
-        transparent 30%,
-        rgba(255, 255, 255, 0.95) 45%,
-        rgba(245, 197, 66, 0.95) 50%,
-        rgba(255, 255, 255, 0.65) 55%,
-        transparent 70%,
+        transparent 34%,
+        rgba(255, 255, 255, 0.10) 39%,
+        rgba(235, 235, 235, 0.70) 46%,
+        rgba(255, 255, 255, 0.95) 50%,
+        rgba(185, 185, 185, 0.72) 54%,
+        rgba(255, 255, 255, 0.10) 61%,
+        transparent 66%,
         transparent 100%
     );
-    background-size: 250% 100%;
-    background-position: 180% 0;
-    animation: comconsBrilloBarrido 1.35s ease-in-out infinite;
+    background-size: 300% 100%;
+    background-position: 220% 0;
+    animation: comconsBrilloBarrido 2.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
 @keyframes comconsBrilloBarrido {
-    0%   { background-position: 180% 0; }
-    100% { background-position: -80% 0; }
+    0%   { background-position: 220% 0; }
+    100% { background-position: -120% 0; }
 }
 
 .comcons-preloader-texto {
@@ -182,7 +186,7 @@
         animation: none;
     }
     .comcons-preloader-brillo {
-        animation-duration: 2.8s;
+        animation-duration: 4s;
     }
 }
 

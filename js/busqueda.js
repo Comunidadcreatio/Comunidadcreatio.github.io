@@ -6,7 +6,7 @@
 import { apiRequest } from './config.js?v=29a6813d18';
 import { debounce, escapeHtml, debugLog, safeImgUrl, srcsetCloudinary, cloudinaryUrl, decodeHTMLEntities } from './utils.js?v=6fc6bda81b';
 import { showWarning, showError } from './notificaciones.js?v=a2dfb905a6';
-import { triggerRefreshGrid } from './galeria-ui.js?v=d2e31aa819';
+import { triggerRefreshGrid } from './galeria-ui.js?v=9c9e7cc80b';
 
 /**
  * Configura el buscador de artistas.

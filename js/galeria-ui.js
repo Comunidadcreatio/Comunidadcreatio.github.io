@@ -206,10 +206,10 @@ function actualizarVisibilidadIconosHeader(section) {
     // La campana de notificaciones se oculta en Explorar (solo queda la lupa)
     const notif = /** @type {HTMLButtonElement} */ (document.getElementById('btn-notificaciones'));
     // Panel de administración: SOLO para admins (artistaActual.es_admin), junto
-    // a la campana. Se oculta en Explorar, igual que la campana, y cuando no hay
-    // sección visible (página en blanco / cerrar sesión).
+    // a la campana, y SOLO mientras se está en la sección Comcons (aparece al
+    // entrar a Comcons y se oculta al salir a cualquier otra sección).
     const soyAdmin = !!(artistaActual && artistaActual.es_admin);
-    const mostrarAdmin = soyAdmin && !!section && section.id !== 'pagina-blanca' && !esExplorar;
+    const mostrarAdmin = soyAdmin && !!section && section.id === 'comcons';
     actualizarModoFlecha(adminPanel, document.body.classList.contains('comcons-admin-abierto'), 'Panel de administración', 'Volver');
     // Pasada 1: ocultar lo que deba ocultarse (marca .ocultando)
     if (!mostrarHam) visibilidadIconoHeader(ham, false);
