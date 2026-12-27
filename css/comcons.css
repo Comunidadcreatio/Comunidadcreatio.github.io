@@ -7334,3 +7334,37 @@ body.comcons-modal-abierto .notification {
         margin-left: 0;
     }
 }
+
+/* style.css fija el contenedor de avisos arriba con !important; dentro del
+   checkout lo llevamos abajo con mayor especificidad y !important. */
+body.comcons-modal-abierto .notification-container {
+    position: fixed !important;
+    top: auto !important;
+    bottom: calc(86px + env(safe-area-inset-bottom, 0px)) !important;
+    right: 20px !important;
+    left: 20px !important;
+    align-items: flex-end !important;
+    gap: 8px !important;
+}
+
+body.comcons-modal-abierto .notification {
+    min-width: 0;
+    width: 100%;
+    max-width: 420px;
+    margin-left: auto;
+}
+
+@media (max-width: 600px) {
+    body.comcons-modal-abierto .notification-container {
+        top: auto !important;
+        bottom: calc(80px + env(safe-area-inset-bottom, 0px)) !important;
+        right: 12px !important;
+        left: 12px !important;
+        align-items: stretch !important;
+    }
+    body.comcons-modal-abierto .notification {
+        max-width: none;
+        width: 100%;
+        margin-left: 0;
+    }
+}
