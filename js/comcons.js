@@ -304,7 +304,7 @@ function actualizarBotonAdmin() {
 // ============================================
 // LISTADO PÚBLICO
 // ============================================
-function tarjetaConcursoHTML(c) {
+function tarjetaConcursoHTML(c, indice = 0, total = 1) {
     const portada = c.portada_url
         ? `<img class="comcons-hero-portada" src="${escapeHtml(imgUrl(c.portada_url, 1440))}" alt="" loading="lazy" decoding="async">`
         : `<div class="comcons-hero-fondo" aria-hidden="true"></div><img class="comcons-hero-marca" src="iconos/Comcons.svg" alt="" aria-hidden="true">`;
@@ -316,16 +316,27 @@ function tarjetaConcursoHTML(c) {
     const precio = formatearUSD(c.precio_inscripcion_centavos);
     const etiquetaPrecio = (preAbierta && !abierto) ? 'Preinscripción' : 'Inscripción';
     const idEsc = escapeHtml(String(c.id));
+    const puntosHTML = total > 1 ? `
+        <div class="comcons-carrusel-puntos" role="tablist" aria-label="Concurso ${indice + 1} de ${total}">
+            ${Array.from({ length: total }).map((_, i) => `<button type="button" class="comcons-carrusel-punto${i === indice ? ' activo' : ''}" data-comcons-punto="${i}" role="tab" aria-label="Concurso ${i + 1} de ${total}"></button>`).join('')}
+        </div>` : '';
+    const cta = abierto
+        ? `<button type="button" class="comcons-btn comcons-btn-acento comcons-btn-cta" data-comcons-ver="${idEsc}">Inscribirme</button>`
+        : (preAbierta
+            ? `<button type="button" class="comcons-btn comcons-btn-acento comcons-btn-cta" data-comcons-ver="${idEsc}">Preinscribirme</button>`
+            : `<button type="button" class="comcons-btn comcons-btn-primario comcons-btn-cta" data-comcons-ver="${idEsc}">Ver concurso</button>`);
     return `
         <article class="comcons-hero-card" aria-label="Concurso: ${escapeHtml(c.titulo || '')}">
             ${portada}
             <div class="comcons-hero-velo" aria-hidden="true"></div>
+            <div class="comcons-hero-cabecera">
+                <h3 class="comcons-hero-titulo">${escapeHtml(c.titulo || 'Concurso')}</h3>
+            </div>
             <div class="comcons-hero-contenido">
                 <div class="comcons-hero-badges">
                     <span class="comcons-hero-chip">${tipoLabel}</span>
                     <span class="comcons-hero-chip fase-${escapeHtml(c.fase || '')}">${escapeHtml(faseEtiqueta(c.fase))}</span>
                 </div>
-                <h3 class="comcons-hero-titulo">${escapeHtml(c.titulo || 'Concurso')}</h3>
                 ${descripcion ? `<p class="comcons-hero-desc">${escapeHtml(descripcion)}</p>` : ''}
                 <div class="comcons-hero-stats">
                     <div class="comcons-hero-stat">
@@ -342,10 +353,9 @@ function tarjetaConcursoHTML(c) {
                     </div>
                 </div>
                 ${min > 0 ? htmlProgresoMinimo(c) : ''}
+                ${puntosHTML}
                 <div class="comcons-hero-acciones">
-                    <button type="button" class="comcons-btn comcons-btn-primario" data-comcons-ver="${idEsc}">Ver concurso</button>
-                    ${abierto ? `<button type="button" class="comcons-btn comcons-btn-acento" data-comcons-ver="${idEsc}">Inscribirme</button>` : ''}
-                    ${!abierto && preAbierta ? `<button type="button" class="comcons-btn comcons-btn-acento" data-comcons-ver="${idEsc}">Preinscribirme</button>` : ''}
+                    ${cta}
                 </div>
             </div>
         </article>`;
@@ -373,7 +383,8 @@ function inicializarCarruselComcons(cont) {
     const actualizar = () => {
         const idx = indiceActual();
         const total = tarjetas().length;
-        puntos.forEach((p, i) => {
+        puntos.forEach((p) => {
+            const i = Number(p.getAttribute('data-comcons-punto'));
             p.classList.toggle('activo', i === idx);
             p.setAttribute('aria-current', i === idx ? 'true' : 'false');
         });
@@ -402,7 +413,7 @@ function inicializarCarruselComcons(cont) {
             ir(indiceActual() + (dir === 'next' ? 1 : -1));
         });
     });
-    puntos.forEach((p, i) => p.addEventListener('click', () => ir(i)));
+    puntos.forEach((p) => p.addEventListener('click', () => ir(Number(p.getAttribute('data-comcons-punto')))));
     actualizar();
 }
 
@@ -414,12 +425,9 @@ function htmlCarruselConcursos(concursos) {
         <div class="comcons-carrusel-wrap">
             ${varios ? `<button type="button" class="comcons-carrusel-flecha prev" data-comcons-carrusel="prev" aria-label="Concurso anterior">${flechaIzq}</button>` : ''}
             <div class="comcons-carrusel" id="comcons-carrusel" aria-label="Concursos">
-                ${concursos.map(tarjetaConcursoHTML).join('')}
+                ${concursos.map((c, i) => tarjetaConcursoHTML(c, i, concursos.length)).join('')}
             </div>
             ${varios ? `<button type="button" class="comcons-carrusel-flecha next" data-comcons-carrusel="next" aria-label="Concurso siguiente">${flechaDer}</button>` : ''}
-            ${varios ? `<div class="comcons-carrusel-puntos" role="tablist" aria-label="Seleccionar concurso">
-                ${concursos.map((c, i) => `<button type="button" class="comcons-carrusel-punto${i === 0 ? ' activo' : ''}" data-comcons-punto="${i}" role="tab" aria-label="Concurso ${i + 1}: ${escapeHtml(c.titulo || '')}"></button>`).join('')}
-            </div>` : ''}
         </div>`;
 }
 
