@@ -18,7 +18,7 @@
     <!-- Detección de versión: fuerza recarga si hay nueva versión (para WebView mobile) -->
     <script>
     (function(){
-        var currentVer = '1.0.883';
+        var currentVer = '1.0.884';
         fetch('/version.json?t=' + Date.now())
             .then(function(r){ return r.json(); })
             .then(function(data){
@@ -82,7 +82,7 @@
     <link rel="stylesheet" href="css/notificaciones.css?v=19986e3f18">
     <link rel="stylesheet" href="css/search-results.css?v=59cb9ddffd">
     <link rel="stylesheet" href="css/problogs.css?v=2158590128">
-    <link rel="stylesheet" href="css/comcons.css?v=d52acb00e8">
+    <link rel="stylesheet" href="css/comcons.css?v=e62d6a36fd">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800&display=swap" rel="stylesheet">
@@ -366,13 +366,8 @@
         <!-- SECCIÓN: COMCONS (concursos). Listado, detalle, inscripción con pago y
              panel de administración (solo admin). El contenido lo pinta js/comcons.js. -->
         <section id="comcons" class="hidden" aria-labelledby="comcons-title" role="region">
+            <h2 id="comcons-title" class="visually-hidden">Comcons</h2>
             <div class="comcons-wrap">
-                <div class="comcons-cabecera">
-                    <div>
-                        <h2 id="comcons-title" class="comcons-titulo">Comcons</h2>
-                        <p class="comcons-subtitulo">Concursos de arte de la comunidad Creatio</p>
-                    </div>
-                </div>
                 <div id="comcons-vista" class="comcons-vista">
                     <div class="comcons-cargando">Cargando Comcons…</div>
                 </div>
@@ -1305,7 +1300,7 @@
 
     <!-- JS PRINCIPAL (type="module") - notificaciones.js se importa desde main.js -->
     <script src="js/ciudades.js?v=1ea2f83166"></script>
-    <script src="js/main.js?v=1d1677a193" type="module"></script>
+    <script src="js/main.js?v=d031e30881" type="module"></script>
     <!-- Detector de actualizaciones compartido -->
     <script src="js/version-check.js?v=d1d0df99c0"></script>
     <!-- Registro PWA (service worker) — el ?v= lo actualiza bump-version.js -->

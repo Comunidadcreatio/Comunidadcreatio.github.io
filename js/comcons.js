@@ -30,6 +30,8 @@ let adminEs = !!(artistaActual && artistaActual.es_admin);
 // Dónde estaba el usuario antes de abrir el panel admin, para que la flecha
 // de volver del header regrese exactamente ahí (sección + vista de Comcons).
 let adminRetorno = null;
+let preloaderTimer = null;
+const DURACION_PRELOADER_COMCONS = 3000;
 
 // ============================================
 // UTILIDADES
@@ -114,6 +116,42 @@ function setMsg(el, tipo, texto) {
 
 function mensajeError(err, fallback) {
     return (err && err.message) ? err.message : (fallback || 'Ocurrió un error. Intenta de nuevo.');
+}
+
+// ============================================
+// PRELOADER DE LA SECCIÓN COMCONS (3 segundos)
+// ============================================
+function htmlPreloaderComcons() {
+    return `
+        <div class="comcons-preloader" role="status" aria-live="polite" aria-label="Cargando Comcons">
+            <div class="comcons-preloader-icono" aria-hidden="true">
+                <img src="iconos/Comcons.svg" alt="" class="comcons-preloader-icono-img">
+                <span class="comcons-preloader-brillo"></span>
+            </div>
+            <div class="comcons-preloader-texto">Comcons</div>
+            <div class="comcons-preloader-subtexto">Concursos de arte de la comunidad Creatio</div>
+        </div>`;
+}
+
+function cancelarPreloaderComcons() {
+    if (preloaderTimer) {
+        clearTimeout(preloaderTimer);
+        preloaderTimer = null;
+    }
+}
+
+function mostrarPreloaderComcons() {
+    cancelarPreloaderComcons();
+    const cont = document.getElementById('comcons-vista');
+    if (!cont) return;
+    cont.innerHTML = htmlPreloaderComcons();
+    preloaderTimer = setTimeout(() => {
+        preloaderTimer = null;
+        const seccion = document.getElementById('comcons');
+        if (seccion && !seccion.classList.contains('hidden')) {
+            cargarSegunVista();
+        }
+    }, DURACION_PRELOADER_COMCONS);
 }
 
 // Fetch multipart (FormData) con el mismo manejo de sesión que apiRequest.
@@ -209,6 +247,7 @@ function tarjetaConcursoHTML(c) {
 }
 
 async function renderLista() {
+    cancelarPreloaderComcons();
     vista = 'lista';
     concursoActualId = null;
     const cont = document.getElementById('comcons-vista');
@@ -545,6 +584,7 @@ function bindFormObra(form, comconId) {
 }
 
 async function renderDetalle(id, opciones = {}) {
+    cancelarPreloaderComcons();
     vista = 'detalle';
     concursoActualId = id;
     actualizarBotonAdmin();
@@ -732,6 +772,7 @@ function mostrarAvisoAdmin(cont, texto, tipo) {
 }
 
 function renderAdmin() {
+    cancelarPreloaderComcons();
     vista = 'admin';
     actualizarBotonAdmin();
     const cont = document.getElementById('comcons-vista');
@@ -1186,6 +1227,7 @@ async function abrirPanelAdmin() {
     if (!(await verificarAdmin())) return;
     adminEs = true;
     if (vista === 'admin') return;
+    cancelarPreloaderComcons();
     const actual = encontrarSeccionActual();
     adminRetorno = {
         seccion: actual ? actual.id : 'comcons',
@@ -1248,9 +1290,18 @@ export function setupComcons() {
     document.addEventListener('seccion-cambiada', (ev) => {
         const seccion = ev && ev.detail ? ev.detail.seccion : null;
         if (seccion === 'comcons') {
-            cargarSegunVista();
+            if (vista === 'admin') {
+                // Abrir el panel admin desde el icono del header no debe esperar
+                // el preloader: se muestra directo.
+                cancelarPreloaderComcons();
+                cargarSegunVista();
+            } else {
+                // Al entrar a Comcons se ve el preloader de 3 s con el brillo.
+                mostrarPreloaderComcons();
+            }
             return;
         }
+        cancelarPreloaderComcons();
         if (vista === 'admin') {
             vista = 'lista';
             concursoActualId = null;

@@ -82,6 +82,111 @@
 }
 
 /* ==============================================
+   PRELOADER DE COMCONS (3 s)
+   Icono grande con brillo/reflejo deslizándose, título y subtítulo.
+   ============================================== */
+.comcons-preloader {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 62vh;
+    padding: 8px 12px 36px;
+    box-sizing: border-box;
+    animation: comconsPreloaderAparece 0.35s ease-out both;
+}
+
+@keyframes comconsPreloaderAparece {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.comcons-preloader-icono {
+    position: relative;
+    width: 156px;
+    height: 156px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    animation: comconsPreloaderIconoEntra 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes comconsPreloaderIconoEntra {
+    from { opacity: 0; transform: scale(0.82); }
+    to   { opacity: 1; transform: scale(1); }
+}
+
+.comcons-preloader-icono-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+[data-theme="dark"] .comcons-preloader-icono-img {
+    filter: invert(1);
+}
+
+/* Reflejo: la máscara con la silueta del icono hace que el brillo solo
+   recorra su forma (no un rectángulo). */
+.comcons-preloader-brillo {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    -webkit-mask: url('../iconos/Comcons.svg') center / contain no-repeat;
+    mask: url('../iconos/Comcons.svg') center / contain no-repeat;
+    background: linear-gradient(
+        115deg,
+        transparent 0%,
+        transparent 30%,
+        rgba(255, 255, 255, 0.95) 45%,
+        rgba(245, 197, 66, 0.95) 50%,
+        rgba(255, 255, 255, 0.65) 55%,
+        transparent 70%,
+        transparent 100%
+    );
+    background-size: 250% 100%;
+    background-position: 180% 0;
+    animation: comconsBrilloBarrido 1.35s ease-in-out infinite;
+}
+
+@keyframes comconsBrilloBarrido {
+    0%   { background-position: 180% 0; }
+    100% { background-position: -80% 0; }
+}
+
+.comcons-preloader-texto {
+    margin-top: 10px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: 0.01em;
+    color: var(--color-ink);
+}
+
+.comcons-preloader-subtexto {
+    margin-top: 4px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--color-text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .comcons-preloader,
+    .comcons-preloader-icono {
+        animation: none;
+    }
+    .comcons-preloader-brillo {
+        animation-duration: 2.8s;
+    }
+}
+
+/* ==============================================
    BOTONES
    ============================================== */
 .comcons-btn {
