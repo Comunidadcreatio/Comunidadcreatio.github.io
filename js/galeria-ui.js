@@ -6,7 +6,7 @@
 import { cargarGaleria, mostrarGaleria } from './galeria.js?v=a037036b75';
 import { renderEtiquetasCarrusel, resetEtiquetas } from './etiquetas.js?v=209b9d19b4';
 import { artistaActual, token, esArtista } from './auth.js?v=00ee6a34fb';
-import { actualizarPerfilUI, verPerfilUsuario, actualizarEstadisticas, activarTabCavents } from './perfil.js?v=6e29d0244c';
+import { actualizarPerfilUI, verPerfilUsuario, actualizarEstadisticas, activarTabCavents } from './perfil.js?v=131ae8e65a';
 import { confirmarDescartarCambios } from './panel-ui.js?v=d150a4b8a4';
 import { cerrarOverlaysFlotantes } from './overlays.js?v=b94e8d4301';
 import { debugLog, decodeHTMLEntities } from './utils.js?v=6fc6bda81b';
@@ -124,7 +124,7 @@ function visibilidadIconoHeader(btn, mostrar) {
     if (!btn) return;
     if (mostrar) {
         // Si el OTRO icono se está ocultando, diferir la aparición ~300ms
-        const ocultandose = document.querySelector('#btn-configuracion.ocultando, #btn-crear-cavent.ocultando, #btn-conversaciones.ocultando, #btn-lupa-explorar.ocultando, #btn-notificaciones.ocultando');
+        const ocultandose = document.querySelector('#btn-configuracion.ocultando, #btn-crear-cavent.ocultando, #btn-conversaciones.ocultando, #btn-lupa-explorar.ocultando, #btn-notificaciones.ocultando, #btn-admin-panel.ocultando');
         if (ocultandose && ocultandose !== btn) {
             clearTimeout(btn._mostrarTimer);
             btn._mostrarTimer = setTimeout(() => {
@@ -174,6 +174,7 @@ function actualizarVisibilidadIconosHeader(section) {
     const plus = /** @type {HTMLButtonElement} */ (document.getElementById('btn-crear-cavent'));
     const conversaciones = /** @type {HTMLButtonElement} */ (document.getElementById('btn-conversaciones'));
     const lupaExplorar = /** @type {HTMLButtonElement} */ (document.getElementById('btn-lupa-explorar'));
+    const adminPanel = /** @type {HTMLButtonElement} */ (document.getElementById('btn-admin-panel'));
     const mostrarHam = !!section && (section.id === 'perfil-usuario' || section.id === 'mi-cuenta');
     // Icono de conversaciones: solo en la sección Chat (abre la lista de chats privados)
     const mostrarConversaciones = !!section && section.id === 'chat-global';
@@ -204,17 +205,25 @@ function actualizarVisibilidadIconosHeader(section) {
     }
     // La campana de notificaciones se oculta en Explorar (solo queda la lupa)
     const notif = /** @type {HTMLButtonElement} */ (document.getElementById('btn-notificaciones'));
+    // Panel de administración: SOLO para admins (artistaActual.es_admin), junto
+    // a la campana. Se oculta en Explorar, igual que la campana, y cuando no hay
+    // sección visible (página en blanco / cerrar sesión).
+    const soyAdmin = !!(artistaActual && artistaActual.es_admin);
+    const mostrarAdmin = soyAdmin && !!section && section.id !== 'pagina-blanca' && !esExplorar;
+    actualizarModoFlecha(adminPanel, document.body.classList.contains('comcons-admin-abierto'), 'Panel de administración', 'Volver');
     // Pasada 1: ocultar lo que deba ocultarse (marca .ocultando)
     if (!mostrarHam) visibilidadIconoHeader(ham, false);
     if (!mostrarPlus) visibilidadIconoHeader(plus, false);
     if (!mostrarConversaciones) visibilidadIconoHeader(conversaciones, false);
     if (!mostrarLupa) visibilidadIconoHeader(lupaExplorar, false);
+    if (!mostrarAdmin) visibilidadIconoHeader(adminPanel, false);
     if (esExplorar) visibilidadIconoHeader(notif, false);
     // Pasada 2: mostrar (ya con los ocultados marcados → se secuencian)
     if (mostrarHam) visibilidadIconoHeader(ham, true);
     if (mostrarPlus) visibilidadIconoHeader(plus, true);
     if (mostrarConversaciones) visibilidadIconoHeader(conversaciones, true);
     if (mostrarLupa) visibilidadIconoHeader(lupaExplorar, true);
+    if (mostrarAdmin) visibilidadIconoHeader(adminPanel, true);
     if (!esExplorar) visibilidadIconoHeader(notif, true);
     sincronizarIconosDerecha();
 }

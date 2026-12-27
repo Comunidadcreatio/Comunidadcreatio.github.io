@@ -271,24 +271,40 @@ picture {
    ============================================== */
 #btn-crear-cavent .icono-flecha,
 #btn-configuracion .icono-flecha,
-#btn-conversaciones .icono-flecha {
+#btn-conversaciones .icono-flecha,
+#btn-admin-panel .icono-flecha {
     display: none;
 }
 #btn-crear-cavent.modo-flecha .icono-original,
 #btn-configuracion.modo-flecha .icono-original,
-#btn-conversaciones.modo-flecha .icono-original {
+#btn-conversaciones.modo-flecha .icono-original,
+#btn-admin-panel.modo-flecha .icono-original {
     display: none;
 }
 #btn-crear-cavent.modo-flecha .icono-flecha,
 #btn-configuracion.modo-flecha .icono-flecha,
-#btn-conversaciones.modo-flecha .icono-flecha {
+#btn-conversaciones.modo-flecha .icono-flecha,
+#btn-admin-panel.modo-flecha .icono-flecha {
     display: block;
 }
 /* La flecha aparece con una rotación/entrada sutil */
 #btn-crear-cavent.modo-flecha .icono-flecha,
 #btn-configuracion.modo-flecha .icono-flecha,
-#btn-conversaciones.modo-flecha .icono-flecha {
+#btn-conversaciones.modo-flecha .icono-flecha,
+#btn-admin-panel.modo-flecha .icono-flecha {
     animation: flechaAparece 0.25s ease-out;
+}
+
+/* ==============================================
+   ICONO PANEL DE ADMINISTRACIÓN
+   Solo visible para administradores, junto a la campana.
+   Al abrir el panel cambia a flecha de volver.
+   ============================================== */
+#btn-admin-panel:not(.hidden) {
+    animation: hamburguesaAparece 0.32s ease-out;
+}
+#btn-admin-panel.ocultando {
+    animation: hamburguesaOculta 0.26s ease-in forwards;
 }
 @keyframes flechaAparece {
     from { opacity: 0; transform: translateX(8px) scale(0.7); }

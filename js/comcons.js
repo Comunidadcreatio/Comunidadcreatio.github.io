@@ -4,6 +4,7 @@
 import { apiRequest, API_BASE_URL, getAuthToken, cerrarSesionLocal } from './config.js?v=29a6813d18';
 import { artistaActual, esArtista } from './auth.js?v=00ee6a34fb';
 import { debugLog, escapeHtml, cloudinaryUrl, safeImgUrl } from './utils.js?v=6fc6bda81b';
+import { cambiarSeccion, encontrarSeccionActual, actualizarVisibilidadIconosHeader } from './galeria-ui.js?v=d2e31aa819';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -26,6 +27,9 @@ let adminConcursosCache = null;
 let adminAviso = null;
 let adminChequeado = false;
 let adminEs = !!(artistaActual && artistaActual.es_admin);
+// Dónde estaba el usuario antes de abrir el panel admin, para que la flecha
+// de volver del header regrese exactamente ahí (sección + vista de Comcons).
+let adminRetorno = null;
 
 // ============================================
 // UTILIDADES
@@ -164,11 +168,11 @@ async function verificarAdmin() {
 }
 
 function actualizarBotonAdmin() {
-    const btn = document.getElementById('comcons-btn-admin');
-    if (!btn) return;
-    const mostrar = adminEs && !!artistaActual;
-    btn.classList.toggle('hidden', !mostrar);
-    if (mostrar) btn.textContent = vista === 'admin' ? '← Volver a Comcons' : 'Panel admin';
+    // El icono vive en el header (junto a la campana) y lo sincroniza
+    // galeria-ui según es_admin y el estado del panel (flecha al abrirlo).
+    const abierto = vista === 'admin' && adminEs;
+    document.body.classList.toggle('comcons-admin-abierto', abierto);
+    actualizarVisibilidadIconosHeader(encontrarSeccionActual());
 }
 
 // ============================================
@@ -618,13 +622,8 @@ async function irAConcurso(id) {
     const seccion = document.getElementById('comcons');
     const visible = seccion && !seccion.classList.contains('hidden');
     if (!visible) {
-        try {
-            const mod = await import('./galeria-ui.js?v=ff16337f61');
-            mod.cambiarSeccion('comcons');
-            return;
-        } catch (e) {
-            if (seccion) seccion.classList.remove('hidden');
-        }
+        cambiarSeccion('comcons');
+        return;
     }
     await renderDetalle(id);
 }
@@ -739,7 +738,6 @@ function renderAdmin() {
     if (!cont) return;
     cont.innerHTML = `
         <div class="comcons-admin">
-            <button type="button" class="comcons-volver" id="comcons-admin-volver">← Volver a Comcons</button>
             <h3>Panel de administración · Comcons</h3>
             <div class="comcons-admin-tabs">
                 <button type="button" class="comcons-admin-tab${adminPestana === 'concursos' ? ' activo' : ''}" data-admin-tab="concursos">Concursos</button>
@@ -748,8 +746,6 @@ function renderAdmin() {
             </div>
             <div id="comcons-admin-contenido"><div class="comcons-cargando">Cargando…</div></div>
         </div>`;
-    const volver = cont.querySelector('#comcons-admin-volver');
-    if (volver) volver.addEventListener('click', () => { vista = 'lista'; concursoActualId = null; renderLista(); });
     cont.querySelectorAll('[data-admin-tab]').forEach((btn) => {
         btn.addEventListener('click', () => {
             adminPestana = btn.getAttribute('data-admin-tab') || 'concursos';
@@ -1189,14 +1185,45 @@ async function cargarAdminConfig() {
 async function abrirPanelAdmin() {
     if (!(await verificarAdmin())) return;
     adminEs = true;
-    if (vista === 'admin') {
-        vista = 'lista';
-        concursoActualId = null;
-        renderLista();
-    } else {
-        adminPestana = 'concursos';
-        renderAdmin();
+    if (vista === 'admin') return;
+    const actual = encontrarSeccionActual();
+    adminRetorno = {
+        seccion: actual ? actual.id : 'comcons',
+        vista: vista === 'admin' ? 'lista' : vista,
+        concursoId: concursoActualId
+    };
+    vista = 'admin';
+    adminPestana = 'concursos';
+    if (actual && actual.id !== 'comcons') {
+        // Marcar el icono como flecha ANTES de cambiar de sección (switchSection
+        // sincroniza los iconos del header de forma síncrona).
+        actualizarBotonAdmin();
+        cambiarSeccion('comcons');
+        return;
     }
+    renderAdmin();
+}
+
+async function volverDesdePanelAdmin() {
+    if (vista !== 'admin') return;
+    const ret = adminRetorno || { seccion: 'comcons', vista: 'lista', concursoId: null };
+    adminRetorno = null;
+    document.body.classList.remove('comcons-admin-abierto');
+    const actual = encontrarSeccionActual();
+    const actualId = actual ? actual.id : null;
+    // Restaurar el estado de Comcons que había antes de abrir el panel.
+    vista = (ret.vista === 'detalle' && ret.concursoId) ? 'detalle' : 'lista';
+    concursoActualId = vista === 'detalle' ? ret.concursoId : null;
+    if (ret.seccion && ret.seccion !== 'comcons' && ret.seccion !== actualId) {
+        cambiarSeccion(ret.seccion);
+        return;
+    }
+    if (actualId !== 'comcons') {
+        cambiarSeccion('comcons');
+        return;
+    }
+    if (vista === 'detalle' && concursoActualId) await renderDetalle(concursoActualId);
+    else await renderLista();
 }
 
 function cargarSegunVista() {
@@ -1215,9 +1242,21 @@ export function setupComcons() {
     inicializado = true;
     adminEs = !!(artistaActual && artistaActual.es_admin);
 
+    // El icono del header solo debe existir para admins; si se navega fuera
+    // de Comcons estando en el panel, se cierra el estado de admin para que
+    // el icono no se quede en modo flecha.
     document.addEventListener('seccion-cambiada', (ev) => {
-        if (ev && ev.detail && ev.detail.seccion === 'comcons') {
+        const seccion = ev && ev.detail ? ev.detail.seccion : null;
+        if (seccion === 'comcons') {
             cargarSegunVista();
+            return;
+        }
+        if (vista === 'admin') {
+            vista = 'lista';
+            concursoActualId = null;
+            adminRetorno = null;
+            document.body.classList.remove('comcons-admin-abierto');
+            actualizarVisibilidadIconosHeader(encontrarSeccionActual());
         }
     });
 
@@ -1226,15 +1265,25 @@ export function setupComcons() {
         renderPerfilComcons(detalle.contenedor, detalle.autorId);
     });
 
+    // Si el perfil confirma/actualiza es_admin, refrescar el icono del header.
+    document.addEventListener('admin-estado-cambiado', () => {
+        adminEs = !!(artistaActual && artistaActual.es_admin);
+        adminChequeado = true;
+        actualizarBotonAdmin();
+    });
+
+    // Icono del panel admin en el header (junto a la campana).
+    const headerAdminBtn = document.getElementById('btn-admin-panel');
+    if (headerAdminBtn) {
+        headerAdminBtn.addEventListener('click', () => {
+            if (vista === 'admin') volverDesdePanelAdmin();
+            else abrirPanelAdmin();
+        });
+    }
+
     document.addEventListener('click', (ev) => {
         const target = ev.target instanceof Element ? ev.target : null;
         if (!target) return;
-        const adminBtn = target.closest('#comcons-btn-admin');
-        if (adminBtn) {
-            ev.preventDefault();
-            abrirPanelAdmin();
-            return;
-        }
         const ir = target.closest('[data-comcons-ir]');
         if (ir) {
             ev.preventDefault();
@@ -1278,4 +1327,7 @@ export function setupComcons() {
             return;
         }
     });
+
+    // Sincronizar el icono del header con la sección visible en este momento.
+    actualizarBotonAdmin();
 }

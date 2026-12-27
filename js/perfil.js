@@ -440,6 +440,7 @@ export async function refrescarPerfilDesdeServidor() {
         const res = await apiRequest('/api/artistas/perfil');
         if (res && res.success && res.artista) {
             if (artistaActual) {
+                const eraAdmin = !!artistaActual.es_admin;
                 artistaActual.foto_perfil = res.artista.foto_perfil || artistaActual.foto_perfil || '';
                 if (res.artista.nombre_real) artistaActual.nombre_real = res.artista.nombre_real;
                 if (typeof res.artista.es_admin === 'boolean') artistaActual.es_admin = res.artista.es_admin;
@@ -449,6 +450,12 @@ export async function refrescarPerfilDesdeServidor() {
                 try {
                     localStorage.setItem(ARTISTA_KEY, JSON.stringify(artistaActual));
                 } catch (e) { /* noop */ }
+                if (!!artistaActual.es_admin !== eraAdmin) {
+                    // El icono del panel admin del header se muestra/oculta según es_admin.
+                    document.dispatchEvent(new CustomEvent('admin-estado-cambiado', {
+                        detail: { es_admin: !!artistaActual.es_admin }
+                    }));
+                }
             }
             actualizarPerfilUI();
         }
