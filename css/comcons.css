@@ -153,7 +153,9 @@
     );
     background-size: 300% 100%;
     background-position: 220% 0;
-    animation: comconsBrilloBarrido 2.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    /* Un solo barrido: empieza fuera del icono, cruza una vez y se queda
+       oculto al terminar (no se repite). */
+    animation: comconsBrilloBarrido 2.8s cubic-bezier(0.4, 0, 0.2, 1) 0.1s 1 both;
 }
 
 @keyframes comconsBrilloBarrido {
