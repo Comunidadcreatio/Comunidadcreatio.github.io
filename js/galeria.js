@@ -405,8 +405,9 @@ function crearObraCard(obra) {
     // muestra el botón "Comprar Obra".
     card.dataset.estado = String(obra.estado_obra || obra.estado || obra.status || '').trim();
 
-    const nombreArtista = escapeHtml(obra.artista || 'Artista');
-    const inicial = nombreArtista.charAt(0).toUpperCase();
+    const nombreArtistaDec = decodeHTMLEntities(obra.artista || '') || 'Artista';
+    const nombreArtista = escapeHtml(nombreArtistaDec);
+    const inicial = nombreArtistaDec.charAt(0).toUpperCase();
     const fotoArtista = obra.foto_artista || '';
     const tieneAvatar = !!fotoArtista;
     const titulo = escapeHtml(obra.titulo || 'Sin título');
@@ -865,7 +866,7 @@ async function mostrarVistas(obraId, anchorEl) {
             <div class="vistas-popover-title">Visto por</div>
             <div class="vistas-list">
             ${vistas.map(v => {
-                const inicial = (v.nombre_artista || '?')[0].toUpperCase();
+                const inicial = (decodeHTMLEntities(v.nombre_artista || '') || '?').charAt(0).toUpperCase();
                 const avatarHTML = v.foto_perfil
                     ? `<img src="${cloudinaryUrl(safeImgUrl(v.foto_perfil), 120)}"
                            srcset="${srcsetCloudinary(safeImgUrl(v.foto_perfil), [40, 80, 120, 240])}"

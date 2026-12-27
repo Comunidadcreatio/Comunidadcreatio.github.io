@@ -6,10 +6,10 @@
 import { ARTISTA_KEY, API_BASE_URL, apiRequest, getAuthToken, cerrarSesionLocal } from './config.js?v=29a6813d18';
 import { token, artistaActual, lastActivityTime, fusionarArtistaActual, obtenerRolUsuario } from './auth.js?v=00ee6a34fb';
 import { showError, showSuccess, showInfo, setButtonLoading } from './notificaciones.js?v=a2dfb905a6';
-import { escapeHtml, debugLog, cloudinaryUrl, safeImgUrl, srcsetCloudinary, cuandoLibre } from './utils.js?v=6fc6bda81b';
+import { escapeHtml, debugLog, cloudinaryUrl, safeImgUrl, srcsetCloudinary, cuandoLibre, decodeHTMLEntities } from './utils.js?v=6fc6bda81b';
 // Mismo tracking de vistas que la galería (mismo URL versionado → un solo
 // módulo en memoria; el hash lo mantiene scripts/bump-version.js)
-import { setupViewTracking } from './galeria.js?v=b7ec90ac77';
+import { setupViewTracking } from './galeria.js?v=fafcdca276';
 import { cerrarOverlaysFlotantes } from './overlays.js?v=b94e8d4301';
 
 export const AVATAR_DEFAULT = 'iconos/avatar-default.svg';
@@ -331,7 +331,7 @@ let datos = null;
     document.querySelectorAll('.perfil-avatar-img-seccion')
         .forEach((img) => { const el = /** @type {HTMLImageElement} */ (img); el.src = src; el.sizes = '104px'; el.srcset = srcsetCloudinary(src, [104, 208, 312]); });
     document.querySelectorAll('.perfil-nombre-artista-seccion')
-        .forEach((el) => { el.textContent = datos.nombre_artista || 'Artista'; });
+        .forEach((el) => { el.textContent = decodeHTMLEntities(datos.nombre_artista || '') || 'Artista'; });
     // «Artista / Comprador / Coleccionista / Curador / Galería» debajo del nombre.
     document.querySelectorAll('.perfil-rol')
         .forEach((el) => { el.textContent = etiquetaRol(datos.rol || obtenerRolUsuario()); });
@@ -341,7 +341,7 @@ let datos = null;
     aplicarVisibilidadHeader(datos.visibilidad);
     if (datos.nombre_real) {
         document.querySelectorAll('.perfil-nombre-real')
-            .forEach((el) => { el.textContent = datos.nombre_real || ''; });
+            .forEach((el) => { el.textContent = decodeHTMLEntities(datos.nombre_real || ''); });
     }
     if (datos.ciudad) {
         document.querySelectorAll('.perfil-ciudad')
@@ -371,8 +371,8 @@ export function actualizarPerfilUI(verificarActividadFn = null) {
         pintarAvatarPerfil(src, artistaActual && artistaActual.color_avatar);
         const preview = /** @type {HTMLImageElement | null} */ (document.getElementById('perfil-avatar-preview'));
         if (preview) preview.src = src;
-        const nombreArtista = (artistaActual && artistaActual.nombre_artista) || 'Artista';
-        const nombreReal = (artistaActual && artistaActual.nombre_real) || '';
+        const nombreArtista = decodeHTMLEntities((artistaActual && artistaActual.nombre_artista) || '') || 'Artista';
+        const nombreReal = decodeHTMLEntities((artistaActual && artistaActual.nombre_real) || '');
         const ciudad = (artistaActual && artistaActual.ciudad) || '';
 
         document.querySelectorAll('.perfil-nombre-real').forEach(el => { el.textContent = nombreReal; });
@@ -555,23 +555,28 @@ export function mostrarResultadosBusqueda(usuarios, verPerfilUsuarioFn) {
 
     const resultadosLista = document.getElementById('resultados-busqueda-lista');
     if (resultadosLista) {
-        resultadosLista.innerHTML = usuarios.map(usuario => `
+        resultadosLista.innerHTML = usuarios.map(usuario => {
+            const nombre = decodeHTMLEntities(usuario.nombre_artista || '') || 'Artista';
+            const nombreReal = decodeHTMLEntities(usuario.nombre_real || '');
+            const inicial = nombre.charAt(0).toUpperCase();
+            return `
             <div class="resultado-item" data-user-id="${escapeHtml(String(usuario.id))}">
                 <div class="resultado-avatar">
                     ${usuario.foto_perfil
                         ? `<img src="${safeImgUrl(cloudinaryUrl(usuario.foto_perfil, 96))}"
                                 srcset="${srcsetCloudinary(usuario.foto_perfil, [48, 96, 144])}"
-                                sizes="44px" decoding="async" loading="lazy" alt="${escapeHtml(usuario.nombre_artista)}">`
-                        : `<div class="avatar-placeholder" style="--avatar-color:${usuario.color_avatar || usuario.autor_color || ''}">${escapeHtml(usuario.nombre_artista.charAt(0).toUpperCase())}</div>`
+                                sizes="44px" decoding="async" loading="lazy" alt="${escapeHtml(nombre)}">`
+                        : `<div class="avatar-placeholder" style="--avatar-color:${usuario.color_avatar || usuario.autor_color || ''}">${escapeHtml(inicial)}</div>`
                     }
                 </div>
                 <div class="resultado-info">
-                    <div class="resultado-nombre">${escapeHtml(usuario.nombre_artista)}</div>
-                    <div class="resultado-nombre-real">${escapeHtml(usuario.nombre_real || '')}</div>
+                    <div class="resultado-nombre">${escapeHtml(nombre)}</div>
+                    <div class="resultado-nombre-real">${escapeHtml(nombreReal)}</div>
                     ${usuario.ciudad ? `<div class="resultado-ciudad">${escapeHtml(usuario.ciudad)}</div>` : ''}
                 </div>
             </div>
-        `).join('');
+        `;
+        }).join('');
 
         const resultadoItems = resultadosLista.querySelectorAll('.resultado-item');
         resultadoItems.forEach(item => {
@@ -634,10 +639,10 @@ export async function verPerfilUsuario(userId, verificarActividadFn, actualizarE
             // sigue usando las imágenes del anterior y se veía el avatar propio.
             pintarAvatarPerfil(usuario.foto_perfil, usuario.color_avatar);
             if (nombreReal) {
-                nombreReal.textContent = usuario.nombre_real || '';
+                nombreReal.textContent = decodeHTMLEntities(usuario.nombre_real || '');
             }
             if (nombreArtista) {
-                nombreArtista.textContent = usuario.nombre_artista || '';
+                nombreArtista.textContent = decodeHTMLEntities(usuario.nombre_artista || '') || '';
             }
             if (ciudad) {
                 ciudad.textContent = usuario.ciudad ? escapeHtml(municipioDe(usuario.ciudad)) : '';
@@ -713,9 +718,10 @@ export async function verPerfilUsuario(userId, verificarActividadFn, actualizarE
             showError('No se pudo cargar el perfil del usuario. El usuario puede no existir o el servicio no está disponible.');
         }
     } catch (error) {
-        const err = /** @type {{ response?: { status?: number } }} */ (error);
+        const err = /** @type {{ status?: number, response?: { status?: number } }} */ (error);
         debugLog.error('Error al cargar perfil:', error);
-        if (err.response && err.response.status === 500) {
+        const status = err && (err.status || (err.response && err.response.status));
+        if (status === 500) {
             showError('Error del servidor al cargar el perfil. Por favor, intenta nuevamente más tarde.');
         } else {
             showError('Error al cargar el perfil del usuario. Verifica tu conexión a internet.');

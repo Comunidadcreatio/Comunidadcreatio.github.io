@@ -35,7 +35,7 @@
 import { API_BASE_URL, apiRequest, getAuthToken, cerrarSesionLocal } from './config.js?v=29a6813d18';
 import { renderText, escapeHtml, safeImgUrl, cloudinaryUrl, srcsetCloudinary, debugLog, decodeHTMLEntities, errorDeImagen, conTransicion, desplazarA, cuandoLibre } from './utils.js?v=6fc6bda81b';
 import { showSuccess, showError, showConfirm } from './notificaciones.js?v=a2dfb905a6';
-import { abrirCrearDesdeIcono, volverDesdeIcono, toggleProblogs, registrarRefrescoProblogs } from './galeria-ui.js?v=ec1fe660a3';
+import { abrirCrearDesdeIcono, volverDesdeIcono, toggleProblogs, registrarRefrescoProblogs } from './galeria-ui.js?v=fe128015b9';
 // Los comentarios de Problogs ya NO usan el cajón de Cavents: van dentro de la
 // publicación (ver el bloque de comentarios más abajo).
 import { registrarOverlay } from './overlays.js?v=b94e8d4301';
@@ -1291,7 +1291,7 @@ function bloqueComentariosHTML(p) {
 }
 
 function comentarioHTML(c, respuestas) {
-    const autor = c.autor_nombre || 'Artista';
+    const autor = decodeHTMLEntities(c.autor_nombre || '') || 'Artista';
     const inicial = autor.trim().charAt(0).toUpperCase() || '?';
     const avatar = c.autor_foto
         ? `<img class="problog-comentario-avatar" style="--avatar-color:${c.autor_color || c.color_avatar || ''}" src="${safeImgUrl(cloudinaryUrl(c.autor_foto, 96))}"

@@ -607,7 +607,7 @@ export function limpiarFormularioCompleto(restaurarArtista = true) {
         if (inputFile) inputFile.value = '';
     }
     if (restaurarArtista && artistaActual) {
-        /** @type {HTMLInputElement} */ (document.getElementById('input-artista')).value = artistaActual.nombre_artista;
+        /** @type {HTMLInputElement} */ (document.getElementById('input-artista')).value = decodeHTMLEntities(artistaActual.nombre_artista || '');
     }
     resetAccordionStatus();
 }
@@ -1104,7 +1104,7 @@ function setupCaventsDropdown() {
             // servidor ("Retrato &#x2F; Estudio" → "Retrato &amp;#x2F; Estudio"),
             // de modo que el título se corrompía un poco más en cada edición.
             /** @type {HTMLInputElement} */ (document.getElementById('input-titulo')).value = decodeHTMLEntities(obra.titulo || '');
-            /** @type {HTMLInputElement} */ (document.getElementById('input-artista')).value = (artistaActual && artistaActual.nombre_artista) || obra.artista || '';
+            /** @type {HTMLInputElement} */ (document.getElementById('input-artista')).value = decodeHTMLEntities((artistaActual && artistaActual.nombre_artista) || obra.artista || '');
             /** @type {HTMLInputElement} */ (document.getElementById('input-ano')).value = obra.ano || '';
             /** @type {HTMLInputElement} */ (document.getElementById('input-precio')).value = obra.precio || '';
             /** @type {HTMLInputElement} */ (document.getElementById('input-ancho')).value = obra.ancho || '';
@@ -1158,7 +1158,7 @@ function setupCaventsDropdown() {
             // Igual que al editar: el título llega escapado y debe verse (y
             // volver a guardarse) con el texto real.
             /** @type {HTMLInputElement} */ (document.getElementById('input-titulo')).value = decodeHTMLEntities(obra.titulo || '') + ' (copia)';
-            /** @type {HTMLInputElement} */ (document.getElementById('input-artista')).value = (artistaActual && artistaActual.nombre_artista) || obra.artista || '';
+            /** @type {HTMLInputElement} */ (document.getElementById('input-artista')).value = decodeHTMLEntities((artistaActual && artistaActual.nombre_artista) || obra.artista || '');
             /** @type {HTMLInputElement} */ (document.getElementById('input-ano')).value = obra.ano || '';
             /** @type {HTMLInputElement} */ (document.getElementById('input-precio')).value = obra.precio || '';
             /** @type {HTMLInputElement} */ (document.getElementById('input-ancho')).value = obra.ancho || '';

@@ -6,8 +6,8 @@
 // GET /chat/mensajes?canal=...&afterId=último (respuestas de pocos KB).
 import { apiRequest, API_BASE_URL, getAuthToken, cerrarSesionLocal } from './config.js?v=29a6813d18';
 import { artistaActual } from './auth.js?v=00ee6a34fb';
-import { escapeHtml, debugLog, renderText, safeImgUrl, srcsetCloudinary, cloudinaryUrl, cuandoLibre } from './utils.js?v=6fc6bda81b';
-import { encontrarSeccionActual, actualizarEstadoNavButtons, actualizarVisibilidadIconosHeader, actualizarModoFlecha, cambiarSeccion, isTransitioningNow } from './galeria-ui.js?v=ec1fe660a3';
+import { escapeHtml, debugLog, renderText, decodeHTMLEntities, safeImgUrl, srcsetCloudinary, cloudinaryUrl, cuandoLibre } from './utils.js?v=6fc6bda81b';
+import { encontrarSeccionActual, actualizarEstadoNavButtons, actualizarVisibilidadIconosHeader, actualizarModoFlecha, cambiarSeccion, isTransitioningNow } from './galeria-ui.js?v=fe128015b9';
 import { cerrarOverlaysFlotantes } from './overlays.js?v=b94e8d4301';
 
 const POLL_MS = 12000;      // 12s entre polls
@@ -87,13 +87,13 @@ function estadoUsuarioHTML(u) {
         estado = '<span class="chat-user-estado">Sin conexiones recientes</span>';
     }
     return `<span class="chat-user-avatar-wrap">${avatarHTML(u.foto_perfil, u.nombre_artista, u.color_avatar)}${dot}</span>` +
-        `<span class="chat-user-info"><span class="chat-user-nombre">${escapeHtml(u.nombre_artista)}</span>${estado}</span>` +
+        `<span class="chat-user-info"><span class="chat-user-nombre">${renderText(u.nombre_artista || '')}</span>${estado}</span>` +
         '<span class="chat-user-flecha">›</span>';
 }
 
 // ---- Helpers de UI ----
 function avatarHTML(foto, nombre, color) {
-    const inicial = (nombre || '?').charAt(0).toUpperCase();
+    const inicial = (decodeHTMLEntities(nombre || '') || '?').charAt(0).toUpperCase();
     return foto
         ? `<img class="chat-user-avatar" style="--avatar-color:${color || ''}" src="${cloudinaryUrl(safeImgUrl(foto), 96)}"
                  srcset="${srcsetCloudinary(safeImgUrl(foto), [48, 96, 144])}"
@@ -287,7 +287,7 @@ function abrirMenuMensaje(div, m, esPropio, x, y) {
 function iniciarRespuesta(m) {
     replyTo = {
         id: m.id,
-        autor: m.nombre_artista || 'Usuario',
+        autor: decodeHTMLEntities(m.nombre_artista || '') || 'Usuario',
         contenido: m.tipo_mensaje === 'imagen' ? '📷 Imagen' : (m.contenido || ''),
         tipo: m.tipo_mensaje
     };
@@ -1272,12 +1272,12 @@ function appendMensaje(m, esPropio) {
     let html = '';
     // En chats privados se omite el nombre del otro (ya se sabe con quién se habla)
     if (!esPropio && !canalEsPriv) {
-        html += `<div class="chat-msg-autor">${escapeHtml(m.nombre_artista || 'Usuario')}</div>`;
+        html += `<div class="chat-msg-autor">${renderText(m.nombre_artista || '') || 'Usuario'}</div>`;
     }
     // Cita de respuesta
     if (m.responde) {
         const textoResp = m.responde.tipo === 'imagen' ? '📷 Imagen' : (m.responde.contenido || '');
-        html += `<div class="chat-msg-reply"><span class="chat-msg-reply-autor">${escapeHtml(m.responde.autor)}</span><span class="chat-msg-reply-texto">${escapeHtml(textoResp)}</span></div>`;
+        html += `<div class="chat-msg-reply"><span class="chat-msg-reply-autor">${renderText(m.responde.autor || '') || 'Usuario'}</span><span class="chat-msg-reply-texto">${escapeHtml(textoResp)}</span></div>`;
     }
     // Cuerpo
     if (m.eliminado) {
@@ -1413,10 +1413,12 @@ async function enviarMensaje(e) {
         } else {
             input.value = texto;
             debugLog.error('enviar mensaje:', data && data.error);
+            mostrarToast((data && data.error) || 'No se pudo enviar el mensaje');
         }
     } catch (err) {
         input.value = texto;
         debugLog.error('enviar mensaje:', err);
+        mostrarToast('Error de conexión al enviar el mensaje');
     }
 }
 

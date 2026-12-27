@@ -6,7 +6,7 @@
 import { ARTISTA_KEY, apiRequest } from './config.js?v=29a6813d18';
 import { token, artistaActual, logout } from './auth.js?v=00ee6a34fb';
 import { showSuccess, showError, showWarning, showInfo, setButtonLoading } from './notificaciones.js?v=a2dfb905a6';
-import { debugLog, esEmailValido, esDominioDesechable } from './utils.js?v=6fc6bda81b';
+import { debugLog, esEmailValido, esDominioDesechable, decodeHTMLEntities } from './utils.js?v=6fc6bda81b';
 import { calcularFortalezaPassword, NIVEL_MIN_PASSWORD } from './password-strength.js?v=c634a73551';
 
 /**
@@ -840,8 +840,8 @@ const ICONOS_RED_PANEL = {
             }
             poner('perfil-bio-input', u.bio);
             actualizarContadorBio();
-            poner('perfil-username-input', u.nombre_artista);
-            poner('perfil-nombre-real-input', u.nombre_real);
+            poner('perfil-username-input', decodeHTMLEntities(u.nombre_artista || ''));
+            poner('perfil-nombre-real-input', decodeHTMLEntities(u.nombre_real || ''));
             const rolSelect = /** @type {HTMLSelectElement | null} */ (document.getElementById('perfil-rol-select'));
             pintarRol(u.rol || 'artista');
             // El color del avatar lo pinta el script en línea de index.html (una sola fuente de verdad).

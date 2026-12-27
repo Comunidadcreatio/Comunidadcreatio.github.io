@@ -4,7 +4,7 @@
 import { login, register } from './auth.js?v=00ee6a34fb';
 import { ARTISTA_KEY, apiRequest } from './config.js?v=29a6813d18';
 import { showSuccess, showError, showWarning, showInfo, setButtonLoading, showConfirmChoice } from './notificaciones.js?v=a2dfb905a6';
-import { mostrarErrores, debounce, debugLog } from './utils.js?v=6fc6bda81b';
+import { mostrarErrores, debounce, debugLog, decodeHTMLEntities } from './utils.js?v=6fc6bda81b';
 import { setupDarkModeToggle } from './theme.js?v=f024ca3802'; // v67
 import {
     biometriaDisponible, biometriaRegistrada, haySesionGuardada, obtenerIdentidadUsuario,
@@ -884,7 +884,7 @@ document.addEventListener('DOMContentLoaded', function() {
                             'Sí', 'No'
                         );
                         if (guardar) {
-                            const nombre = (result.artista && result.artista.nombre_artista) || email.split('@')[0];
+                            const nombre = decodeHTMLEntities((result.artista && result.artista.nombre_artista) || '') || email.split('@')[0];
                             const foto = (result.artista && result.artista.foto_perfil) || '';
                             const res = await guardarSesionEnDispositivo(email, password, nombre, foto);
                             if (!res.success) showWarning(res.error);

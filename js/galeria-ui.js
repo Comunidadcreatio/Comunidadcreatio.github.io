@@ -3,13 +3,13 @@
 // Navegación entre secciones, transiciones, toggle de galería/panel/perfil/cuenta,
 // y modo grid de la galería.
 
-import { cargarGaleria, mostrarGaleria } from './galeria.js?v=b7ec90ac77';
-import { renderEtiquetasCarrusel, resetEtiquetas } from './etiquetas.js?v=e24e685548';
+import { cargarGaleria, mostrarGaleria } from './galeria.js?v=fafcdca276';
+import { renderEtiquetasCarrusel, resetEtiquetas } from './etiquetas.js?v=12627f592c';
 import { artistaActual, token, esArtista } from './auth.js?v=00ee6a34fb';
-import { actualizarPerfilUI, verPerfilUsuario, actualizarEstadisticas, activarTabCavents } from './perfil.js?v=7182e1e421';
-import { confirmarDescartarCambios } from './panel-ui.js?v=89e53e7a95';
+import { actualizarPerfilUI, verPerfilUsuario, actualizarEstadisticas, activarTabCavents } from './perfil.js?v=325b7c3676';
+import { confirmarDescartarCambios } from './panel-ui.js?v=8b48ce1eb0';
 import { cerrarOverlaysFlotantes } from './overlays.js?v=b94e8d4301';
-import { debugLog } from './utils.js?v=6fc6bda81b';
+import { debugLog, decodeHTMLEntities } from './utils.js?v=6fc6bda81b';
 
 // Variable de control para el modo de galería: 0=oculta, 1=vista normal, 2=vista grid
 export let galeriaModo = 0;
@@ -1125,7 +1125,7 @@ export function togglePanel(view) {
             if (artistaActual && artistaActual.nombre_artista) {
                 const inputArtista = /** @type {HTMLInputElement} */ (document.getElementById('input-artista'));
                 if (inputArtista && !inputArtista.value) {
-                    inputArtista.value = artistaActual.nombre_artista;
+                    inputArtista.value = decodeHTMLEntities(artistaActual.nombre_artista || '');
                 }
             }
             switchSection(encontrarSeccionActual(), panel, () => {
@@ -1144,7 +1144,7 @@ export function togglePanel(view) {
         if (artistaActual && artistaActual.nombre_artista) {
             const inputArtista = /** @type {HTMLInputElement} */ (document.getElementById('input-artista'));
             if (inputArtista && !inputArtista.value) {
-                inputArtista.value = artistaActual.nombre_artista;
+                inputArtista.value = decodeHTMLEntities(artistaActual.nombre_artista || '');
             }
         }
         switchSection(encontrarSeccionActual(), panel, () => {

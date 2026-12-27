@@ -4,9 +4,9 @@
 // lupa del header. Resultados en tiempo real con debounce.
 
 import { apiRequest } from './config.js?v=29a6813d18';
-import { debounce, escapeHtml, debugLog, safeImgUrl, srcsetCloudinary, cloudinaryUrl } from './utils.js?v=6fc6bda81b';
+import { debounce, escapeHtml, debugLog, safeImgUrl, srcsetCloudinary, cloudinaryUrl, decodeHTMLEntities } from './utils.js?v=6fc6bda81b';
 import { showWarning, showError } from './notificaciones.js?v=a2dfb905a6';
-import { triggerRefreshGrid } from './galeria-ui.js?v=ec1fe660a3';
+import { triggerRefreshGrid } from './galeria-ui.js?v=fe128015b9';
 
 /**
  * Configura el buscador de artistas.
@@ -132,18 +132,20 @@ export function setupBuscador(verPerfilUsuarioFn, mostrarResultadosBusquedaFn, a
             item.className = 'search-result-item';
 
             let avatarHTML = '';
+            const nombreMostrado = decodeHTMLEntities(usuario.nombre_artista || '') || 'Artista';
+            const nombreRealMostrado = decodeHTMLEntities(usuario.nombre_real || '');
             if (usuario.foto_perfil) {
-                avatarHTML = `<img style="--avatar-color:${usuario.color_avatar || usuario.autor_color || ''}" src="${cloudinaryUrl(safeImgUrl(usuario.foto_perfil), 96)}" srcset="${srcsetCloudinary(safeImgUrl(usuario.foto_perfil), [48, 96, 144])}" sizes="44px" decoding="async" loading="lazy" alt="${escapeHtml(usuario.nombre_artista)}" class="search-result-avatar">`;
+                avatarHTML = `<img style="--avatar-color:${usuario.color_avatar || usuario.autor_color || ''}" src="${cloudinaryUrl(safeImgUrl(usuario.foto_perfil), 96)}" srcset="${srcsetCloudinary(safeImgUrl(usuario.foto_perfil), [48, 96, 144])}" sizes="44px" decoding="async" loading="lazy" alt="${escapeHtml(nombreMostrado)}" class="search-result-avatar">`;
             } else {
-                const inicial = (usuario.nombre_artista || '?').charAt(0).toUpperCase();
+                const inicial = nombreMostrado.charAt(0).toUpperCase() || '?';
                 avatarHTML = `<div class="search-result-avatar-placeholder" style="--avatar-color:${usuario.color_avatar || usuario.autor_color || ''}">${escapeHtml(inicial)}</div>`;
             }
-            const nombreReal = usuario.nombre_real ? `<div class="search-result-real-name">${escapeHtml(usuario.nombre_real)}</div>` : '';
+            const nombreReal = nombreRealMostrado ? `<div class="search-result-real-name">${escapeHtml(nombreRealMostrado)}</div>` : '';
 
             item.innerHTML = `
                 ${avatarHTML}
                 <div class="search-result-info">
-                    <div class="search-result-name">${escapeHtml(usuario.nombre_artista)}</div>
+                    <div class="search-result-name">${escapeHtml(nombreMostrado)}</div>
                     ${nombreReal}
                 </div>
             `;
@@ -157,7 +159,8 @@ export function setupBuscador(verPerfilUsuarioFn, mostrarResultadosBusquedaFn, a
 
     // Búsqueda en tiempo real
     const buscarUsuariosTiempoReal = async (query) => {
-        if (query.length < 1) {
+        // El backend exige mínimo 2 caracteres; con 1 no se llama (antes daba 400).
+        if (query.length < 2) {
             resultados.innerHTML = '';
             return;
         }
