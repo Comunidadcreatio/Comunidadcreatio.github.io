@@ -5,7 +5,7 @@
   "server": {
     "url": "https://comunidadcreatio.vercel.app/?v=10881",
     "hostname": "comunidadcreatio.vercel.app",
-    "cleartext": true
+    "cleartext": false
   },
   "android": {
     "allowMixedContent": true
