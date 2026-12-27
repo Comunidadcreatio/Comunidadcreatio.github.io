@@ -35,7 +35,7 @@
 import { API_BASE_URL, apiRequest, getAuthToken, cerrarSesionLocal } from './config.js?v=29a6813d18';
 import { renderText, escapeHtml, safeImgUrl, cloudinaryUrl, srcsetCloudinary, debugLog, decodeHTMLEntities, errorDeImagen, conTransicion, desplazarA, cuandoLibre } from './utils.js?v=6fc6bda81b';
 import { showSuccess, showError, showConfirm } from './notificaciones.js?v=a2dfb905a6';
-import { abrirCrearDesdeIcono, volverDesdeIcono, toggleProblogs, registrarRefrescoProblogs } from './galeria-ui.js?v=2460fe7822';
+import { abrirCrearDesdeIcono, volverDesdeIcono, toggleProblogs, registrarRefrescoProblogs } from './galeria-ui.js?v=ddf999c09e';
 // Los comentarios de Problogs ya NO usan el cajón de Cavents: van dentro de la
 // publicación (ver el bloque de comentarios más abajo).
 import { registrarOverlay } from './overlays.js?v=b94e8d4301';
@@ -1968,21 +1968,22 @@ async function abrirLectura(id) {
     mostrarIconoVolver(true);
     try {
         const data = await apiRequest('/problogs/' + id);
-        if (!data || data.success === false || !data.id) {
+        const problog = data && data.problog ? data.problog : data;
+        if (!problog || (data && data.success === false) || !problog.id) {
             detalle.innerHTML = '<p class="problogs-vacio">No se pudo abrir la publicación.</p>';
             mostrarIconoVolver(false);
             return;
         }
-        publicacionAbierta = data;
+        publicacionAbierta = problog;
         // PASO 2, con transición: ENTRA la publicación. Se ESPERA a que el cambio esté
         // aplicado antes de pintar los comentarios, o el propio cambio los borraría.
         // `vt-problogs` es la clase que hace que el barrido lateral del `root` sea SOLO de este
         // paso: sin ella, el cambio de sección heredaba esa animación (va en problogs.css).
         document.documentElement.classList.add('vt-problogs');
-        await conTransicion(() => { detalle.innerHTML = pintarLectura(data); },
+        await conTransicion(() => { detalle.innerHTML = pintarLectura(problog); },
             () => document.documentElement.classList.remove('vt-problogs'));
         // Los comentarios de la publicación se cargan al abrirla.
-        cargarComentariosDeLaPublicacion(data.id);
+        cargarComentariosDeLaPublicacion(problog.id);
         // Y se miden las cajas con línea (el cajón de escribir) al ancho real.
         ajustarAnchoCajasComentarios();
     } catch (err) {
@@ -2261,7 +2262,8 @@ function manejarAcciones(e, desdePerfil) {
         } else {
             // La tarjeta del feed no trae los bloques completos: se piden.
             apiRequest('/problogs/' + id).then((data) => {
-                if (data && data.id) cargarParaEditar(data);
+                const problog = data && data.problog ? data.problog : data;
+                if (problog && problog.id) cargarParaEditar(problog);
                 else showError('No se pudo abrir la publicación para editarla.');
             }).catch((err) => {
                 // `apiRequest` LANZA si no hay respuesta (2026-10-18): sin este catch, editar una

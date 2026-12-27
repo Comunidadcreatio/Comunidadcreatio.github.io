@@ -1093,8 +1093,8 @@ function setupCaventsDropdown() {
         setFormMode('edit', nombre);
         try {
             const data = await apiRequest('/obras/' + id);
-            if (!data || data.success === false) { showError('No se pudo cargar la obra'); return; }
-            const obra = data;
+            const obra = data && data.obra ? data.obra : data;
+            if (!obra || !obra.id || (data && data.success === false)) { showError('No se pudo cargar la obra'); return; }
             // id personalizado / localización / peso no tienen campo en el
             // formulario: se recuerdan para reenviarlos al guardar.
             guardarMetaObra(obra);
@@ -1147,8 +1147,8 @@ function setupCaventsDropdown() {
         setFormMode('duplicate', nombre + ' (copia)');
         try {
             const data = await apiRequest('/obras/' + id);
-            if (!data || data.success === false) { showError('No se pudo cargar la obra'); return; }
-            const obra = data;
+            const obra = data && data.obra ? data.obra : data;
+            if (!obra || !obra.id || (data && data.success === false)) { showError('No se pudo cargar la obra'); return; }
             // La copia conserva los metadatos de la obra original (localización y
             // peso), pero NO el id personalizado: una copia es una obra nueva y
             // reutilizar el código de inventario sería confuso.
