@@ -703,6 +703,11 @@ async function renderLista() {
         });
     }
     const concursos = Array.isArray(res.comcons) ? res.comcons : [];
+    concursos.forEach((c) => {
+        if (c && c.mi_inscripcion && c.mi_inscripcion.estado) {
+            miInscripcionesPorComcon[String(c.id)] = { ...(miInscripcionesPorComcon[String(c.id)] || {}), ...c.mi_inscripcion };
+        }
+    });
     const visibles = filtroFase === 'todos'
         ? concursos
         : concursos.filter((c) => filtroFase === 'proximo' ? (c.fase === 'proximo' || c.fase === 'en_espera') : c.fase === filtroFase);
