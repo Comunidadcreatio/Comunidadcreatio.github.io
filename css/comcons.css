@@ -5619,3 +5619,127 @@ body.comcons-modal-abierto {
         padding: 0 10px 0 14px;
     }
 }
+
+/* ==============================================
+   PASOS DE SEGURIDAD: campos simples y verificación
+   ============================================== */
+.comcons-pago-campo {
+    display: flex;
+    align-items: center;
+    height: 54px;
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    border-radius: 14px;
+    background: var(--color-gray-50);
+    overflow: hidden;
+    transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.comcons-pago-campo:focus-within {
+    background: var(--color-bg);
+    border-color: var(--color-ink);
+    box-shadow: 0 0 0 3px rgba(128, 128, 128, 0.12);
+}
+
+.comcons-pago-campo.error {
+    border-color: #dc2626;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.10);
+}
+
+.comcons-pago-campo input {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    padding: 0 15px;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--color-ink);
+    font-family: 'Nunito', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+}
+
+.comcons-pago-campo input::placeholder {
+    color: var(--color-text-muted);
+    opacity: 0.55;
+    font-weight: 600;
+}
+
+.comcons-pago-campo-fecha input {
+    font-size: 16px;
+    font-weight: 700;
+    color-scheme: light;
+}
+
+[data-theme="dark"] .comcons-pago-campo-fecha input {
+    color-scheme: dark;
+}
+
+.comcons-pago-resumen-datos {
+    gap: 7px;
+}
+
+/* Preloader de verificación al finalizar el pago */
+.comcons-pago-verificando {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 24px;
+    text-align: center;
+    background: var(--color-bg);
+    color: var(--color-ink);
+    animation: comconsPagoFondo 180ms ease-out;
+}
+
+.comcons-pago-verificando .comcons-pago-procesando-anillo {
+    width: 62px;
+    height: 62px;
+    margin-bottom: 4px;
+}
+
+.comcons-pago-verificando .comcons-pago-spinner {
+    width: 28px;
+    height: 28px;
+    border-width: 3px;
+    animation-duration: 0.65s;
+}
+
+.comcons-pago-verificando strong {
+    font-family: 'Nunito', sans-serif;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: var(--color-ink);
+}
+
+.comcons-pago-verificando > span:last-child {
+    max-width: 270px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--color-text-muted);
+}
+
+@media (max-width: 600px) {
+    .comcons-pago-campo {
+        height: 50px;
+        border-radius: 13px;
+    }
+    .comcons-pago-campo input {
+        font-size: 17px;
+        padding: 0 13px;
+    }
+    .comcons-pago-campo-fecha input {
+        font-size: 15px;
+    }
+    .comcons-pago-verificando strong {
+        font-size: 17px;
+    }
+}
