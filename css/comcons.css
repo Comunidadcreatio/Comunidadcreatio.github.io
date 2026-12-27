@@ -2316,3 +2316,79 @@ body.comcons-modo-lista-activo main {
         display: inline-flex;
     }
 }
+
+/* Ajuste del botón animado: texto y precio con el mismo grosor (900),
+   un poco más grandes y con más ritmo (rodillo más ágil, precio con
+   pequeño "pop" y resplandor del botón sincronizado). */
+.comcons-cta-rodillo {
+    font-size: 1.12em;
+}
+
+.comcons-cta-item {
+    font-weight: 900;
+    letter-spacing: 0.005em;
+}
+
+.comcons-cta-pista {
+    animation: comconsCtaRodillo 4.2s cubic-bezier(0.77, 0, 0.175, 1) infinite;
+}
+
+.comcons-hero-card .comcons-btn-con-precio {
+    min-height: 50px;
+    animation: comconsCtaResplandor 4.2s ease-in-out infinite;
+}
+
+.comcons-hero-card .comcons-btn-con-precio::after {
+    animation: comconsCtaBrillo 4.2s ease-in-out infinite;
+}
+
+.comcons-cta-precio {
+    font-weight: 900;
+    animation: comconsCtaPrecioPop 4.2s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+}
+
+@keyframes comconsCtaRodillo {
+    0%, 40% { transform: translateY(0); }
+    48%, 76% { transform: translateY(-1.3em); }
+    84%, 100% { transform: translateY(-2.6em); }
+}
+
+@keyframes comconsCtaPrecioPop {
+    0%, 40% { transform: scale(0.86); opacity: 0.6; }
+    49% { transform: scale(1.14); opacity: 1; }
+    58%, 72% { transform: scale(1.03); opacity: 1; }
+    80% { transform: scale(0.9); opacity: 0.75; }
+    100% { transform: scale(0.86); opacity: 0.6; }
+}
+
+@keyframes comconsCtaBrillo {
+    0%, 38% { transform: translateX(0) skewX(-18deg); opacity: 0; }
+    43% { opacity: 1; }
+    57% { transform: translateX(420%) skewX(-18deg); opacity: 0; }
+    100% { transform: translateX(420%) skewX(-18deg); opacity: 0; }
+}
+
+@keyframes comconsCtaResplandor {
+    0%, 36% { box-shadow: 0 8px 24px rgba(245, 197, 66, 0.22); }
+    50% { box-shadow: 0 10px 34px rgba(245, 197, 66, 0.50); }
+    72% { box-shadow: 0 8px 24px rgba(245, 197, 66, 0.22); }
+    100% { box-shadow: 0 8px 24px rgba(245, 197, 66, 0.22); }
+}
+
+@media (max-width: 480px) {
+    .comcons-cta-rodillo {
+        font-size: 1.1em;
+    }
+    .comcons-hero-card .comcons-btn-con-precio {
+        min-height: 48px;
+        padding-left: 22px;
+        padding-right: 22px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .comcons-hero-card .comcons-btn-con-precio,
+    .comcons-cta-precio {
+        animation: none !important;
+    }
+}
