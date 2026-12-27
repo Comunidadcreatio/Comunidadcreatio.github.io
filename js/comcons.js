@@ -353,10 +353,10 @@ function tarjetaConcursoHTML(c, indice = 0, total = 1) {
                     </div>
                 </div>
                 ${min > 0 ? htmlProgresoMinimo(c) : ''}
-                ${puntosHTML}
                 <div class="comcons-hero-acciones">
                     ${cta}
                 </div>
+                ${puntosHTML}
             </div>
         </article>`;
 }
