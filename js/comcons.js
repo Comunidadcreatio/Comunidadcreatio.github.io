@@ -259,8 +259,16 @@ function setMsg(el, tipo, texto) {
 }
 
 function alertaValidacionPago(mensaje, tipo) {
-    if (tipo === 'error') showError(mensaje);
-    else showWarning(mensaje);
+    // En móvil el teclado puede tapar el aviso inferior: lo cerramos antes de mostrar
+    // la notificación para que siempre quede visible sobre el pie del checkout.
+    const activo = document.activeElement;
+    if (activo && typeof activo.blur === 'function' && activo !== document.body) {
+        try { activo.blur(); } catch (e) { /* noop */ }
+    }
+    setTimeout(() => {
+        if (tipo === 'error') showError(mensaje);
+        else showWarning(mensaje);
+    }, 130);
 }
 
 function mensajeError(err, fallback) {
@@ -2988,7 +2996,6 @@ function crearModalPagoBase() {
             if (!numeroNacionalValido(digitos)) {
                 if (campo) campo.classList.add('error');
                 alertaValidacionPago('Ingresa un número válido de 10 dígitos (ej. 412 123 4567).');
-                if (input) input.focus();
                 return;
             }
             pagoModal.telefonoNacional = digitos;
@@ -3009,7 +3016,6 @@ function crearModalPagoBase() {
                 alertaValidacionPago(pagoModal.metodo === 'paypal'
                     ? 'Ingresa un correo de PayPal válido.'
                     : 'Ingresa un ID o correo de Binance válido, sin espacios.');
-                if (input) input.focus();
                 return;
             }
             pagoModal.cuenta = valor;
@@ -3029,7 +3035,6 @@ function crearModalPagoBase() {
                 alertaValidacionPago(esMetodoBancario(pagoModal.metodo)
                     ? 'La referencia debe tener solo números (mínimo 3 dígitos).'
                     : 'La referencia debe tener solo letras y números, sin espacios (mínimo 4).');
-                if (input) input.focus();
                 return;
             }
             pagoModal.referenciaDatos = valor;
@@ -3046,7 +3051,6 @@ function crearModalPagoBase() {
             if (!valor || !montoValido(valor)) {
                 if (campo) campo.classList.add('error');
                 alertaValidacionPago('Ingresa el monto exacto que pagaste (solo números).');
-                if (input) input.focus();
                 return;
             }
             pagoModal.montoPagado = valor;
