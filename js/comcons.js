@@ -98,8 +98,7 @@ function aplicarTasaEnTarjetas() {
         const usd = centavos / 100;
         const usdTexto = Number.isInteger(usd) ? String(usd) : usd.toFixed(2);
         const bs = (usd * tasa).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        const etiqueta = usd === 1 ? 'dólar' : 'dólares';
-        el.textContent = `${esManual ? 'Tasa referencial' : 'Tasa oficial'}: ${usdTexto} ${etiqueta} es igual a ${bs} Bs`;
+        el.textContent = `${esManual ? 'Tasa referencial' : 'BCV'}: ${usdTexto}$ / ${bs} Bs`;
         el.title = 'Fuente: ' + (tasaBcvCache.fuente || 'BCV') +
             (tasaBcvCache.actualizado_en ? ' · ' + formatearFechaHora(tasaBcvCache.actualizado_en) : '');
         el.hidden = false;
