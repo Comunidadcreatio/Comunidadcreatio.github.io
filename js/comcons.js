@@ -189,6 +189,9 @@ function ocultarTabsComcons() {
 function marcarModoCarruselComcons(activo) {
     const seccion = document.getElementById('comcons');
     if (seccion) seccion.classList.toggle('comcons-modo-lista', !!activo);
+    // En modo lista el fondo ocupa todo: se quitan los rellenos de main/body
+    // para que la tarjeta vaya de lado a lado y de las pestañas a la barra inferior.
+    document.body.classList.toggle('comcons-modo-lista-activo', !!activo);
 }
 
 function pintarTabsComcons() {
@@ -414,10 +417,10 @@ function htmlCarruselConcursos(concursos) {
                 ${concursos.map(tarjetaConcursoHTML).join('')}
             </div>
             ${varios ? `<button type="button" class="comcons-carrusel-flecha next" data-comcons-carrusel="next" aria-label="Concurso siguiente">${flechaDer}</button>` : ''}
-        </div>
-        ${varios ? `<div class="comcons-carrusel-puntos" role="tablist" aria-label="Seleccionar concurso">
-            ${concursos.map((c, i) => `<button type="button" class="comcons-carrusel-punto${i === 0 ? ' activo' : ''}" data-comcons-punto="${i}" role="tab" aria-label="Concurso ${i + 1}: ${escapeHtml(c.titulo || '')}"></button>`).join('')}
-        </div>` : ''}`;
+            ${varios ? `<div class="comcons-carrusel-puntos" role="tablist" aria-label="Seleccionar concurso">
+                ${concursos.map((c, i) => `<button type="button" class="comcons-carrusel-punto${i === 0 ? ' activo' : ''}" data-comcons-punto="${i}" role="tab" aria-label="Concurso ${i + 1}: ${escapeHtml(c.titulo || '')}"></button>`).join('')}
+            </div>` : ''}
+        </div>`;
 }
 
 async function renderLista() {
@@ -1619,6 +1622,7 @@ export function setupComcons() {
             return;
         }
         cancelarPreloaderComcons();
+        marcarModoCarruselComcons(false);
         if (vista === 'admin') {
             vista = 'lista';
             concursoActualId = null;
