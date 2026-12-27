@@ -3,9 +3,9 @@
 // Panel del artista: CRUD, formulario de obra, previsualización de imágenes,
 // accordions del formulario y progress indicator.
 
-import { ARTISTA_KEY, apiRequest } from './config.js?v=8607a9bc88';
-import { token, artistaActual } from './auth.js?v=794e058e4b';
-import { cargarMisObras, guardarObra, eliminarObra } from './panel.js?v=a4d60d6c7f';
+import { ARTISTA_KEY, apiRequest } from './config.js?v=29a6813d18';
+import { token, artistaActual } from './auth.js?v=00ee6a34fb';
+import { cargarMisObras, guardarObra, eliminarObra } from './panel.js?v=a04ba540c9';
 import { showSuccess, showError, showWarning, showInfo, showConfirm, setButtonLoading } from './notificaciones.js?v=a2dfb905a6';
 import { decodeHTMLEntities, decodificarObra, errorDeImagen, escapeHtml, mostrarErrores, debugLog, cloudinaryUrl } from './utils.js?v=6fc6bda81b';
 

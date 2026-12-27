@@ -3,11 +3,11 @@
 // Navegación entre secciones, transiciones, toggle de galería/panel/perfil/cuenta,
 // y modo grid de la galería.
 
-import { cargarGaleria, mostrarGaleria } from './galeria.js?v=0170ee5bce';
-import { renderEtiquetasCarrusel, resetEtiquetas } from './etiquetas.js?v=a1c008ba49';
-import { artistaActual, token, esArtista } from './auth.js?v=794e058e4b';
-import { actualizarPerfilUI, verPerfilUsuario, actualizarEstadisticas, activarTabCavents } from './perfil.js?v=3f160888c1';
-import { confirmarDescartarCambios } from './panel-ui.js?v=65051f6c6c';
+import { cargarGaleria, mostrarGaleria } from './galeria.js?v=b7ec90ac77';
+import { renderEtiquetasCarrusel, resetEtiquetas } from './etiquetas.js?v=e24e685548';
+import { artistaActual, token, esArtista } from './auth.js?v=00ee6a34fb';
+import { actualizarPerfilUI, verPerfilUsuario, actualizarEstadisticas, activarTabCavents } from './perfil.js?v=7182e1e421';
+import { confirmarDescartarCambios } from './panel-ui.js?v=89e53e7a95';
 import { cerrarOverlaysFlotantes } from './overlays.js?v=b94e8d4301';
 import { debugLog } from './utils.js?v=6fc6bda81b';
 

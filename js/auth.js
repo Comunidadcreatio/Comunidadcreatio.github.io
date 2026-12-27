@@ -1,6 +1,6 @@
 // @ts-check
 // js/auth.js
-import { ARTISTA_KEY, AUTH_TOKEN_KEY, AUTH_TOKEN_PERSIST_KEY, apiRequest } from './config.js?v=8607a9bc88';
+import { ARTISTA_KEY, AUTH_TOKEN_KEY, AUTH_TOKEN_PERSIST_KEY, apiRequest } from './config.js?v=29a6813d18';
 import { debugLog } from './utils.js?v=6fc6bda81b';
 
 // Timestamp de última actividad del usuario (compartido con main.js y perfil.js)

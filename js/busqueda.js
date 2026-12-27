@@ -3,10 +3,10 @@
 // Búsqueda de artistas en una sección (panel) que se abre desde el icono de la
 // lupa del header. Resultados en tiempo real con debounce.
 
-import { apiRequest } from './config.js?v=8607a9bc88';
+import { apiRequest } from './config.js?v=29a6813d18';
 import { debounce, escapeHtml, debugLog, safeImgUrl, srcsetCloudinary, cloudinaryUrl } from './utils.js?v=6fc6bda81b';
 import { showWarning, showError } from './notificaciones.js?v=a2dfb905a6';
-import { triggerRefreshGrid } from './galeria-ui.js?v=e2fbf6d54c';
+import { triggerRefreshGrid } from './galeria-ui.js?v=ec1fe660a3';
 
 /**
  * Configura el buscador de artistas.

@@ -3,13 +3,13 @@
 // Gestión del perfil de usuario, estadísticas, foto de perfil,
 // visualización de perfiles externos y resultados de búsqueda.
 
-import { ARTISTA_KEY, API_BASE_URL, apiRequest, getAuthToken } from './config.js?v=8607a9bc88';
-import { token, artistaActual, lastActivityTime, fusionarArtistaActual, obtenerRolUsuario } from './auth.js?v=794e058e4b';
+import { ARTISTA_KEY, API_BASE_URL, apiRequest, getAuthToken, cerrarSesionLocal } from './config.js?v=29a6813d18';
+import { token, artistaActual, lastActivityTime, fusionarArtistaActual, obtenerRolUsuario } from './auth.js?v=00ee6a34fb';
 import { showError, showSuccess, showInfo, setButtonLoading } from './notificaciones.js?v=a2dfb905a6';
 import { escapeHtml, debugLog, cloudinaryUrl, safeImgUrl, srcsetCloudinary, cuandoLibre } from './utils.js?v=6fc6bda81b';
 // Mismo tracking de vistas que la galería (mismo URL versionado → un solo
 // módulo en memoria; el hash lo mantiene scripts/bump-version.js)
-import { setupViewTracking } from './galeria.js?v=0170ee5bce';
+import { setupViewTracking } from './galeria.js?v=b7ec90ac77';
 import { cerrarOverlaysFlotantes } from './overlays.js?v=b94e8d4301';
 
 export const AVATAR_DEFAULT = 'iconos/avatar-default.svg';
@@ -425,6 +425,10 @@ export async function subirFotoPerfilServidor(file) {
         headers: authToken ? { Authorization: 'Bearer ' + authToken } : {},
         body: formData
     });
+    if (res.status === 401) {
+        cerrarSesionLocal();
+        return { success: false, error: 'Sesión expirada. Vuelve a iniciar sesión.' };
+    }
     return await res.json();
 }
 

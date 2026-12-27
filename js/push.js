@@ -4,7 +4,7 @@
 // contenido remoto, así que se habla con el plugin NATIVO a través del puente
 // `window.Capacitor.Plugins.PushNotifications` (sin bundler).
 // En navegador web (sin Capacitor) esto simplemente no hace nada.
-import { apiRequest, ARTISTA_KEY } from './config.js?v=8607a9bc88';
+import { apiRequest, ARTISTA_KEY } from './config.js?v=29a6813d18';
 import { debugLog } from './utils.js?v=6fc6bda81b';
 
 const TOKEN_KEY = 'fcm_token';

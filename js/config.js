@@ -30,9 +30,10 @@ export function getAuthToken() {
     } catch (e) { return ''; }
 }
 
-// NOTA: El token JWT ya no se guarda en localStorage.
-// Ahora el backend lo envía como cookie HttpOnly, Secure, SameSite=Strict.
-// El navegador la adjunta automáticamente en cada request gracias a credentials: 'include'.
+// NOTA: El backend envía el JWT como cookie HttpOnly, Secure, SameSite=None
+// (cross-site entre vercel.app/github.io y onrender.com). En navegador además
+// se guarda una copia en sessionStorage/localStorage ("Recordarme") como
+// respaldo Bearer porque Chrome bloquea cookies de terceros.
 
 // Cierra la sesión local porque el backend ya no la reconoce (401).
 // La usan apiRequest y también las escrituras con fetch crudo (obras y problogs
@@ -41,6 +42,7 @@ export function getAuthToken() {
 export function cerrarSesionLocal() {
     debugLog.warn('🚨 Sesión expirada o cerrada remotamente. Cerrando sesión local.');
     localStorage.removeItem(ARTISTA_KEY);
+    try { localStorage.removeItem(AUTH_TOKEN_PERSIST_KEY); } catch (e) {}
     try { sessionStorage.removeItem(AUTH_TOKEN_KEY); } catch (e) {}
     document.dispatchEvent(new Event('userLogout'));
 }

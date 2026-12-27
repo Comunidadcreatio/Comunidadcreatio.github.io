@@ -1,7 +1,7 @@
 // @ts-check
 // js/panel.js
 // js/panel.js
-import { API_BASE_URL, apiRequest, getAuthToken, cerrarSesionLocal } from './config.js?v=8607a9bc88';
+import { API_BASE_URL, apiRequest, getAuthToken, cerrarSesionLocal } from './config.js?v=29a6813d18';
 import { debugLog } from './utils.js?v=6fc6bda81b';
 
 // Las escrituras van con fetch crudo porque llevan FormData (apiRequest fija

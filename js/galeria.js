@@ -1,9 +1,9 @@
 // @ts-check
 // js/galeria.js
-import { API_BASE_URL, apiRequest } from './config.js?v=8607a9bc88';
-import { artistaActual } from './auth.js?v=794e058e4b';
+import { API_BASE_URL, apiRequest } from './config.js?v=29a6813d18';
+import { artistaActual } from './auth.js?v=00ee6a34fb';
 import { escapeHtml, debugLog, cloudinaryUrl, renderText, safeImgUrl, normalizarTexto, decodeHTMLEntities, decodificarObra, srcsetCloudinary } from './utils.js?v=6fc6bda81b';
-import { abrirComentarios } from './comentarios.js?v=ab865a3b54';
+import { abrirComentarios } from './comentarios.js?v=bc02e6745a';
 import { bloquearFondo, liberarFondo, activarGuardiaGesto, desactivarGuardiaGesto } from './bloqueo-fondo.js?v=4464d46b67';
 import { registrarOverlay } from './overlays.js?v=b94e8d4301';
 

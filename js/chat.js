@@ -4,10 +4,10 @@
 // Economía: sin websockets. El cliente hace polling condicional — solo
 // mientras el chat está abierto y la pestaña visible — pidiendo
 // GET /chat/mensajes?canal=...&afterId=último (respuestas de pocos KB).
-import { apiRequest, API_BASE_URL, getAuthToken } from './config.js?v=8607a9bc88';
-import { artistaActual } from './auth.js?v=794e058e4b';
+import { apiRequest, API_BASE_URL, getAuthToken, cerrarSesionLocal } from './config.js?v=29a6813d18';
+import { artistaActual } from './auth.js?v=00ee6a34fb';
 import { escapeHtml, debugLog, renderText, safeImgUrl, srcsetCloudinary, cloudinaryUrl, cuandoLibre } from './utils.js?v=6fc6bda81b';
-import { encontrarSeccionActual, actualizarEstadoNavButtons, actualizarVisibilidadIconosHeader, actualizarModoFlecha, cambiarSeccion, isTransitioningNow } from './galeria-ui.js?v=e2fbf6d54c';
+import { encontrarSeccionActual, actualizarEstadoNavButtons, actualizarVisibilidadIconosHeader, actualizarModoFlecha, cambiarSeccion, isTransitioningNow } from './galeria-ui.js?v=ec1fe660a3';
 import { cerrarOverlaysFlotantes } from './overlays.js?v=b94e8d4301';
 
 const POLL_MS = 12000;      // 12s entre polls
@@ -491,6 +491,11 @@ function setupImagenBtn() {
                 headers: authToken ? { Authorization: 'Bearer ' + authToken } : {},
                 body: fd
             });
+            if (res.status === 401) {
+                cerrarSesionLocal();
+                mostrarToast('Sesión expirada. Vuelve a iniciar sesión.');
+                return;
+            }
             /** @type {any} */   // respuesta del backend: cada endpoint trae lo suyo
 let data = null;
             try { data = await res.json(); } catch (e) { /* no JSON */ }
