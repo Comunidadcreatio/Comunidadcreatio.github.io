@@ -2537,6 +2537,7 @@ function htmlPasoComprobante() {
                 <span class="comcons-pago-archivo-cta" id="comcons-pago-archivo-cta" aria-hidden="true">Seleccionar imagen</span>
             </label>
             <div class="comcons-pago-archivo-acciones hidden" id="comcons-pago-archivo-acciones">
+                <button type="button" class="comcons-pago-accion-archivo" id="comcons-pago-ver-archivo" data-comcons-ver-comprobante>Ver imagen</button>
                 <button type="button" class="comcons-pago-accion-archivo" id="comcons-pago-cambiar-archivo" data-comcons-cambiar-comprobante>Cambiar imagen</button>
                 <button type="button" class="comcons-pago-accion-archivo comcons-pago-accion-quitar" id="comcons-pago-quitar-archivo" data-comcons-quitar-comprobante>Quitar imagen</button>
             </div>
@@ -2669,6 +2670,41 @@ function cerrarModalPago() {
     }
 }
 
+function abrirVisorComprobante(overlay) {
+    if (!pagoModal || !overlay) return;
+    let url = pagoModal.previewUrl;
+    if (!url) {
+        const input = overlay.querySelector('#comcons-pago-archivo-input');
+        const file = input && input.files && input.files[0];
+        if (!file) return;
+        try { url = URL.createObjectURL(file); pagoModal.previewUrl = url; } catch (e) { return; }
+    }
+    const existente = overlay.querySelector('#comcons-pago-ver-imagen');
+    if (existente) existente.remove();
+    const visor = document.createElement('div');
+    visor.id = 'comcons-pago-ver-imagen';
+    visor.className = 'comcons-pago-ver-imagen';
+    visor.setAttribute('role', 'dialog');
+    visor.setAttribute('aria-modal', 'true');
+    visor.setAttribute('aria-label', 'Vista previa del comprobante');
+    visor.innerHTML = `
+        <div class="comcons-pago-ver-imagen-top">
+            <span>Vista previa del comprobante</span>
+            <button type="button" class="comcons-pago-ver-imagen-cerrar" aria-label="Cerrar vista previa">✕</button>
+        </div>
+        <div class="comcons-pago-ver-imagen-lienzo">
+            <img src="${url}" alt="Comprobante de pago adjunto">
+        </div>`;
+    visor.addEventListener('click', (ev) => {
+        const target = ev.target instanceof Element ? ev.target : null;
+        if (!target) return;
+        if (target === visor || target.closest('.comcons-pago-ver-imagen-cerrar') || target.closest('.comcons-pago-ver-imagen-lienzo')) {
+            visor.remove();
+        }
+    });
+    overlay.appendChild(visor);
+}
+
 function crearModalPagoBase() {
     const existente = document.getElementById('comcons-pago-overlay');
     if (existente) existente.remove();
@@ -2750,6 +2786,10 @@ function crearModalPagoBase() {
             return;
         }
         if (t.closest('[data-comcons-cal-cerrar]')) { cerrarCalendarioFechaModal(overlay); return; }
+        if (t.closest('[data-comcons-ver-comprobante]') && pagoModal) {
+            abrirVisorComprobante(overlay);
+            return;
+        }
         if (t.closest('[data-comcons-cambiar-comprobante]') && pagoModal) {
             const input = overlay.querySelector('#comcons-pago-archivo-input');
             if (input) input.click();
@@ -2761,6 +2801,8 @@ function crearModalPagoBase() {
             const titulo = overlay.querySelector('#comcons-pago-archivo-titulo');
             const subtitulo = overlay.querySelector('#comcons-pago-archivo-subtitulo');
             const acciones = overlay.querySelector('#comcons-pago-archivo-acciones');
+            const visor = overlay.querySelector('#comcons-pago-ver-imagen');
+            if (visor) visor.remove();
             if (input) input.value = '';
             if (zona) zona.classList.remove('con-archivo');
             if (titulo) titulo.textContent = 'Sube tu comprobante de pago';
@@ -2897,11 +2939,15 @@ function crearModalPagoBase() {
         const subtitulo = overlay.querySelector('#comcons-pago-archivo-subtitulo');
         const acciones = overlay.querySelector('#comcons-pago-archivo-acciones');
         const msg = overlay.querySelector('#comcons-modal-form-pago .comcons-form-msg');
+        const visor = overlay.querySelector('#comcons-pago-ver-imagen');
+        if (visor) visor.remove();
         const resetear = () => {
             if (zona) zona.classList.remove('con-archivo');
             if (titulo) titulo.textContent = 'Sube tu comprobante de pago';
             if (subtitulo) subtitulo.textContent = 'Toca para seleccionar una imagen';
             if (acciones) acciones.classList.add('hidden');
+            if (pagoModal.previewUrl) { try { URL.revokeObjectURL(pagoModal.previewUrl); } catch (e) { /* noop */ } }
+            pagoModal.previewUrl = null;
         };
         if (!file) { resetear(); return; }
         if (file.size > 10 * 1024 * 1024) {
@@ -2917,12 +2963,12 @@ function crearModalPagoBase() {
             return;
         }
         if (msg) setMsg(msg, '', '');
+        if (pagoModal.previewUrl) { try { URL.revokeObjectURL(pagoModal.previewUrl); } catch (e) { /* noop */ } }
+        try { pagoModal.previewUrl = URL.createObjectURL(file); } catch (e) { pagoModal.previewUrl = null; }
         if (zona) zona.classList.add('con-archivo');
         if (titulo) titulo.textContent = '¡Comprobante listo!';
-        if (subtitulo) subtitulo.textContent = file.name + ' · ' + (file.size / (1024 * 1024)).toFixed(2) + ' MB';
+        if (subtitulo) subtitulo.textContent = '';
         if (acciones) acciones.classList.remove('hidden');
-        if (pagoModal.previewUrl) { try { URL.revokeObjectURL(pagoModal.previewUrl); } catch (e) { /* noop */ } }
-        pagoModal.previewUrl = null;
     });
     overlay.addEventListener('submit', (ev) => {
         const form = ev.target;
@@ -3022,7 +3068,12 @@ function crearModalPagoBase() {
             enviarComprobanteModal(form);
         }
     });
-    pagoModalKeyHandler = (ev) => { if (ev.key === 'Escape' && pagoModal) cerrarModalPago(); };
+    pagoModalKeyHandler = (ev) => {
+        if (ev.key !== 'Escape' || !pagoModal) return;
+        const visor = document.getElementById('comcons-pago-ver-imagen');
+        if (visor) { visor.remove(); return; }
+        cerrarModalPago();
+    };
     document.addEventListener('keydown', pagoModalKeyHandler);
     const btnCerrar = overlay.querySelector('#comcons-pago-cerrar');
     if (btnCerrar) btnCerrar.addEventListener('click', cerrarModalPago);

@@ -7202,3 +7202,101 @@ body.comcons-modal-abierto {
         transition: none;
     }
 }
+
+/* ==============================================
+   COMPROBANTE LISTO: solo texto, tres botones en una línea y visor
+   ============================================== */
+.comcons-pago-archivo.con-archivo .comcons-pago-archivo-texto small {
+    display: none;
+}
+
+.comcons-pago-archivo-acciones {
+    gap: 6px;
+    flex-wrap: nowrap;
+}
+
+.comcons-pago-accion-archivo {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: none;
+    height: 34px;
+    padding: 0 6px;
+    font-size: 10px;
+    white-space: nowrap;
+}
+
+.comcons-pago-ver-imagen {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px));
+    background: rgba(5, 5, 7, 0.94);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    animation: comconsPagoFondo 180ms ease-out;
+}
+
+.comcons-pago-ver-imagen-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    color: rgba(255, 255, 255, 0.88);
+    font-family: 'Nunito', sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.comcons-pago-ver-imagen-cerrar {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(255, 255, 255, 0.10);
+    color: #fff;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.comcons-pago-ver-imagen-cerrar:active {
+    transform: scale(0.94);
+}
+
+.comcons-pago-ver-imagen-lienzo {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 18px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.comcons-pago-ver-imagen-lienzo img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: 10px;
+    display: block;
+}
+
+@media (max-width: 600px) {
+    .comcons-pago-accion-archivo {
+        height: 33px;
+        font-size: 9.5px;
+        padding: 0 4px;
+    }
+}
