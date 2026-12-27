@@ -5493,3 +5493,45 @@ body.comcons-modal-abierto {
         padding: 8px 10px;
     }
 }
+
+/* Logos reales de bancos en el paso 3 (mismos PNG de iconos/pagos). */
+.comcons-pago-banco-badge {
+    position: relative;
+    overflow: hidden;
+}
+
+.comcons-pago-banco-badge.con-logo {
+    border: none;
+    padding: 0;
+    background: transparent;
+    color: transparent;
+}
+
+.comcons-pago-banco-badge.con-logo .comcons-pago-banco-logo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+    display: block;
+}
+
+.comcons-pago-banco-badge.con-logo .comcons-pago-banco-siglas {
+    display: none;
+}
+
+.comcons-pago-bancos .comcons-pago-opcion.seleccionada .comcons-pago-banco-badge.con-logo {
+    background: transparent;
+}
+
+.comcons-pago-banco-badge:not(.con-logo) .comcons-pago-banco-siglas {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+}
+
+.comcons-pago-bancos .comcons-pago-opcion.seleccionada .comcons-pago-banco-badge:not(.con-logo) {
+    background: var(--banco-color, #888);
+    color: #fff;
+}

@@ -2096,8 +2096,12 @@ function htmlPasoBanco() {
     const filas = BANCOS_VE.map((banco) => {
         const sel = modal.banco === banco.nombre;
         const esOtroBanco = banco.nombre === 'Otro banco';
+        const tieneLogo = !!banco.codigo && banco.codigo !== '0169';
         return `<button type="button" class="comcons-pago-opcion comcons-pago-banco-opcion${sel ? ' seleccionada' : ''}" data-comcons-modal-banco="${escapeHtml(banco.nombre)}" data-banco-buscar="${escapeHtml((banco.nombre + ' ' + banco.corto + ' ' + banco.codigo).toLowerCase())}" aria-pressed="${sel}">
-            <span class="comcons-pago-banco-badge" style="--banco-color:${escapeHtml(banco.color)}" aria-hidden="true">${escapeHtml(banco.corto)}</span>
+            <span class="comcons-pago-banco-badge${tieneLogo ? ' con-logo' : ''}" style="--banco-color:${escapeHtml(banco.color)}" aria-hidden="true">
+                ${tieneLogo ? `<img class="comcons-pago-banco-logo" src="iconos/pagos/${escapeHtml(banco.codigo)}.png" alt="" loading="lazy" decoding="async">` : ''}
+                <span class="comcons-pago-banco-siglas">${escapeHtml(banco.corto)}</span>
+            </span>
             <span class="comcons-pago-opcion-texto">
                 <strong>${escapeHtml(banco.nombre)}</strong>
                 <small>${esOtroBanco ? 'Banco no listado' : 'Código ' + escapeHtml(banco.codigo)}</small>
