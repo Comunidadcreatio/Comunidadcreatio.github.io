@@ -6175,3 +6175,250 @@ body.comcons-modal-abierto {
 .comcons-pago-dato.destacado:last-child {
     border-bottom: 1px solid var(--color-border-soft, var(--color-gray-200)) !important;
 }
+
+/* ==============================================
+   PASO 8: iconos en las tarjetas del resumen
+   ============================================== */
+.comcons-pago-resumen-item {
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 12px !important;
+}
+
+.comcons-pago-resumen-icono {
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 11px;
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    background: var(--color-gray-100);
+    color: var(--color-ink);
+}
+
+.comcons-pago-resumen-icono svg {
+    width: 18px;
+    height: 18px;
+    display: block;
+}
+
+.comcons-pago-resumen-copy {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.comcons-pago-resumen-item .comcons-pago-dato-valor {
+    font-size: 13.5px;
+}
+
+/* ==============================================
+   PASO 9: comprobante, resumen compacto y carga cuidada
+   ============================================== */
+.comcons-pago-resumen-mini {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 10px 12px;
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    border-radius: 13px;
+    background: var(--color-gray-50);
+}
+
+.comcons-pago-resumen-mini-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+}
+
+.comcons-pago-resumen-mini-head strong {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0;
+    text-transform: none;
+    text-align: right;
+    color: var(--color-ink);
+    overflow-wrap: anywhere;
+}
+
+.comcons-pago-resumen-mini-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.comcons-pago-mini-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    background: var(--color-bg);
+    color: var(--color-ink);
+    font-family: 'Nunito', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.comcons-pago-archivo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 148px;
+    padding: 20px 16px;
+    grid-template-columns: none;
+    border-radius: 16px;
+    border: 1.5px dashed var(--color-gray-300);
+    background: var(--color-gray-50);
+    text-align: center;
+    transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.comcons-pago-archivo.con-archivo {
+    min-height: 0;
+    padding: 12px;
+    border-style: solid;
+    border-color: var(--color-ink);
+    background: var(--color-bg);
+    align-items: stretch;
+}
+
+.comcons-pago-archivo-icono {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    background: var(--color-bg);
+    color: var(--color-ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.comcons-pago-archivo-icono svg {
+    width: 21px;
+    height: 21px;
+}
+
+.comcons-pago-archivo.con-archivo .comcons-pago-archivo-icono {
+    display: none;
+}
+
+.comcons-pago-archivo-texto {
+    align-items: center;
+    text-align: center;
+    gap: 2px;
+}
+
+.comcons-pago-archivo-texto strong {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--color-ink);
+}
+
+.comcons-pago-archivo-texto small {
+    font-size: 10px;
+    color: var(--color-text-muted);
+    line-height: 1.35;
+}
+
+.comcons-pago-archivo-nombre {
+    grid-column: auto;
+    margin-top: 0;
+    font-size: 9.5px;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    max-width: 100%;
+}
+
+.comcons-pago-archivo.con-archivo .comcons-pago-archivo-nombre {
+    color: var(--color-ink);
+    margin-top: 2px;
+}
+
+.comcons-pago-archivo-preview {
+    grid-column: auto;
+    width: 100%;
+    max-height: 200px;
+    margin-top: 2px;
+    object-fit: contain;
+    border-radius: 11px;
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    background: var(--color-gray-50);
+}
+
+.comcons-pago-quitar-archivo {
+    align-self: center;
+    margin-top: -4px;
+    padding: 4px 8px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: #dc2626;
+    font-family: 'Nunito', sans-serif;
+    font-size: 10px;
+    font-weight: 800;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.comcons-pago-seguro {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 10px;
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    border-radius: 11px;
+    background: var(--color-gray-50);
+    color: var(--color-text-muted);
+    font-family: 'Nunito', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+.comcons-pago-seguro svg {
+    flex-shrink: 0;
+}
+
+.comcons-pago-verificando-nota {
+    margin-top: 2px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    opacity: 0.85;
+}
+
+.comcons-pago-footer .comcons-btn svg {
+    flex-shrink: 0;
+}
+
+@media (max-width: 600px) {
+    .comcons-pago-archivo {
+        min-height: 136px;
+        padding: 17px 12px;
+    }
+    .comcons-pago-archivo-icono {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+    }
+    .comcons-pago-archivo-preview {
+        max-height: 170px;
+    }
+}

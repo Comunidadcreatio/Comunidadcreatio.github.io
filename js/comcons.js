@@ -2459,20 +2459,35 @@ function actualizarFechaCardModal(overlay) {
     if (valor) valor.textContent = valida ? formatearFechaPagoDia(pagoModal.fechaPago) : 'Selecciona una fecha';
 }
 
+function iconoResumenPago(tipo) {
+    const trazos = {
+        banco: '<path d="M3 21h18"></path><path d="M5 21V10M19 21V10M9.5 21v-6h5v6"></path><path d="M3 10l9-6 9 6"></path>',
+        telefono: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"></rect><path d="M10.5 18.5h3"></path>',
+        cuenta: '<rect x="3" y="6" width="18" height="13" rx="2.5"></rect><path d="M3 10h18"></path><path d="M7 15h3"></path>',
+        referencia: '<path d="M9 3 7 21M17 3l-2 18M4 8h16M3 16h16"></path>',
+        monto: '<circle cx="12" cy="12" r="9"></circle><path d="M12 7v10"></path><path d="M15 9.5c-.4-1.2-1.5-2-3-2-1.7 0-3 .9-3 2.2 0 1.4 1.2 1.9 3 2.3 1.8.4 3 1 3 2.4 0 1.3-1.3 2.2-3 2.2-1.5 0-2.6-.8-3-2"></path>',
+        fecha: '<rect x="3" y="4.5" width="18" height="16" rx="2.5"></rect><path d="M8 2.5v4M16 2.5v4M3 9.5h18"></path>'
+    };
+    return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${trazos[tipo] || ''}</svg>`;
+}
+
 function htmlPasoResumen() {
     const modal = pagoModal;
     if (!modal) return '';
     const filas = [];
-    if (modal.banco) filas.push(['Banco origen', bancoOrigenPago()]);
-    if (modal.telefono) filas.push(['Teléfono origen', modal.telefono]);
-    if (modal.cuenta) filas.push([modal.metodo === 'binance' ? 'ID / correo Binance' : 'Correo PayPal', modal.cuenta]);
-    filas.push(['Número de referencia', modal.referenciaDatos]);
-    filas.push(['Monto pagado', modal.montoPagado]);
-    filas.push(['Fecha del pago', formatearFechaPagoDia(modal.fechaPago)]);
-    const filasHtml = filas.map(([label, valor]) => `
-        <div class="comcons-pago-dato">
-            <span class="comcons-pago-dato-label">${escapeHtml(label)}</span>
-            <strong class="comcons-pago-dato-valor">${escapeHtml(valor || '—')}</strong>
+    if (modal.banco) filas.push(['banco', 'Banco origen', bancoOrigenPago()]);
+    if (modal.telefono) filas.push(['telefono', 'Teléfono origen', modal.telefono]);
+    if (modal.cuenta) filas.push(['cuenta', modal.metodo === 'binance' ? 'ID / correo Binance' : 'Correo PayPal', modal.cuenta]);
+    filas.push(['referencia', 'Número de referencia', modal.referenciaDatos]);
+    filas.push(['monto', 'Monto pagado', modal.montoPagado]);
+    filas.push(['fecha', 'Fecha del pago', formatearFechaPagoDia(modal.fechaPago)]);
+    const filasHtml = filas.map(([tipo, label, valor]) => `
+        <div class="comcons-pago-dato comcons-pago-resumen-item">
+            <span class="comcons-pago-resumen-icono" aria-hidden="true">${iconoResumenPago(tipo)}</span>
+            <div class="comcons-pago-resumen-copy">
+                <span class="comcons-pago-dato-label">${escapeHtml(label)}</span>
+                <strong class="comcons-pago-dato-valor">${escapeHtml(valor || '—')}</strong>
+            </div>
         </div>`).join('');
     return `
         <div class="comcons-pago-meta">
@@ -2500,13 +2515,25 @@ function resumenOrigenPago() {
 function htmlPasoComprobante() {
     const modal = pagoModal;
     if (!modal || !modal.comcon) return '';
+    const origen = resumenOrigenPago();
+    const chips = [];
+    if (modal.referenciaDatos) chips.push('Ref. ' + modal.referenciaDatos);
+    if (modal.montoPagado) chips.push(modal.montoPagado);
+    if (modal.fechaPago) chips.push(formatearFechaPagoDia(modal.fechaPago));
     return `
         <div class="comcons-pago-meta">
-            <span class="comcons-pago-chip">${escapeHtml(metodoEtiqueta(modal.metodo))}</span>
+            <span class="comcons-pago-chip">Último paso</span>
             <strong class="comcons-pago-precio">${escapeHtml(formatearUSD(modal.comcon.precio_inscripcion_centavos))}</strong>
         </div>
         <h3 id="comcons-pago-titulo" class="comcons-pago-titulo">Adjunta tu comprobante</h3>
-        <p class="comcons-pago-sub">Sube la imagen del comprobante de pago que puedas descargar desde tu banco. Luego toca <strong>Finalizar</strong>.</p>
+        <p class="comcons-pago-sub">Sube la imagen del comprobante que puedas descargar desde tu banco y toca <strong>Finalizar</strong>.</p>
+        <div class="comcons-pago-resumen-mini">
+            <div class="comcons-pago-resumen-mini-head">
+                <span>${escapeHtml(metodoEtiqueta(modal.metodo))}</span>
+                ${origen ? `<strong>${escapeHtml(origen)}</strong>` : ''}
+            </div>
+            ${chips.length ? `<div class="comcons-pago-resumen-mini-chips">${chips.map((c) => `<span class="comcons-pago-mini-chip">${escapeHtml(c)}</span>`).join('')}</div>` : ''}
+        </div>
         <form id="comcons-modal-form-pago" class="comcons-form comcons-pago-form" novalidate>
             <label class="comcons-pago-archivo" id="comcons-pago-archivo-zona">
                 <input type="file" name="comprobante" id="comcons-pago-archivo-input" accept="image/*" required>
@@ -2520,10 +2547,18 @@ function htmlPasoComprobante() {
                 <span class="comcons-pago-archivo-nombre" id="comcons-pago-archivo-nombre">Sin archivo seleccionado</span>
                 <img id="comcons-pago-archivo-preview" class="comcons-pago-archivo-preview hidden" alt="Vista previa del comprobante">
             </label>
+            <button type="button" class="comcons-pago-quitar-archivo hidden" id="comcons-pago-quitar-archivo" data-comcons-quitar-comprobante>Quitar imagen</button>
             <p class="comcons-ayuda">Formatos: JPG, PNG, WEBP, GIF, AVIF, HEIC.</p>
             <div class="comcons-form-msg" role="alert" aria-live="polite"></div>
+            <div class="comcons-pago-seguro">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2.5"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg>
+                <span>Tus datos se usan solo para verificar el pago.</span>
+            </div>
             <div class="comcons-pago-footer">
-                <button type="submit" class="comcons-btn comcons-btn-primario comcons-pago-btn">Finalizar</button>
+                <button type="submit" class="comcons-btn comcons-btn-primario comcons-pago-btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span>Finalizar</span>
+                </button>
             </div>
         </form>`;
 }
@@ -2724,6 +2759,25 @@ function crearModalPagoBase() {
             return;
         }
         if (t.closest('[data-comcons-cal-cerrar]')) { cerrarCalendarioFechaModal(overlay); return; }
+        if (t.closest('[data-comcons-quitar-comprobante]') && pagoModal) {
+            const input = overlay.querySelector('#comcons-pago-archivo-input');
+            const zona = overlay.querySelector('#comcons-pago-archivo-zona');
+            const nombre = overlay.querySelector('#comcons-pago-archivo-nombre');
+            const preview = overlay.querySelector('#comcons-pago-archivo-preview');
+            const quitar = overlay.querySelector('#comcons-pago-quitar-archivo');
+            if (input) input.value = '';
+            if (zona) zona.classList.remove('con-archivo');
+            if (nombre) nombre.textContent = 'Sin archivo seleccionado';
+            if (preview) { preview.classList.add('hidden'); preview.removeAttribute('src'); }
+            if (quitar) quitar.classList.add('hidden');
+            const tituloArchivo = overlay.querySelector('#comcons-pago-archivo-zona .comcons-pago-archivo-texto strong');
+            if (tituloArchivo) tituloArchivo.textContent = 'Adjuntar comprobante *';
+            if (pagoModal.previewUrl) { try { URL.revokeObjectURL(pagoModal.previewUrl); } catch (e) { /* noop */ } }
+            pagoModal.previewUrl = null;
+            const msg = overlay.querySelector('#comcons-modal-form-pago .comcons-form-msg');
+            if (msg) setMsg(msg, '', '');
+            return;
+        }
         const metodoBtn = t.closest('[data-comcons-modal-metodo]');
         if (metodoBtn && pagoModal) {
             if (metodoBtn.disabled) return;
@@ -2847,14 +2901,40 @@ function crearModalPagoBase() {
         const zona = overlay.querySelector('#comcons-pago-archivo-zona');
         const nombre = overlay.querySelector('#comcons-pago-archivo-nombre');
         const preview = overlay.querySelector('#comcons-pago-archivo-preview');
+        const quitar = overlay.querySelector('#comcons-pago-quitar-archivo');
+        const msg = overlay.querySelector('#comcons-modal-form-pago .comcons-form-msg');
+        const tituloArchivo = overlay.querySelector('#comcons-pago-archivo-zona .comcons-pago-archivo-texto strong');
         if (!file) {
             if (zona) zona.classList.remove('con-archivo');
             if (nombre) nombre.textContent = 'Sin archivo seleccionado';
             if (preview) { preview.classList.add('hidden'); preview.removeAttribute('src'); }
+            if (quitar) quitar.classList.add('hidden');
+            if (tituloArchivo) tituloArchivo.textContent = 'Adjuntar comprobante *';
             return;
         }
+        if (file.size > 10 * 1024 * 1024) {
+            t.value = '';
+            if (zona) zona.classList.remove('con-archivo');
+            if (nombre) nombre.textContent = 'Sin archivo seleccionado';
+            if (preview) { preview.classList.add('hidden'); preview.removeAttribute('src'); }
+            if (quitar) quitar.classList.add('hidden');
+            if (msg) setMsg(msg, 'error', 'El comprobante supera el máximo de 10 MB.');
+            return;
+        }
+        if (file.type && !file.type.startsWith('image/')) {
+            t.value = '';
+            if (zona) zona.classList.remove('con-archivo');
+            if (nombre) nombre.textContent = 'Sin archivo seleccionado';
+            if (preview) { preview.classList.add('hidden'); preview.removeAttribute('src'); }
+            if (quitar) quitar.classList.add('hidden');
+            if (msg) setMsg(msg, 'error', 'El comprobante debe ser una imagen.');
+            return;
+        }
+        if (msg) setMsg(msg, '', '');
         if (zona) zona.classList.add('con-archivo');
         if (nombre) nombre.textContent = file.name + ' · ' + (file.size / (1024 * 1024)).toFixed(2) + ' MB';
+        if (quitar) quitar.classList.remove('hidden');
+        if (tituloArchivo) tituloArchivo.textContent = 'Cambiar comprobante';
         if (preview) {
             if (pagoModal.previewUrl) { try { URL.revokeObjectURL(pagoModal.previewUrl); } catch (e) { /* noop */ } }
             if (/^image\//.test(file.type)) {
@@ -2985,7 +3065,8 @@ function mostrarOverlayVerificandoPago() {
     div.innerHTML = `
         <span class="comcons-pago-procesando-anillo" aria-hidden="true"><span class="comcons-pago-spinner"></span></span>
         <strong>Tu pago está en verificación…</strong>
-        <span>Estamos comprobando los datos y registrando tu pago.</span>`;
+        <span>Estamos comprobando los datos y registrando tu pago.</span>
+        <small class="comcons-pago-verificando-nota">No cierres esta ventana.</small>`;
     overlay.appendChild(div);
 }
 
