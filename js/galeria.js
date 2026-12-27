@@ -97,7 +97,7 @@ export async function cargarGaleria(container) {
     container.setAttribute('aria-busy', 'true');
     
     try {
-        const data = await apiRequest('/obras');
+        const data = await apiRequest('/obras?limit=100');
         if (data && data.success === false) {
             debugLog.error('Error al cargar galería:', data.error);
             container.innerHTML = '<p>Error al cargar las obras.</p>';

@@ -9,7 +9,7 @@ import { showError, showSuccess, showInfo, setButtonLoading } from './notificaci
 import { escapeHtml, debugLog, cloudinaryUrl, safeImgUrl, srcsetCloudinary, cuandoLibre, decodeHTMLEntities } from './utils.js?v=6fc6bda81b';
 // Mismo tracking de vistas que la galería (mismo URL versionado → un solo
 // módulo en memoria; el hash lo mantiene scripts/bump-version.js)
-import { setupViewTracking } from './galeria.js?v=fafcdca276';
+import { setupViewTracking } from './galeria.js?v=0ef629caf8';
 import { cerrarOverlaysFlotantes } from './overlays.js?v=b94e8d4301';
 
 export const AVATAR_DEFAULT = 'iconos/avatar-default.svg';
@@ -486,8 +486,11 @@ export async function actualizarEstadisticas(userId = null, statsData = null) {
     try {
         let res;
         if (userId) {
-            res = await apiRequest('/obras?limit=100');
-            if (Array.isArray(res)) {
+            res = await apiRequest(`/obras?artista=${encodeURIComponent(String(userId))}&limit=1`);
+            if (res && !Array.isArray(res) && res.total != null) {
+                statsCavents.textContent = String(res.total);
+            } else if (Array.isArray(res)) {
+                // Compatibilidad con mocks/versiones antiguas que devuelven array.
                 const obrasUsuario = res.filter(obra =>
                     String(obra.artista_user_id) === String(userId) ||
                     String(obra.user_id) === String(userId) ||
@@ -868,9 +871,15 @@ async function cargarContenidoTab(tab) {
         if (viendoExterno) {
             content.innerHTML = esqueletoGridPerfil();
             try {
-                const res = await apiRequest('/obras?limit=100');
-                if (res && Array.isArray(res)) {
-                    const obrasUsuario = res.filter(obra => String(obra.artista_user_id) === String(perfilExternoId));
+                const res = await apiRequest(`/obras?artista=${encodeURIComponent(String(perfilExternoId))}&limit=100`);
+                let obrasUsuario = null;
+                if (res && Array.isArray(res.obras)) {
+                    obrasUsuario = res.obras;
+                } else if (Array.isArray(res)) {
+                    // Compatibilidad con mocks/versiones antiguas que devuelven array.
+                    obrasUsuario = res.filter(obra => String(obra.artista_user_id) === String(perfilExternoId));
+                }
+                if (obrasUsuario) {
                     renderizarGridObras(obrasUsuario, content);
                 } else {
                     content.innerHTML = '<p style="text-align:center;color:var(--color-text-muted);padding:20px;">No se pudieron cargar las obras.</p>';

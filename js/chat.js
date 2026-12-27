@@ -7,7 +7,7 @@
 import { apiRequest, API_BASE_URL, getAuthToken, cerrarSesionLocal } from './config.js?v=29a6813d18';
 import { artistaActual } from './auth.js?v=00ee6a34fb';
 import { escapeHtml, debugLog, renderText, decodeHTMLEntities, safeImgUrl, srcsetCloudinary, cloudinaryUrl, cuandoLibre } from './utils.js?v=6fc6bda81b';
-import { encontrarSeccionActual, actualizarEstadoNavButtons, actualizarVisibilidadIconosHeader, actualizarModoFlecha, cambiarSeccion, isTransitioningNow } from './galeria-ui.js?v=fe128015b9';
+import { encontrarSeccionActual, actualizarEstadoNavButtons, actualizarVisibilidadIconosHeader, actualizarModoFlecha, cambiarSeccion, isTransitioningNow } from './galeria-ui.js?v=2460fe7822';
 import { cerrarOverlaysFlotantes } from './overlays.js?v=b94e8d4301';
 
 const POLL_MS = 12000;      // 12s entre polls

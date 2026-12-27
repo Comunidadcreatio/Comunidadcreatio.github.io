@@ -8,7 +8,8 @@ const base = 'https://backend-fundacion-atpe.onrender.com';
 const idFantasma = 999999999;
 let problemas = 0;
 
-const obras = await (await fetch(base + '/obras')).json();
+const respuestaObras = await (await fetch(base + '/obras')).json();
+const obras = Array.isArray(respuestaObras) ? respuestaObras : (respuestaObras.obras || []);
 const conComentarios = obras.filter((o) => (o.comments_count || 0) > 0);
 const obra = conComentarios[0] || obras[0];
 
