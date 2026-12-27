@@ -2035,3 +2035,66 @@ body.comcons-modo-lista-activo main {
 .comcons-hero-card .comcons-carrusel-punto.activo::before {
     width: 13px;
 }
+
+/* Indicador del carrusel FIJO (no se desliza con las tarjetas):
+   cápsula pequeña superpuesta al fondo del carrusel; solo cambia el punto activo. */
+.comcons-carrusel-wrap {
+    position: relative;
+}
+
+.comcons-carrusel-wrap > .comcons-carrusel-puntos {
+    position: absolute;
+    top: auto;
+    bottom: 12px;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    z-index: 6;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0;
+    width: fit-content;
+    height: auto;
+    margin: 0;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: rgba(12, 12, 12, 0.48);
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    pointer-events: auto;
+}
+
+.comcons-carrusel-wrap > .comcons-carrusel-puntos .comcons-carrusel-punto {
+    width: 13px;
+    height: 12px;
+}
+
+.comcons-carrusel-wrap > .comcons-carrusel-puntos .comcons-carrusel-punto::before {
+    width: 4px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.55);
+    opacity: 0.7;
+}
+
+.comcons-carrusel-wrap > .comcons-carrusel-puntos .comcons-carrusel-punto.activo::before {
+    width: 9px;
+    height: 4px;
+    background: #fff;
+    opacity: 1;
+}
+
+/* Reservar el hueco inferior para que el botón no quede bajo la cápsula. */
+.comcons-carrusel-wrap.con-indicador .comcons-hero-contenido {
+    padding-bottom: 42px;
+}
+
+@media (max-width: 480px) {
+    .comcons-carrusel-wrap.con-indicador .comcons-hero-contenido {
+        padding-bottom: 38px;
+    }
+    .comcons-carrusel-wrap > .comcons-carrusel-puntos {
+        bottom: 10px;
+    }
+}

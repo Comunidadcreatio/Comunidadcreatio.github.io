@@ -316,10 +316,6 @@ function tarjetaConcursoHTML(c, indice = 0, total = 1) {
     const precio = formatearUSD(c.precio_inscripcion_centavos);
     const etiquetaPrecio = (preAbierta && !abierto) ? 'Preinscripción' : 'Inscripción';
     const idEsc = escapeHtml(String(c.id));
-    const puntosHTML = total > 1 ? `
-        <div class="comcons-carrusel-puntos" role="tablist" aria-label="Concurso ${indice + 1} de ${total}">
-            ${Array.from({ length: total }).map((_, i) => `<button type="button" class="comcons-carrusel-punto${i === indice ? ' activo' : ''}" data-comcons-punto="${i}" role="tab" aria-label="Concurso ${i + 1} de ${total}"></button>`).join('')}
-        </div>` : '';
     const cta = abierto
         ? `<button type="button" class="comcons-btn comcons-btn-acento comcons-btn-cta" data-comcons-ver="${idEsc}">Inscribirme</button>`
         : (preAbierta
@@ -356,7 +352,6 @@ function tarjetaConcursoHTML(c, indice = 0, total = 1) {
                 <div class="comcons-hero-acciones">
                     ${cta}
                 </div>
-                ${puntosHTML}
             </div>
         </article>`;
 }
@@ -422,12 +417,15 @@ function htmlCarruselConcursos(concursos) {
     const flechaDer = '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>';
     const varios = concursos.length > 1;
     return `
-        <div class="comcons-carrusel-wrap">
+        <div class="comcons-carrusel-wrap${varios ? ' con-indicador' : ''}">
             ${varios ? `<button type="button" class="comcons-carrusel-flecha prev" data-comcons-carrusel="prev" aria-label="Concurso anterior">${flechaIzq}</button>` : ''}
             <div class="comcons-carrusel" id="comcons-carrusel" aria-label="Concursos">
                 ${concursos.map((c, i) => tarjetaConcursoHTML(c, i, concursos.length)).join('')}
             </div>
             ${varios ? `<button type="button" class="comcons-carrusel-flecha next" data-comcons-carrusel="next" aria-label="Concurso siguiente">${flechaDer}</button>` : ''}
+            ${varios ? `<div class="comcons-carrusel-puntos" role="tablist" aria-label="Seleccionar concurso">
+                ${concursos.map((c, i) => `<button type="button" class="comcons-carrusel-punto${i === 0 ? ' activo' : ''}" data-comcons-punto="${i}" role="tab" aria-label="Concurso ${i + 1}: ${escapeHtml(c.titulo || '')}"></button>`).join('')}
+            </div>` : ''}
         </div>`;
 }
 
