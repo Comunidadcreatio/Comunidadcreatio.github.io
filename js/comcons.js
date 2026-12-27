@@ -112,6 +112,23 @@ function animarPozosTarjetas() {
         };
         requestAnimationFrame(tick);
     });
+    $$('[data-comcons-preinscritos]').forEach((el) => {
+        const final = Math.max(0, parseInt(el.getAttribute('data-comcons-preinscritos'), 10) || 0);
+        const min = Math.max(0, parseInt(el.getAttribute('data-comcons-preinscritos-min'), 10) || 0);
+        const pintar = (v) => { el.textContent = min > 0 ? (v + ' / ' + min) : String(v); };
+        if (sinMovimiento || final <= 0) { pintar(final); return; }
+        const duracion = 900;
+        const inicio = performance.now();
+        pintar(0);
+        const tick = (ahora) => {
+            const t = Math.min(1, (ahora - inicio) / duracion);
+            const suave = 1 - Math.pow(1 - t, 3);
+            pintar(Math.round(final * suave));
+            if (t < 1) requestAnimationFrame(tick);
+            else pintar(final);
+        };
+        requestAnimationFrame(tick);
+    });
 }
 
 function aplicarTasaEnTarjetas() {
@@ -423,6 +440,50 @@ function tarjetaConcursoHTML(c, indice = 0, total = 1) {
                 <path d="M32 15.1l1.8 3.6 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z" fill="#3b2b07" opacity="0.72"/>
             </g>
         </svg>`;
+    const preinscritos = Math.max(0, Number(c.preinscritos_count || 0));
+    const minPartic = Math.max(0, Number(c.min_participantes || 0));
+    const preinscritosValor = minPartic > 0 ? (preinscritos + ' / ' + minPartic) : String(preinscritos);
+    let preinscritosSub = 'Pagos verificados';
+    if (minPartic > 0) {
+        preinscritosSub = c.minimo_alcanzado
+            ? 'Mínimo alcanzado ✓'
+            : ('Faltan ' + Math.max(0, minPartic - preinscritos) + ' para el mínimo');
+    }
+    const genteSvg = `
+        <svg class="comcons-hero-pozo-icono" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+            <defs>
+                <linearGradient id="pozoGente-${idEsc}" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#fffbe8"/>
+                    <stop offset="50%" stop-color="#f5d87a"/>
+                    <stop offset="100%" stop-color="#c99a2e"/>
+                </linearGradient>
+            </defs>
+            <circle cx="32" cy="32" r="29" fill="rgba(245,197,66,0.10)" stroke="rgba(245,197,66,0.34)" stroke-width="1"/>
+            <g class="comcons-hero-pozo-destellos">
+                <path d="M49 12l1.4 3 3 1.4-3 1.4L49 20.8l-1.4-3-3-1.4 3-1.4z" fill="#fff4c2"/>
+            </g>
+            <circle cx="19" cy="28.5" r="4.6" fill="url(#pozoGente-${idEsc})"/>
+            <path d="M11.5 42.2c0-4.4 3.3-7.7 7.5-7.7s7.5 3.3 7.5 7.7v2.6h-15z" fill="url(#pozoGente-${idEsc})" opacity="0.78"/>
+            <circle cx="45" cy="28.5" r="4.6" fill="url(#pozoGente-${idEsc})"/>
+            <path d="M37.5 42.2c0-4.4 3.3-7.7 7.5-7.7s7.5 3.3 7.5 7.7v2.6h-15z" fill="url(#pozoGente-${idEsc})" opacity="0.78"/>
+            <circle cx="32" cy="23.5" r="6.2" fill="url(#pozoGente-${idEsc})"/>
+            <path d="M21 44.8c0-6 4.9-10.6 11-10.6s11 4.6 11 10.6v2.4H21z" fill="url(#pozoGente-${idEsc})"/>
+        </svg>`;
+    const slidePozo = (oculto) => `
+        <div class="comcons-hero-pozo-slide"${oculto ? ' aria-hidden="true"' : ''}>
+            <span class="comcons-hero-pozo-halo" aria-hidden="true"></span>
+            ${pozoSvg}
+            <span class="comcons-hero-pozo-etiqueta">Pozo de premios</span>
+            <strong class="comcons-hero-pozo-monto" data-comcons-pozo="${pozoCents}">${escapeHtml(formatearUSD(pozoCents))}</strong>
+        </div>`;
+    const slidePreinscritos = `
+        <div class="comcons-hero-pozo-slide">
+            <span class="comcons-hero-pozo-halo" aria-hidden="true"></span>
+            ${genteSvg}
+            <span class="comcons-hero-pozo-etiqueta">Preinscritos</span>
+            <strong class="comcons-hero-pozo-monto" data-comcons-preinscritos="${preinscritos}" data-comcons-preinscritos-min="${minPartic}">${escapeHtml(preinscritosValor)}</strong>
+            <span class="comcons-hero-pozo-sub">${escapeHtml(preinscritosSub)}</span>
+        </div>`;
     const accionCta = abierto ? 'Inscribirme' : (preAbierta ? 'Preinscribirme' : null);
     const precioTexto = 'Solo por: ' + precio;
     const cta = accionCta
@@ -456,11 +517,12 @@ function tarjetaConcursoHTML(c, indice = 0, total = 1) {
                 ${tieneDescripcion ? `<button type="button" class="comcons-hero-enlace comcons-hero-enlace-descripcion" data-comcons-descripcion="${idEsc}">Ver descripción</button>` : ''}
             </div>
             <div class="comcons-hero-contenido">
-                <div class="comcons-hero-pozo">
-                    <span class="comcons-hero-pozo-halo" aria-hidden="true"></span>
-                    ${pozoSvg}
-                    <span class="comcons-hero-pozo-etiqueta">Pozo de premios</span>
-                    <strong class="comcons-hero-pozo-monto" data-comcons-pozo="${pozoCents}">${escapeHtml(formatearUSD(pozoCents))}</strong>
+                <div class="comcons-hero-pozo-carrusel" role="group" aria-label="Pozo de premios y preinscritos">
+                    <div class="comcons-hero-pozo-track">
+                        ${slidePozo(false)}
+                        ${slidePreinscritos}
+                        ${slidePozo(true)}
+                    </div>
                 </div>
                 <div class="comcons-hero-acciones">
                     ${cta}
