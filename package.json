@@ -5,6 +5,7 @@
   "main": "index.js",
   "scripts": {
     "check": "node scripts/verificar-tipos.mjs",
+    "dev": "node scripts/dev-preview.mjs",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {
