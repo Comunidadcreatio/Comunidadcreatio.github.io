@@ -28,7 +28,7 @@
 //
 //  3) TOPE DE ENTRADAS. Con la rotación esto ya no debería crecer, pero un tope
 //     explícito evita que un dispositivo que se salte un `activate` acumule basura.
-var CACHE_NAME = 'creatio-cache-v243';   // esta línea la reescribe bump-version.js en cada release
+var CACHE_NAME = 'creatio-cache-v244';   // esta línea la reescribe bump-version.js en cada release
 var CACHEABLE_PREFIXES = ['/js/', '/css/', '/iconos/'];
 // Tope de entradas de caché y cuánto se espera a la red antes de tirar de caché.
 var MAX_ENTRADAS = 80;
@@ -160,7 +160,16 @@ self.addEventListener('push', function (event) {
         data: { url: data.url || './' }
     };
     if (data.tag) options.tag = data.tag; // agrupa notificaciones del mismo chat/cavent
-    event.waitUntil(self.registration.showNotification(title, options));
+    var tareas = [self.registration.showNotification(title, options)];
+    // Avisar a las pestañas abiertas para mostrar también el aviso dentro de la app
+    if (self.clients && typeof self.clients.matchAll === 'function') {
+        tareas.push(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (lista) {
+            lista.forEach(function (cliente) {
+                try { cliente.postMessage({ type: 'push-notificacion', payload: data }); } catch (e) { /* noop */ }
+            });
+        }));
+    }
+    event.waitUntil(Promise.all(tareas));
 });
 
 self.addEventListener('notificationclick', function (event) {

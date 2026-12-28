@@ -117,6 +117,23 @@ function iniciarSeguimientoActividad() {
 // ============================================
 // POLLING DE NOTIFICACIONES (BADGE CAMPANA)
 // ============================================
+// Aviso en primer plano cuando un push web llega con la app abierta.
+if ('serviceWorker' in navigator && navigator.serviceWorker) {
+    navigator.serviceWorker.addEventListener('message', (ev) => {
+        const msg = ev && ev.data;
+        if (!msg || msg.type !== 'push-notificacion') return;
+        const payload = msg.payload || {};
+        const d = payload.data || {};
+        if (d.tipo !== 'comcon') return;
+        const id = Number(d.comconId || 0);
+        if (!id) return;
+        if (typeof window.refrescarNotificaciones === 'function') window.refrescarNotificaciones();
+        window.dispatchEvent(new CustomEvent('comcon-notificacion', {
+            detail: { id, estado: d.estado || '', titulo: payload.title || '', cuerpo: payload.body || '' }
+        }));
+    });
+}
+
 async function fetchNotificacionesCount() {
     try {
         const data = await apiRequest('/api/artistas/notificaciones/no-leidas');
