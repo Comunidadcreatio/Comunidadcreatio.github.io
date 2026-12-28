@@ -252,10 +252,21 @@ export function setupPush() {
                     id: Math.floor(Date.now() / 1000) % 2147483647,
                     title: tituloNotif,
                     body: cuerpoNotif,
-                    channelId: 'chat',
+                    channelId: d.tipo === 'comcon' ? 'default' : 'chat',
                     data: n.data || {}
                 }]
             }).catch((e) => diag('localNotifError', e.message || String(e)));
+        }
+        if (d.tipo === 'comcon') {
+            if (typeof window.refrescarNotificaciones === 'function') window.refrescarNotificaciones();
+            const cid = Number(d.comconId || 0);
+            diag('comcon', 'Push de Comcons en primer plano id=' + cid + ' estado=' + (d.estado || ''));
+            if (cid) {
+                window.dispatchEvent(new CustomEvent('comcon-notificacion', {
+                    detail: { id: cid, estado: d.estado || '', titulo: tituloNotif, cuerpo: cuerpoNotif }
+                }));
+            }
+            return;
         }
         diag('manejar', 'Llamando manejarPush con tipo=' + (d.tipo || 'sin tipo'));
         manejarPush(d);
@@ -373,6 +384,19 @@ function manejarPush(d) {
         if (typeof window.refrescarNotificaciones === 'function') {
             window.refrescarNotificaciones();
             diag('manejar', 'Badge de notificaciones refrescado');
+        }
+    } else if (d.tipo === 'comcon') {
+        if (typeof window.refrescarNotificaciones === 'function') {
+            window.refrescarNotificaciones();
+        }
+        const cid = Number(d.comconId || 0);
+        diag('manejar', 'Notificación Comcons tocada id=' + cid + ' estado=' + (d.estado || ''));
+        if (cid) {
+            if (typeof window.__comconAbrirDesdePush === 'function') {
+                window.__comconAbrirDesdePush(cid, d.estado || '');
+            } else {
+                window.__comconPendiente = { id: cid, estado: d.estado || '' };
+            }
         }
     }
 }

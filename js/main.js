@@ -44,9 +44,9 @@ import {
 } from './panel-ui.js?v=d150a4b8a4';
 import { cargarGaleria, mostrarGaleria } from './galeria.js?v=a037036b75';
 import { setupProblogs, abrirProblogDesdeNotificacion, volverDesdeLectura } from './problogs.js?v=d110554b40';
-import { setupComcons } from './comcons.js?v=a0c5b0e07d';
+import { setupComcons } from './comcons.js?v=501fadacf1';
 import { setupChat, refrescarChatNoLeidos } from './chat.js?v=141771b170';
-import { setupPush } from './push.js?v=fd9031c210';
+import { setupPush } from './push.js?v=7fee2710eb';
 // cuenta.js se carga lazy (13 KB) — solo cuando el usuario abre Mi Cuenta
 // busqueda.js se carga lazy (6 KB) — solo cuando el usuario usa el buscador
 
@@ -154,12 +154,12 @@ async function cargarNotificaciones() {
             return;
         }
         empty.style.display = 'none';
-        const iconos = { like: '❤️', comment: '💬', view: '👁', follow: '👤', mention: '📢' };
+        const iconos = { like: '❤️', comment: '💬', view: '👁', follow: '👤', mention: '📢', comcon: '🏆' };
         list.innerHTML = data.notificaciones.map(n => {
             const avatarHTML = n.actor_foto
                 ? `<div class="notif-avatar-wrap"><img src="${safeImgUrl(cloudinaryUrl(n.actor_foto, 96))}" srcset="${srcsetCloudinary(n.actor_foto, [48, 96, 144])}" sizes="44px" decoding="async" loading="lazy" class="notif-avatar" alt="${renderText(n.actor_nombre)}"><span class="notif-avatar-badge">${iconos[n.tipo] || '🔔'}</span></div>`
                 : `<div class="notif-avatar-wrap notif-avatar-default"><span class="notif-avatar-initial">${(n.actor_nombre || '?')[0].toUpperCase()}</span><span class="notif-avatar-badge">${iconos[n.tipo] || '🔔'}</span></div>`;
-            return `<div class="notif-item${n.leida ? ' leida' : ''}" data-id="${n.id}" data-obra="${n.obra_id || ''}" data-problog="${n.problog_id || ''}">
+            return `<div class="notif-item${n.leida ? ' leida' : ''}" data-id="${n.id}" data-obra="${n.obra_id || ''}" data-problog="${n.problog_id || ''}" data-comcon="${n.comcon_id || ''}">
                 ${avatarHTML}
                 <div class="notif-body">
                     <div class="notif-mensaje">${renderText(n.mensaje)}</div>
@@ -171,6 +171,13 @@ async function cargarNotificaciones() {
         // Click en notificación → redirige al cavent en la galería
         list.querySelectorAll('.notif-item').forEach(item => {
             item.addEventListener('click', async () => {
+                // Pago de Comcons verificado/rechazado -> lleva a Comcons y abre el estado.
+                const comconId = /** @type {HTMLElement} */ (item).dataset.comcon;
+                if (comconId) {
+                    /** @type {HTMLElement} */ (document.getElementById('notif-dropdown')).classList.add('hidden');
+                    window.dispatchEvent(new CustomEvent('comcon-abrir', { detail: { id: Number(comconId), estado: '' } }));
+                    return;
+                }
                 // Comentario en una publicación -> se abre su lectura.
                 const problogId = /** @type {HTMLElement} */ (item).dataset.problog;
                 if (problogId) {

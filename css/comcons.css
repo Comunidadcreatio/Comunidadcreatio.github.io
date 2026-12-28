@@ -7999,3 +7999,121 @@ body.comcons-modal-abierto .notification {
         animation-duration: 1.6s !important;
     }
 }
+
+/* ==============================================
+   AVISO EMERGENTE DE DECISIÓN DE PAGO (Comcons)
+   ============================================== */
+.comcon-aviso-app {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+    z-index: 24000;
+    max-width: 430px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 12px;
+    border-radius: 16px;
+    background: var(--color-surface, #fff);
+    color: var(--color-text, #1a1a1a);
+    border: 1px solid rgba(22, 163, 74, 0.35);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22);
+    font-family: 'Nunito', sans-serif;
+    animation: comconAvisoEntrar 0.28s ease-out;
+}
+
+.comcon-aviso-app.rechazado {
+    border-color: rgba(220, 38, 38, 0.35);
+}
+
+.comcon-aviso-app-icono {
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(22, 163, 74, 0.14);
+    color: #16a34a;
+}
+
+.comcon-aviso-app.rechazado .comcon-aviso-app-icono {
+    background: rgba(220, 38, 38, 0.14);
+    color: #dc2626;
+}
+
+.comcon-aviso-app-icono svg {
+    width: 19px;
+    height: 19px;
+}
+
+.comcon-aviso-app-copy {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.comcon-aviso-app-copy strong {
+    font-size: 13.5px;
+    font-weight: 900;
+    line-height: 1.2;
+}
+
+.comcon-aviso-app-copy span {
+    font-size: 11.5px;
+    line-height: 1.3;
+    opacity: 0.78;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.comcon-aviso-app-accion {
+    flex: 0 0 auto;
+    border: 0;
+    border-radius: 999px;
+    padding: 8px 11px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    background: var(--color-primary, #1a1a1a);
+    color: #fff;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.comcon-aviso-app-cerrar {
+    flex: 0 0 26px;
+    width: 26px;
+    height: 26px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    opacity: 0.55;
+    font-size: 13px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+@media (max-width: 380px) {
+    .comcon-aviso-app {
+        gap: 8px;
+        padding: 10px;
+    }
+    .comcon-aviso-app-accion {
+        padding: 7px 9px;
+        font-size: 10px;
+    }
+}
+
+@keyframes comconAvisoEntrar {
+    from { opacity: 0; transform: translateY(14px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}

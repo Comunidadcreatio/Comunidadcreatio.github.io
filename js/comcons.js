@@ -3692,6 +3692,89 @@ function cargarSegunVista() {
     }
 }
 
+function mostrarAvisoComconApp(detalle) {
+    const d = detalle || {};
+    const id = Number(d.id || 0);
+    const estado = String(d.estado || '');
+    const esRechazo = estado === 'rechazado';
+    const titulo = d.titulo || (esRechazo ? 'Pago rechazado' : 'Pago verificado');
+    const cuerpo = d.cuerpo || (esRechazo
+        ? 'Revisa el motivo en Comcons y reintenta tu pago.'
+        : 'Tu pago fue verificado. Toca para acceder al concurso.');
+    const prev = document.getElementById('comcon-aviso-app');
+    if (prev) prev.remove();
+    const icono = esRechazo
+        ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>'
+        : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+    const div = document.createElement('div');
+    div.id = 'comcon-aviso-app';
+    div.className = 'comcon-aviso-app' + (esRechazo ? ' rechazado' : '');
+    div.setAttribute('role', 'alert');
+    div.innerHTML = `
+        <span class="comcon-aviso-app-icono" aria-hidden="true">${icono}</span>
+        <div class="comcon-aviso-app-copy">
+            <strong>${escapeHtml(titulo)}</strong>
+            <span>${escapeHtml(cuerpo)}</span>
+        </div>
+        <button type="button" class="comcon-aviso-app-accion">Ver en Comcons</button>
+        <button type="button" class="comcon-aviso-app-cerrar" aria-label="Cerrar aviso">✕</button>`;
+    document.body.appendChild(div);
+    let timer = setTimeout(() => { if (div.parentElement) div.remove(); }, 12000);
+    const cerrar = () => { clearTimeout(timer); if (div.parentElement) div.remove(); };
+    div.querySelector('.comcon-aviso-app-cerrar').addEventListener('click', cerrar);
+    div.querySelector('.comcon-aviso-app-accion').addEventListener('click', () => {
+        cerrar();
+        if (id) abrirConcomDesdeNotificacion(id, estado);
+        else {
+            const seccion = document.getElementById('comcons');
+            cambiarSeccion('comcons');
+            if (seccion) seccion.classList.remove('hidden');
+        }
+    });
+}
+
+async function abrirConcomDesdeNotificacion(id, estado) {
+    const cid = Number(id || 0);
+    if (!cid) return;
+    const seccion = document.getElementById('comcons');
+    const visible = seccion && !seccion.classList.contains('hidden');
+    if (!visible) {
+        vista = 'lista';
+        concursoActualId = null;
+        cambiarSeccion('comcons');
+        cancelarPreloaderComcons();
+    } else {
+        document.body.classList.remove('comcons-admin-abierto');
+        actualizarBotonAdmin();
+    }
+    if (String(estado || '') === 'verificado') {
+        vista = 'detalle';
+        concursoActualId = cid;
+        cancelarPreloaderComcons();
+        await renderDetalle(cid);
+        return;
+    }
+    vista = 'lista';
+    concursoActualId = null;
+    cancelarPreloaderComcons();
+    renderLista();
+    abrirEstadoPagoModal(cid);
+}
+
+function procesarComconDesdeUrl() {
+    try {
+        const url = new URL(window.location.href);
+        const id = Number(url.searchParams.get('comcon') || 0);
+        if (!id) return;
+        const estado = url.searchParams.get('estado') || '';
+        url.searchParams.delete('comcon');
+        url.searchParams.delete('estado');
+        const limpia = url.pathname + (url.search ? url.search : '') + (url.hash || '');
+        try { window.history.replaceState({}, '', limpia); } catch (e) { /* noop */ }
+        setTimeout(() => abrirConcomDesdeNotificacion(id, estado), 0);
+    } catch (e) { /* noop */ }
+}
+
 export function setupComcons() {
     if (inicializado) return;
     inicializado = true;
@@ -3833,6 +3916,23 @@ export function setupComcons() {
             return;
         }
     });
+
+    window.addEventListener('comcon-abrir', (ev) => {
+        const det = (ev && ev.detail) || {};
+        if (det.id) abrirConcomDesdeNotificacion(det.id, det.estado || '');
+    });
+    window.addEventListener('comcon-notificacion', (ev) => {
+        mostrarAvisoComconApp((ev && ev.detail) || {});
+    });
+    window.__comconAbrirDesdePush = abrirConcomDesdeNotificacion;
+    if (window.__comconPendiente) {
+        const pendiente = window.__comconPendiente;
+        window.__comconPendiente = null;
+        if (pendiente && pendiente.id) {
+            setTimeout(() => abrirConcomDesdeNotificacion(pendiente.id, pendiente.estado || ''), 0);
+        }
+    }
+    procesarComconDesdeUrl();
 
     // Sincronizar el icono del header con la sección visible en este momento.
     actualizarBotonAdmin();
