@@ -8117,3 +8117,790 @@ body.comcons-modal-abierto .notification {
     from { opacity: 0; transform: translateY(14px) scale(0.98); }
     to { opacity: 1; transform: translateY(0) scale(1); }
 }
+
+/* ==============================================
+   PESTAÑAS DEL PANEL ADMIN: misma barra que el filtro público
+   ============================================== */
+.comcons-tabs-admin .comcons-tab {
+    font-size: 10.5px;
+    white-space: normal;
+    line-height: 1.15;
+}
+
+@media (max-width: 380px) {
+    .comcons-tabs-admin .comcons-tab {
+        font-size: 9.5px;
+        padding: 11px 4px;
+    }
+}
+
+/* El panel admin ya no lleva título ni pestañas internas: la barra superior
+   ocupa ese lugar, así que el contenido empieza directo. */
+.comcons-admin {
+    gap: 12px;
+}
+
+/* La barra del panel admin ocupa todo el ancho, sin aire lateral. */
+body.comcons-admin-abierto main {
+    padding-left: 0;
+    padding-right: 0;
+}
+
+body.comcons-admin-abierto .comcons-tabs {
+    margin-left: 0;
+    margin-right: 0;
+    width: 100%;
+    left: 0;
+    right: 0;
+}
+
+/* El contenido sí conserva su margen interior. */
+body.comcons-admin-abierto .comcons-admin {
+    padding-left: 12px;
+    padding-right: 12px;
+    box-sizing: border-box;
+}
+
+/* Botón flotante para crear concurso: inferior derecha, encima de la barra inferior. */
+.comcons-admin-fab {
+    position: fixed;
+    right: 18px;
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+    z-index: 950;
+    width: 56px;
+    height: 56px;
+    border: none;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-ink);
+    color: var(--color-bg, #fff);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28), 0 3px 8px rgba(0, 0, 0, 0.18);
+    cursor: pointer;
+    transition: transform 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.comcons-admin-fab svg {
+    width: 24px;
+    height: 24px;
+    display: block;
+}
+
+.comcons-admin-fab:active {
+    transform: scale(0.93);
+}
+
+.comcons-admin-fab:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 16px 32px rgba(0, 0, 0, 0.32), 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.comcons-admin-fab:focus-visible {
+    outline: 3px solid var(--color-focus, #f5c542);
+    outline-offset: 3px;
+}
+
+.comcons-admin-fab.hidden {
+    display: none;
+}
+
+@media (max-width: 380px) {
+    .comcons-admin-fab {
+        right: 14px;
+        width: 52px;
+        height: 52px;
+    }
+}
+
+/* ==============================================
+   CONCURSOS EN ACORDEÓN (PANEL ADMIN)
+   ============================================== */
+.comcons-admin-acordeon {
+    padding: 0;
+    overflow: hidden;
+    gap: 0;
+}
+
+.comcons-admin-acordeon-head {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 0.15s ease;
+}
+
+.comcons-admin-acordeon-head:hover {
+    background: var(--color-gray-50);
+}
+
+.comcons-admin-acordeon-head:focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: -2px;
+}
+
+.comcons-admin-acordeon-titulo {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+}
+
+.comcons-admin-acordeon-titulo strong {
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.25;
+    color: var(--color-ink);
+    overflow-wrap: anywhere;
+}
+
+.comcons-admin-acordeon-chips {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.comcons-admin-acordeon-flecha {
+    flex: 0 0 22px;
+    width: 22px;
+    height: 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-text-muted);
+    transition: transform 0.22s ease;
+}
+
+.comcons-admin-acordeon-flecha svg {
+    width: 18px;
+    height: 18px;
+    display: block;
+}
+
+.comcons-admin-acordeon.abierto .comcons-admin-acordeon-flecha {
+    transform: rotate(180deg);
+}
+
+.comcons-admin-acordeon-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px 14px 14px;
+    border-top: 1px solid var(--color-border-soft, var(--color-gray-200));
+    animation: comconsAcordeonAbrir 0.2s ease-out;
+}
+
+.comcons-admin-acordeon-panel[hidden] {
+    display: none;
+}
+
+@keyframes comconsAcordeonAbrir {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .comcons-admin-acordeon-panel {
+        animation: none;
+    }
+    .comcons-admin-acordeon-flecha {
+        transition: none;
+    }
+}
+
+/* Altura uniforme en todos los acordeones: título en una fila y etiquetas en otra. */
+.comcons-admin-acordeon-head {
+    height: 72px;
+    min-height: 72px;
+    max-height: 72px;
+    padding: 10px 14px;
+    box-sizing: border-box;
+    align-items: center;
+}
+
+.comcons-admin-acordeon-head .comcons-admin-acordeon-textos {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+}
+
+.comcons-admin-acordeon-head .comcons-admin-acordeon-titulo {
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.3;
+    color: var(--color-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.comcons-admin-acordeon-head .comcons-admin-acordeon-chips {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 5px;
+    height: 20px;
+    overflow: hidden;
+}
+
+.comcons-admin-acordeon-head .comcons-admin-acordeon-chips .comcons-chip {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    height: 20px;
+    padding: 0 8px;
+    box-sizing: border-box;
+    font-size: 10px;
+    line-height: 1;
+}
+
+/* ==============================================
+   ACORDEÓN ADMIN: etiquetas más pulidas y barra de acciones inferior
+   ============================================== */
+.comcons-admin-acordeon-head .comcons-admin-acordeon-chips {
+    height: 22px;
+    gap: 6px;
+}
+
+.comcons-admin-acordeon-head .comcons-admin-acordeon-chips .comcons-chip {
+    height: 22px;
+    padding: 0 9px;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    border-width: 1px;
+}
+
+.comcons-admin-acordeon-head .comcons-admin-acordeon-chips .comcons-chip.fase-abierto,
+.comcons-admin-acordeon-head .comcons-admin-acordeon-chips .comcons-chip.fase-proximo,
+.comcons-admin-acordeon-head .comcons-admin-acordeon-chips .comcons-chip.fase-en_juicio,
+.comcons-admin-acordeon-head .comcons-admin-acordeon-chips .comcons-chip.fase-en_espera,
+.comcons-admin-acordeon-head .comcons-admin-acordeon-chips .comcons-chip.fase-cancelado {
+    gap: 5px;
+}
+
+.comcons-admin-acordeon-head .comcons-admin-acordeon-chips .comcons-chip.fase-abierto::before,
+.comcons-admin-acordeon-head .comcons-admin-acordeon-chips .comcons-chip.fase-proximo::before,
+.comcons-admin-acordeon-head .comcons-admin-acordeon-chips .comcons-chip.fase-en_juicio::before,
+.comcons-admin-acordeon-head .comcons-admin-acordeon-chips .comcons-chip.fase-en_espera::before,
+.comcons-admin-acordeon-head .comcons-admin-acordeon-chips .comcons-chip.fase-cancelado::before {
+    content: '';
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+.comcons-admin-acordeon-head .comcons-admin-acordeon-chips .comcons-chip.tipo {
+    background: var(--color-gray-100);
+    border-color: var(--color-gray-200);
+    color: var(--color-text-muted);
+}
+
+/* La fila de botones va pegada al borde inferior del acordeón, a todo el ancho. */
+.comcons-admin-acordeon-panel {
+    padding: 12px 14px 0;
+    gap: 10px;
+}
+
+.comcons-admin-acordeon-panel .comcons-admin-datos {
+    padding-bottom: 2px;
+}
+
+.comcons-admin-acordeon-panel .comcons-admin-acciones {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 0;
+    margin: 2px -14px 0;
+    border-top: 1px solid var(--color-border-soft, var(--color-gray-200));
+}
+
+.comcons-admin-acordeon-panel .comcons-admin-acciones .comcons-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 44px;
+    padding: 8px 4px;
+    border: none;
+    border-right: 1px solid var(--color-border-soft, var(--color-gray-200));
+    border-radius: 0;
+    background: transparent;
+    color: var(--color-ink);
+    font-family: 'Nunito', sans-serif;
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: 0;
+    text-align: center;
+    white-space: normal;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.comcons-admin-acordeon-panel .comcons-admin-acciones .comcons-btn:last-child {
+    border-right: none;
+}
+
+.comcons-admin-acordeon-panel .comcons-admin-acciones .comcons-btn-acento {
+    color: var(--color-warning-dark, #b45309);
+    background: color-mix(in srgb, var(--color-warning, #d97706) 9%, transparent);
+}
+
+.comcons-admin-acordeon-panel .comcons-admin-acciones .comcons-btn-peligro {
+    color: var(--color-danger);
+    background: color-mix(in srgb, var(--color-danger) 7%, transparent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .comcons-admin-acordeon-panel .comcons-admin-acciones .comcons-btn:hover {
+        background: var(--color-gray-50);
+    }
+    .comcons-admin-acordeon-panel .comcons-admin-acciones .comcons-btn-acento:hover {
+        background: color-mix(in srgb, var(--color-warning, #d97706) 16%, transparent);
+    }
+    .comcons-admin-acordeon-panel .comcons-admin-acciones .comcons-btn-peligro:hover {
+        background: color-mix(in srgb, var(--color-danger) 13%, transparent);
+    }
+}
+
+.comcons-admin-acordeon-panel .comcons-admin-acciones .comcons-btn:active {
+    background: var(--color-gray-100);
+}
+
+@media (max-width: 380px) {
+    .comcons-admin-acordeon-panel .comcons-admin-acciones .comcons-btn {
+        font-size: 9.5px;
+        padding: 8px 2px;
+    }
+}
+
+/* Anula el padding del panel que antes tenía el borde inferior redondeado */
+.comcons-admin-acordeon.abierto {
+    border-color: color-mix(in srgb, var(--color-ink) 18%, var(--color-border-soft, var(--color-gray-200)));
+}
+
+/* ==============================================
+   ACORDEÓN ADMIN — PULIDO VISUAL
+   ============================================== */
+.comcons-admin-lista {
+    gap: 12px;
+}
+
+.comcons-admin-acordeon {
+    border-radius: 18px;
+    border-color: var(--color-border-soft, var(--color-gray-200));
+    background: var(--color-bg);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.035);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.comcons-admin-acordeon.abierto {
+    border-color: color-mix(in srgb, var(--color-ink) 24%, var(--color-border-soft, var(--color-gray-200)));
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.08);
+}
+
+.comcons-admin-acordeon-head {
+    gap: 11px;
+    padding: 10px 12px;
+}
+
+.comcons-admin-acordeon-icono {
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-warning-dark, #b45309);
+    background: color-mix(in srgb, var(--color-warning, #d97706) 13%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-warning, #d97706) 26%, transparent);
+}
+
+.comcons-admin-acordeon-icono svg {
+    width: 18px;
+    height: 18px;
+    display: block;
+}
+
+.comcons-admin-acordeon-flecha {
+    flex: 0 0 28px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    background: var(--color-gray-50);
+    color: var(--color-text-muted);
+    transition: transform 0.22s ease, background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.comcons-admin-acordeon.abierto .comcons-admin-acordeon-flecha {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: var(--color-bg);
+}
+
+.comcons-admin-acordeon-panel {
+    background: color-mix(in srgb, var(--color-gray-50) 55%, var(--color-bg));
+}
+
+.comcons-admin-acordeon-panel .comcons-admin-datos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    align-items: stretch;
+}
+
+.comcons-admin-acordeon-panel .comcons-admin-datos > span {
+    min-width: 0;
+    padding: 7px 9px;
+    border-radius: 10px;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    line-height: 1.35;
+    font-size: 11px;
+    overflow-wrap: anywhere;
+}
+
+.comcons-admin-acordeon-panel .comcons-admin-datos > span:first-child {
+    grid-column: 1 / -1;
+}
+
+.comcons-admin-acordeon-panel .comcons-admin-datos strong {
+    color: var(--color-ink);
+    font-weight: 800;
+}
+
+.comcons-admin-acordeon-panel .comcons-admin-acciones .comcons-btn {
+    flex-direction: column;
+    gap: 3px;
+    min-height: 52px;
+    padding: 8px 2px;
+    font-size: 9.5px;
+}
+
+.comcons-admin-accion-icono {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 17px;
+    height: 17px;
+    opacity: 0.9;
+}
+
+.comcons-admin-accion-icono svg {
+    width: 16px;
+    height: 16px;
+    display: block;
+}
+
+.comcons-admin-accion-texto {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 3px;
+}
+
+.comcons-admin-accion-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 14px;
+    height: 14px;
+    padding: 0 3px;
+    border-radius: 999px;
+    background: var(--color-warning-solid, #b45309);
+    color: #fff;
+    font-size: 8px;
+    font-weight: 900;
+    line-height: 1;
+}
+
+@media (max-width: 380px) {
+    .comcons-admin-acordeon-head {
+        gap: 8px;
+        padding: 8px 10px;
+    }
+    .comcons-admin-acordeon-icono {
+        flex-basis: 32px;
+        width: 32px;
+        height: 32px;
+    }
+    .comcons-admin-acordeon-icono svg {
+        width: 16px;
+        height: 16px;
+    }
+    .comcons-admin-acordeon-flecha {
+        flex-basis: 26px;
+        width: 26px;
+        height: 26px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .comcons-admin-acordeon,
+    .comcons-admin-acordeon-flecha {
+        transition: none;
+    }
+}
+
+/* ==============================================
+   ACORDEÓN ADMIN: miniatura de portada y datos en columnas
+   ============================================== */
+.comcons-admin-acordeon-mini {
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-gray-100);
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    color: var(--color-warning-dark, #b45309);
+    box-sizing: border-box;
+}
+
+.comcons-admin-acordeon-mini img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.comcons-admin-acordeon-mini.sin-portada {
+    background: color-mix(in srgb, var(--color-warning, #d97706) 12%, transparent);
+    border-color: color-mix(in srgb, var(--color-warning, #d97706) 24%, transparent);
+}
+
+.comcons-admin-acordeon-mini.sin-portada svg {
+    width: 20px;
+    height: 20px;
+    display: block;
+}
+
+.comcons-admin-acordeon-panel .comcons-admin-datos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+    gap: 7px;
+    align-items: stretch;
+}
+
+.comcons-admin-acordeon-panel .comcons-admin-datos .comcons-admin-dato {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    box-sizing: border-box;
+}
+
+.comcons-admin-acordeon-panel .comcons-admin-datos .comcons-admin-dato-ancho {
+    grid-column: 1 / -1;
+}
+
+.comcons-admin-dato-etiqueta {
+    font-family: 'Nunito', sans-serif;
+    font-size: 9px;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+}
+
+.comcons-admin-dato-valor {
+    font-family: 'Nunito', sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.35;
+    color: var(--color-ink);
+    overflow-wrap: anywhere;
+}
+
+.comcons-admin-dato-aviso {
+    font-weight: 700;
+    color: var(--color-warning-dark, #b45309);
+}
+
+@media (max-width: 380px) {
+    .comcons-admin-acordeon-mini {
+        flex-basis: 40px;
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+    }
+    .comcons-admin-acordeon-mini.sin-portada svg {
+        width: 18px;
+        height: 18px;
+    }
+    .comcons-admin-acordeon-panel .comcons-admin-datos {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* ==============================================
+   ACORDEÓN ADMIN: datos más limpios, en tabla de columnas con divisores
+   ============================================== */
+.comcons-admin-acordeon-panel .comcons-admin-datos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
+    align-items: stretch;
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--color-bg);
+}
+
+.comcons-admin-acordeon-panel .comcons-admin-datos .comcons-admin-dato {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 9px 12px;
+    border-radius: 0;
+    background: transparent;
+    border: 0;
+    border-right: 1px solid var(--color-border-soft, var(--color-gray-200));
+    border-bottom: 1px solid var(--color-border-soft, var(--color-gray-200));
+    box-sizing: border-box;
+}
+
+.comcons-admin-acordeon-panel .comcons-admin-datos .comcons-admin-dato-ancho {
+    grid-column: 1 / -1;
+    border-right: none;
+}
+
+.comcons-admin-acordeon-panel .comcons-admin-datos .comcons-admin-dato:nth-child(2n+3) {
+    border-right: none;
+}
+
+.comcons-admin-acordeon-panel .comcons-admin-datos .comcons-admin-dato:nth-child(n+4) {
+    border-bottom: none;
+}
+
+.comcons-admin-acordeon-panel .comcons-admin-datos .comcons-admin-dato-etiqueta {
+    font-size: 8.5px;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+}
+
+.comcons-admin-acordeon-panel .comcons-admin-datos .comcons-admin-dato-valor {
+    font-size: 12.5px;
+    font-weight: 800;
+    line-height: 1.35;
+    color: var(--color-ink);
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 340px) {
+    .comcons-admin-acordeon-panel .comcons-admin-datos {
+        grid-template-columns: 1fr;
+    }
+    .comcons-admin-acordeon-panel .comcons-admin-datos .comcons-admin-dato {
+        border-right: none;
+    }
+    .comcons-admin-acordeon-panel .comcons-admin-datos .comcons-admin-dato:nth-child(n+4) {
+        border-bottom: 1px solid var(--color-border-soft, var(--color-gray-200));
+    }
+    .comcons-admin-acordeon-panel .comcons-admin-datos .comcons-admin-dato:last-child {
+        border-bottom: none;
+    }
+}
+
+/* Información del acordeón: sin negrita y un poco más pequeña */
+.comcons-admin-acordeon-panel .comcons-admin-datos .comcons-admin-dato-etiqueta {
+    font-size: 8px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+}
+
+.comcons-admin-acordeon-panel .comcons-admin-datos .comcons-admin-dato-valor {
+    font-size: 11.5px;
+    font-weight: 400;
+    line-height: 1.4;
+}
+
+.comcons-admin-acordeon-panel .comcons-admin-datos .comcons-admin-dato-aviso {
+    font-weight: 600;
+}
+
+/* ==============================================
+   FECHAS DEL CONCURSO: apertura, cierre y resultados en 3 columnas
+   ============================================== */
+.comcons-admin-acordeon-panel .comcons-admin-datos .comcons-admin-fechas {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-bottom: 1px solid var(--color-border-soft, var(--color-gray-200));
+}
+
+.comcons-admin-acordeon-panel .comcons-admin-datos .comcons-admin-fecha {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 9px 12px;
+    border-right: 1px solid var(--color-border-soft, var(--color-gray-200));
+    box-sizing: border-box;
+}
+
+.comcons-admin-acordeon-panel .comcons-admin-datos .comcons-admin-fecha:last-child {
+    border-right: none;
+}
+
+.comcons-admin-acordeon-panel .comcons-admin-datos .comcons-admin-fecha .comcons-admin-dato-valor {
+    font-size: 11.5px;
+    font-weight: 400;
+    line-height: 1.35;
+    white-space: nowrap;
+}
+
+.comcons-admin-fecha-hora {
+    font-family: 'Nunito', sans-serif;
+    font-size: 10px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: var(--color-text-muted);
+}
+
+@media (max-width: 350px) {
+    .comcons-admin-acordeon-panel .comcons-admin-datos .comcons-admin-fecha {
+        padding: 8px 8px;
+    }
+    .comcons-admin-acordeon-panel .comcons-admin-datos .comcons-admin-fecha .comcons-admin-dato-valor {
+        font-size: 10.5px;
+    }
+}
