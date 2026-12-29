@@ -384,7 +384,7 @@ function pintarTabsComcons() {
 
 const ADMIN_TABS = [
     ['concursos', 'Concursos'],
-    ['config', 'Configuración de pagos']
+    ['config', 'Configuración']
 ];
 
 function pintarTabsAdmin() {
@@ -2182,6 +2182,71 @@ function abrirPreviewTarjetaConcurso(form, original, portadaLocalUrl) {
     document.addEventListener('keydown', previewTarjetaKeyHandler);
 }
 
+function formatearFechaBasesCliente(valor) {
+    if (!valor) return 'Por definir';
+    const d = new Date(valor);
+    if (isNaN(d.getTime())) return 'Por definir';
+    const fecha = formatearFecha(d);
+    const hora = d.toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit' });
+    return fecha + ', ' + hora;
+}
+
+function renderBasesPlantillaCliente(plantilla, valores) {
+    const vals = valores || {};
+    return String(plantilla || '').replace(/\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g, (match, clave) =>
+        Object.prototype.hasOwnProperty.call(vals, clave) ? String(vals[clave]) : match
+    );
+}
+
+function valoresBasesDesdeFormulario(form, original) {
+    const val = (name) => {
+        const el = form.querySelector(`[name="${name}"]`);
+        return el ? el.value : '';
+    };
+    const min = Math.max(0, parseInt(val('min_participantes'), 10) || 0);
+    const precio = (Number(val('precio')) || 0).toFixed(2);
+    const porcentaje = String(Number(val('porcentaje')) || 0);
+    const premios = val('premios').trim() || 'según lo indicado por Creatio para este concurso';
+    return {
+        titulo: (original && original.titulo) || 'Título del concurso',
+        precio,
+        porcentaje_pozo: porcentaje,
+        min_participantes: min > 0 ? String(min) : '0 (sin mínimo obligatorio)',
+        max_participantes: 'ilimitado',
+        fecha_apertura: formatearFechaBasesCliente(val('fecha_apertura')),
+        fecha_cierre: formatearFechaBasesCliente(val('fecha_cierre')),
+        fecha_resultados: formatearFechaBasesCliente(val('fecha_resultados')),
+        reparto_premios: premios
+    };
+}
+
+async function pintarPreviewBasesFormulario(form, original) {
+    const cont = form.querySelector('#comcons-admin-bases-preview');
+    if (!cont) return;
+    cont.innerHTML = '<div class="comcons-cargando">Cargando bases universales…</div>';
+    try {
+        const res = await apiRequest('/comcons/bases', { cache: 'no-store' });
+        if (!res || !res.success) throw new Error('No se pudieron cargar las bases.');
+        const version = res.version || '1.0';
+        const actualizado = res.actualizado_en ? formatearFechaBasesCliente(res.actualizado_en) : formatearFechaBasesCliente(new Date());
+        const tituloForm = form.querySelector('[name="titulo"]') ? form.querySelector('[name="titulo"]').value.trim() : '';
+        const valores = valoresBasesDesdeFormulario(form, original);
+        if (tituloForm) valores.titulo = tituloForm;
+        valores.version_bases = version;
+        valores.fecha_actualizacion = actualizado;
+        const texto = renderBasesPlantillaCliente(res.bases, valores);
+        cont.innerHTML = `
+            <div class="comcons-bases-preview-cabecera">
+                <span class="comcons-bases-preview-eyebrow">Vista de las bases</span>
+                <strong>Bases universales de Creatio</strong>
+                <span class="comcons-bases-preview-chip">Versión ${escapeHtml(version)}</span>
+            </div>
+            <div class="comcons-bases-texto">${textoConSaltos(texto)}</div>`;
+    } catch (e) {
+        cont.innerHTML = `<div class="comcons-aviso error">${escapeHtml(mensajeError(e, 'No se pudieron cargar las bases universales.'))}</div>`;
+    }
+}
+
 function cerrarFormularioAdmin() {
     const wrap = document.getElementById('comcons-admin-form-wrap');
     if (!wrap || !wrap.innerHTML.trim()) return false;
@@ -2332,11 +2397,12 @@ function pintarFormularioConcurso(cont, concurso) {
             <section class="comcons-form-seccion comcons-form-paso" data-paso="7" hidden>
                 <div class="comcons-admin-wizard-cabecera">
                     <h3 class="comcons-admin-wizard-titulo">Bases del concurso</h3>
-                    <p class="comcons-admin-wizard-sub">Escribe las reglas y condiciones que aceptarán los participantes.</p>
+                    <p class="comcons-admin-wizard-sub">Estas son las bases universales de Creatio que verán los participantes.</p>
                 </div>
-                <div class="comcons-campo">
-                    <textarea name="bases" rows="10" maxlength="30000" aria-label="Bases del concurso" placeholder="Escribe las bases y condiciones del concurso...">${v(c.bases)}</textarea>
+                <div class="comcons-admin-bases-preview" id="comcons-admin-bases-preview">
+                    <div class="comcons-cargando">Cargando bases universales…</div>
                 </div>
+                <p class="comcons-ayuda">Las bases son las mismas para todos los concursos y se completan automáticamente con los datos de este concurso. Se pueden editar en Configuración.</p>
             </section>
 
             <div class="comcons-form-msg" role="alert" aria-live="polite"></div>
@@ -2467,6 +2533,7 @@ function pintarFormularioConcurso(cont, concurso) {
             btnGuardar.classList.toggle('hidden', paso !== TOTAL_PASOS);
         }
         if (!conservarMensaje) setMsg(msgForm, '', '');
+        if (paso === 7) pintarPreviewBasesFormulario(form, c);
     }
 
     function validarPasoDatos() {
@@ -2549,7 +2616,6 @@ function pintarFormularioConcurso(cont, concurso) {
                 tipo: form.querySelector('[name="tipo"]').value,
                 estado: form.querySelector('[name="estado"]').value,
                 descripcion: form.querySelector('[name="descripcion"]').value,
-                bases: form.querySelector('[name="bases"]').value,
                 premios: form.querySelector('[name="premios"]').value,
                 lugar: form.querySelector('[name="lugar"]') ? form.querySelector('[name="lugar"]').value : (c.lugar || ''),
                 portada_url: portadaUrl,
@@ -2609,6 +2675,13 @@ async function cargarAdminConfig() {
                 <label class="comcons-campo"><span>Tasa Bs por USD (respaldo manual)</span><input name="tasa_ves_por_usd" type="number" min="0" step="0.01" value="${v(config.tasa_ves_por_usd)}"></label>
             </div>
             <label class="comcons-campo"><span>Instrucciones adicionales</span><textarea name="instrucciones" rows="4" maxlength="5000">${v(config.instrucciones)}</textarea></label>
+
+            <div class="comcons-admin-config-bloque">
+                <h4>Bases universales de los concursos</h4>
+                <p class="comcons-ayuda">Estas bases se aplican a todos los concursos. Puedes usar variables como <code>{{titulo}}</code>, <code>{{precio}}</code>, <code>{{porcentaje_pozo}}</code>, <code>{{min_participantes}}</code>, <code>{{max_participantes}}</code>, <code>{{fecha_apertura}}</code>, <code>{{fecha_cierre}}</code>, <code>{{fecha_resultados}}</code>, <code>{{reparto_premios}}</code>, <code>{{version_bases}}</code> y <code>{{fecha_actualizacion}}</code>. Versión actual: <strong>${v(config.bases_version || '1.0')}</strong>. Si dejas el texto vacío, se usan las bases por defecto.</p>
+                <label class="comcons-campo"><span>Texto de las bases</span><textarea name="bases_concurso" rows="20" maxlength="50000">${v(config.bases_concurso)}</textarea></label>
+            </div>
+
             <div class="comcons-form-msg" role="alert" aria-live="polite"></div>
             <div class="comcons-form-acciones">
                 <button type="submit" class="comcons-btn comcons-btn-primario">Guardar configuración</button>
@@ -2621,7 +2694,7 @@ async function cargarAdminConfig() {
         const msg = form.querySelector('.comcons-form-msg');
         const btn = form.querySelector('button[type="submit"]');
         const payload = {};
-        ['pago_movil_banco', 'pago_movil_telefono', 'pago_movil_rif', 'pago_movil_titular', 'binance_id', 'binance_usdt_red', 'transferencia_banco', 'transferencia_cuenta', 'transferencia_titular', 'transferencia_rif', 'paypal_correo', 'paypal_enlace', 'instrucciones'].forEach((campo) => {
+        ['pago_movil_banco', 'pago_movil_telefono', 'pago_movil_rif', 'pago_movil_titular', 'binance_id', 'binance_usdt_red', 'transferencia_banco', 'transferencia_cuenta', 'transferencia_titular', 'transferencia_rif', 'paypal_correo', 'paypal_enlace', 'instrucciones', 'bases_concurso'].forEach((campo) => {
             payload[campo] = form.querySelector(`[name="${campo}"]`).value;
         });
         const tasaVal = form.querySelector('[name="tasa_ves_por_usd"]').value.trim();
@@ -3388,6 +3461,53 @@ function resumenOrigenPago() {
     return partes.filter(Boolean).join(' · ');
 }
 
+let basesConcursoKeyHandler = null;
+
+function cerrarBasesConcursoModal() {
+    const overlay = document.getElementById('comcons-bases-overlay');
+    if (overlay) overlay.remove();
+    document.body.classList.remove('comcons-bases-modal-abierto');
+    if (basesConcursoKeyHandler) {
+        document.removeEventListener('keydown', basesConcursoKeyHandler);
+        basesConcursoKeyHandler = null;
+    }
+}
+
+function abrirBasesConcursoModal(comcon) {
+    cerrarBasesConcursoModal();
+    const overlay = document.createElement('div');
+    overlay.id = 'comcons-bases-overlay';
+    overlay.className = 'comcons-bases-overlay';
+    overlay.innerHTML = `
+        <div class="comcons-bases-sheet" role="dialog" aria-modal="true" aria-labelledby="comcons-bases-titulo">
+            <div class="comcons-bases-sheet-head">
+                <div>
+                    <span class="comcons-bases-sheet-eyebrow">Condiciones</span>
+                    <h3 id="comcons-bases-titulo">Bases del concurso</h3>
+                </div>
+                <button type="button" class="comcons-bases-sheet-cerrar" data-bases-cerrar aria-label="Cerrar bases">✕</button>
+            </div>
+            <div class="comcons-bases-sheet-cuerpo comcons-bases-texto">${textoConSaltos((comcon && comcon.bases) || '')}</div>
+            <div class="comcons-bases-sheet-pie">
+                <button type="button" class="comcons-btn comcons-btn-primario" data-bases-cerrar>Entendido</button>
+            </div>
+        </div>`;
+    document.body.appendChild(overlay);
+    document.body.classList.add('comcons-bases-modal-abierto');
+    overlay.addEventListener('click', (ev) => {
+        if (ev.target === overlay || (ev.target instanceof Element && ev.target.closest('[data-bases-cerrar]'))) {
+            cerrarBasesConcursoModal();
+        }
+    });
+    basesConcursoKeyHandler = (ev) => {
+        if (ev.key === 'Escape') {
+            ev.preventDefault();
+            cerrarBasesConcursoModal();
+        }
+    };
+    document.addEventListener('keydown', basesConcursoKeyHandler);
+}
+
 function htmlPasoComprobante() {
     const modal = pagoModal;
     if (!modal || !modal.comcon) return '';
@@ -3420,6 +3540,11 @@ function htmlPasoComprobante() {
                 <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2.5"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg>
                 <span>Uso exclusivo para verificar tu pago · JPG, PNG o WEBP · máx. 10 MB</span>
             </p>
+            <div class="comcons-bases-acepto">
+                <input type="checkbox" id="comcons-pago-acepto-bases" name="acepto_bases" value="1">
+                <label for="comcons-pago-acepto-bases">He leído y acepto las</label>
+                <button type="button" class="comcons-bases-link" data-comcons-ver-bases>bases del concurso</button>
+            </div>
             <div class="comcons-pago-footer">
                 <button type="submit" class="comcons-btn comcons-btn-primario comcons-pago-btn">
                     <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
@@ -3522,6 +3647,7 @@ function iniciarProcesandoPago() {
 function cerrarModalPago() {
     const modal = pagoModal;
     if (!modal) return;
+    cerrarBasesConcursoModal();
     if (modal.procesoTimer) clearTimeout(modal.procesoTimer);
     quitarOverlayVerificandoPago();
     if (modal.previewUrl) { try { URL.revokeObjectURL(modal.previewUrl); } catch (e) { /* noop */ } }
@@ -3612,6 +3738,10 @@ function crearModalPagoBase() {
         if (ev.target === overlay) { cerrarModalPago(); return; }
         const t = ev.target instanceof Element ? ev.target : null;
         if (!t) return;
+        if (t.closest('[data-comcons-ver-bases]') && pagoModal && pagoModal.comcon) {
+            abrirBasesConcursoModal(pagoModal.comcon);
+            return;
+        }
         const copyBtn = t.closest('[data-comcons-copy]');
         if (copyBtn) { ev.preventDefault(); copiarYFeedback(copyBtn); return; }
         if (t.closest('#comcons-pago-volver')) { retrocederPasoPago(); return; }
@@ -4007,8 +4137,14 @@ async function enviarComprobanteModal(form) {
         alertaValidacionPago('El comprobante debe ser una imagen.');
         return;
     }
+    const aceptoBases = form.querySelector('#comcons-pago-acepto-bases');
+    if (!aceptoBases || !aceptoBases.checked) {
+        alertaValidacionPago('Debes aceptar las bases del concurso para continuar.');
+        return;
+    }
     const fd = new FormData();
     fd.append('metodo', pagoModal.metodo);
+    fd.append('acepto_bases', '1');
     fd.append('referencia', pagoModal.referenciaDatos);
     fd.append('monto_recibido', pagoModal.montoPagado);
     fd.append('fecha_pago', pagoModal.fechaPago);
