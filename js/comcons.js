@@ -2474,7 +2474,6 @@ function pintarFormularioConcurso(cont, concurso) {
         const titulo = inputTitulo ? inputTitulo.value.trim() : '';
         if (!titulo) {
             alertaValidacionPago('El título es obligatorio.', 'error');
-            if (inputTitulo) inputTitulo.focus();
             return false;
         }
         return true;
