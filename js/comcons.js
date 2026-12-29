@@ -42,6 +42,7 @@ let tasaBcvSolicitud = null;
 let pagoModal = null;
 let pagoModalKeyHandler = null;
 let miInscripcionesPorComcon = {};
+let concursosPublicosCache = {};
 let estadoModal = null;
 let estadoModalKeyHandler = null;
 
@@ -587,6 +588,16 @@ function tarjetaConcursoHTML(c, indice = 0, total = 1) {
     const miInscripcion = miInscripcionesPorComcon[String(c.id)] || null;
     const estadoMi = miInscripcion && miInscripcion.estado ? String(miInscripcion.estado) : '';
     const estadoCta = estadoMi ? estadoPagoCtaInfo(estadoMi, abierto || preAbierta) : null;
+    const donantes = Array.isArray(c.donantes) ? c.donantes : [];
+    const donantesCount = c.donantes_count != null ? Number(c.donantes_count) : donantes.length;
+    const puedeAportar = !!c.puede_recibir_aportes;
+    const enlaceAgradec = donantesCount > 0 ? `<button type="button" class="comcons-hero-enlace comcons-hero-enlace-agradec" data-comcons-ver-donantes="${idEsc}" aria-label="Ver agradecimientos (${donantesCount})">
+        <span class="comcons-agradec-icono" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7-4.35-9.33-8.1C.9 9.9 2.17 5.6 5.9 4.74c2.02-.46 4 .31 5.26 1.86l.84 1.03.84-1.03c1.26-1.55 3.24-2.32 5.26-1.86 3.73.86 5 5.16 3.23 8.16C19 16.65 12 21 12 21Z"></path></svg>
+        </span>
+        <span class="comcons-enlace-texto">Agradecimientos</span>
+        <span class="comcons-agradec-count">${donantesCount}</span>
+    </button>` : '';
     let cta;
     if (estadoCta) {
         const attrCta = estadoCta.accion === 'acceder'
@@ -647,11 +658,21 @@ function tarjetaConcursoHTML(c, indice = 0, total = 1) {
                         ${mostrarPreinscritos ? slidePozo(true) : ''}
                     </div>
                 </div>
+                ${enlaceAgradec ? `<div class="comcons-hero-agradec-centro">${enlaceAgradec}</div>` : ''}
                 <div class="comcons-hero-acciones">
                     ${cta}
                 </div>
                 ${!estadoCta && accionCta ? `<div class="comcons-hero-tasa" data-comcons-tasa="${Math.round(Number(c.precio_inscripcion_centavos || 0))}" hidden></div>` : ''}
-                ${(abierto || preAbierta) ? `<button type="button" class="comcons-hero-enlace" data-comcons-bases="${idEsc}">Condiciones del concurso</button>` : ''}
+                <div class="comcons-hero-enlaces-extra">
+                    ${(abierto || preAbierta) ? `<button type="button" class="comcons-hero-enlace" data-comcons-bases="${idEsc}">
+                        <svg class="comcons-hero-enlace-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h8l4 4v14H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"></path><path d="M15 3v4h4"></path><path d="M9 12h6M9 16h6"></path></svg>
+                        <span class="comcons-enlace-texto">Condiciones del concurso</span>
+                    </button>` : ''}
+                    ${puedeAportar ? `<button type="button" class="comcons-hero-enlace comcons-hero-enlace-aporte" data-comcons-aportar="${idEsc}">
+                        <svg class="comcons-hero-enlace-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-4.35-9.33-8.1C.9 9.9 2.17 5.6 5.9 4.74c2.02-.46 4 .31 5.26 1.86l.84 1.03.84-1.03c1.26-1.55 3.24-2.32 5.26-1.86 3.73.86 5 5.16 3.23 8.16C19 16.65 12 21 12 21Z"></path><path d="M12 8.5v6M9 11.5h6"></path></svg>
+                        <span class="comcons-enlace-texto">Aportar al pozo</span>
+                    </button>` : ''}
+                </div>
             </div>
         </article>`;
 }
@@ -765,7 +786,9 @@ async function renderLista() {
         });
     }
     const concursos = Array.isArray(res.comcons) ? res.comcons : [];
+    concursosPublicosCache = {};
     concursos.forEach((c) => {
+        if (c && c.id != null) concursosPublicosCache[String(c.id)] = c;
         if (c && c.mi_inscripcion && c.mi_inscripcion.estado) {
             miInscripcionesPorComcon[String(c.id)] = { ...(miInscripcionesPorComcon[String(c.id)] || {}), ...c.mi_inscripcion };
         }
@@ -1180,6 +1203,7 @@ async function renderDetalle(id, opciones = {}) {
             return;
         }
         const comcon = resDetalle.comcon;
+        if (comcon && comcon.id != null) concursosPublicosCache[String(comcon.id)] = comcon;
         const participantes = Array.isArray(resDetalle.participantes) ? resDetalle.participantes : [];
         const mi = (miRes && miRes.success) ? miRes.inscripcion : null;
         const metodos = (metodosRes && metodosRes.success) ? metodosRes.metodos : {};
@@ -1206,6 +1230,16 @@ async function renderDetalle(id, opciones = {}) {
                 ${htmlProgresoMinimo(comcon)}
                 ${comcon.descripcion ? `<div class="comcons-bloque" id="comcons-descripcion"><h3>Descripción</h3><p class="comcons-texto-largo">${textoConSaltos(comcon.descripcion)}</p></div>` : ''}
                 ${comcon.premios ? `<div class="comcons-bloque"><h3>Premios</h3><p class="comcons-texto-largo">${textoConSaltos(comcon.premios)}</p></div>` : ''}
+                ${(Array.isArray(comcon.donantes) && comcon.donantes.length) || Number(comcon.donantes_count || 0) > 0 ? `<div class="comcons-bloque" id="comcons-agradecimientos">
+                    <h3>Agradecimientos</h3>
+                    <p class="comcons-ayuda">Gracias a quienes impulsan el pozo de premios de este concurso:</p>
+                    <div class="comcons-detalle-donantes">
+                        ${(comcon.donantes || []).map((d) => `<button type="button" class="comcons-detalle-donante" data-comcons-ver-donantes="${escapeHtml(String(comcon.id))}"><strong>${escapeHtml(d.nombre || 'Anónimo')}</strong><span>${escapeHtml(formatearUSD(d.monto_centavos))}</span></button>`).join('')}
+                    </div>
+                </div>` : ''}
+                ${comcon.puede_recibir_aportes ? `<div class="comcons-detalle-aporte">
+                    <button type="button" class="comcons-btn comcons-btn-acento" data-comcons-aportar="${escapeHtml(String(comcon.id))}">Aportar al pozo</button>
+                </div>` : ''}
                 ${comcon.bases ? `<div class="comcons-bloque" id="comcons-bases"><h3>Bases del concurso</h3><p class="comcons-texto-largo">${textoConSaltos(comcon.bases)}</p></div>` : ''}
                 ${(mi && mi.estado === 'pago_confirmado' && comcon.inscripcion_abierta && esArtista()) ? `
                     <section class="comcons-panel" id="comcons-panel-inscripcion">
@@ -1678,6 +1712,208 @@ async function cargarInscripcionesAcordeon(concursoId, cont) {
     });
 }
 
+function grupoDonacion(d) {
+    if (!d) return 'pendientes';
+    if (d.estado === 'pendiente') return 'pendientes';
+    if (d.estado === 'verificado') return 'verificados';
+    if (d.estado === 'rechazado') return 'rechazados';
+    return 'reembolsos';
+}
+
+function htmlDonacionAcordeon(d, concursoId) {
+    const grupo = grupoDonacion(d);
+    const panelId = `comcons-dona-panel-${concursoId}-${d.id}`;
+    const anonimo = !!Number(d.anonimo);
+    const nombrePublico = anonimo ? 'Anónimo' : (d.nombre_artista || d.nombre_real || 'Usuario');
+    const chipClase = grupo === 'verificados' ? 'fase-abierto' : grupo === 'pendientes' ? 'fase-en_juicio' : grupo === 'rechazados' ? 'fase-cancelado' : 'fase-borrador';
+    const chipTexto = grupo === 'verificados' ? 'Verificado' : grupo === 'pendientes' ? 'Por verificar' : grupo === 'rechazados' ? 'Rechazado' : (d.estado === 'reembolso_pendiente' ? 'Reembolso pendiente' : 'Reembolsado');
+
+    const datosDonante = [
+        datoInscripcionHTML('Nombre artístico', escapeHtml(d.nombre_artista || '')),
+        datoInscripcionHTML('Nombre real', d.nombre_real ? escapeHtml(d.nombre_real) : ''),
+        datoInscripcionHTML('Correo', d.email ? escapeHtml(d.email) : ''),
+        datoInscripcionHTML('En agradecimientos', anonimo ? 'Como Anónimo' : 'Con su nombre')
+    ].filter(Boolean).join('');
+
+    const datosAporte = [
+        datoInscripcionHTML('Estado', escapeHtml(chipTexto)),
+        datoInscripcionHTML('Monto del aporte', d.monto_usd_centavos != null ? escapeHtml(formatearUSD(d.monto_usd_centavos)) : ''),
+        datoInscripcionHTML('Método', d.metodo ? escapeHtml(metodoEtiqueta(d.metodo)) : ''),
+        datoInscripcionHTML('Referencia', d.referencia ? escapeHtml(d.referencia) : ''),
+        datoInscripcionHTML('Monto enviado', d.monto_recibido ? escapeHtml(String(d.monto_recibido) + (d.moneda ? ' ' + d.moneda : '')) : ''),
+        datoInscripcionHTML('Tasa', d.tasa_cambio ? escapeHtml(String(d.tasa_cambio) + ' Bs/USD') : ''),
+        datoInscripcionHTML('Fecha del aporte', d.fecha_pago_real ? escapeHtml(formatearFechaCorta(String(d.fecha_pago_real).slice(0, 10))) : ''),
+        datoInscripcionHTML('Banco origen', d.banco_origen ? escapeHtml(d.banco_origen) : ''),
+        datoInscripcionHTML('Teléfono origen', d.telefono_origen ? escapeHtml(d.telefono_origen) : ''),
+        datoInscripcionHTML('Cuenta origen', d.cuenta_origen ? escapeHtml(d.cuenta_origen) : ''),
+        datoInscripcionHTML('Enviado', d.created_at ? escapeHtml(formatearFechaHora(d.created_at)) : ''),
+        datoInscripcionHTML('Revisado', d.verificado_en ? escapeHtml(formatearFechaHora(d.verificado_en)) : ''),
+        datoInscripcionHTML('Reembolsado', d.reembolsado_en ? escapeHtml(formatearFechaHora(d.reembolsado_en)) : ''),
+        datoInscripcionHTML('Referencia reembolso', d.reembolso_referencia ? escapeHtml(d.reembolso_referencia) : ''),
+        datoInscripcionHTML('Bases aceptadas', d.bases_version ? 'Versión ' + escapeHtml(String(d.bases_version)) + (d.bases_aceptadas_en ? ' · ' + escapeHtml(formatearFechaHora(d.bases_aceptadas_en)) : '') : '')
+    ].filter(Boolean).join('');
+
+    const comprobante = d.comprobante_url ? `<div class="comcons-insc-comprobante">
+        <span class="comcons-insc-seccion-titulo">Comprobante del aporte</span>
+        <a class="comcons-insc-comprobante-img" href="${escapeHtml(String(d.comprobante_url))}" target="_blank" rel="noopener">
+            <img src="${escapeHtml(imgUrl(d.comprobante_url, 300))}" alt="Comprobante de aporte" loading="lazy">
+        </a>
+        <a class="comcons-insc-comprobante-link" href="${escapeHtml(String(d.comprobante_url))}" target="_blank" rel="noopener">Abrir comprobante</a>
+    </div>` : '';
+
+    const botones = [];
+    if (d.estado === 'pendiente') {
+        botones.push(`<button type="button" class="comcons-btn comcons-btn-acento comcons-btn-pequeno" data-dona-verificar="${d.id}">Verificar aporte</button>`);
+        botones.push(`<button type="button" class="comcons-btn comcons-btn-peligro comcons-btn-pequeno" data-dona-rechazar="${d.id}">Rechazar</button>`);
+    } else if (d.estado === 'reembolso_pendiente') {
+        botones.push(`<button type="button" class="comcons-btn comcons-btn-primario comcons-btn-pequeno" data-dona-reembolsado="${d.id}">Marcar reembolsado</button>`);
+    }
+
+    return `
+        <div class="comcons-insc-acordeon comcons-dona-acordeon" data-dona-card="${d.id}">
+            <button type="button" class="comcons-insc-head" data-dona-acordeon="${d.id}" aria-expanded="false" aria-controls="${panelId}">
+                <span class="comcons-insc-avatar comcons-dona-avatar" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.35-9.33-8.1C.9 9.9 2.17 5.6 5.9 4.74c2.02-.46 4 .31 5.26 1.86l.84 1.03.84-1.03c1.26-1.55 3.24-2.32 5.26-1.86 3.73.86 5 5.16 3.23 8.16C19 16.65 12 21 12 21Z"></path></svg>
+                </span>
+                <span class="comcons-insc-resumen">
+                    <strong>${escapeHtml(nombrePublico)}</strong>
+                    <span>${escapeHtml(d.email || 'Sin correo')} · ${escapeHtml(formatearUSD(d.monto_usd_centavos))}</span>
+                </span>
+                <span class="comcons-insc-chip"><span class="comcons-chip ${chipClase}">${chipTexto}</span></span>
+                <span class="comcons-insc-flecha" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+            </button>
+            <div class="comcons-insc-panel" id="${panelId}" hidden>
+                <div class="comcons-insc-seccion">
+                    <span class="comcons-insc-seccion-titulo">Donante</span>
+                    <div class="comcons-insc-datos">${datosDonante}</div>
+                </div>
+                <div class="comcons-insc-seccion">
+                    <span class="comcons-insc-seccion-titulo">Aporte al pozo</span>
+                    <div class="comcons-insc-datos">${datosAporte}</div>
+                </div>
+                ${d.motivo_rechazo ? `<div class="comcons-aviso error">Motivo del rechazo: ${escapeHtml(d.motivo_rechazo)}</div>` : ''}
+                ${comprobante}
+                ${botones.length ? `<div class="comcons-insc-acciones">${botones.join('')}</div>` : ''}
+            </div>
+        </div>`;
+}
+
+async function cargarDonacionesAcordeon(concursoId, cont) {
+    const contDon = cont && cont.querySelector(`[data-admin-donaciones="${concursoId}"]`);
+    if (!contDon) return;
+    contDon.innerHTML = '<div class="comcons-cargando">Cargando aportes al pozo…</div>';
+    let res;
+    try {
+        res = await apiRequest(`/api/admin/comcons/${concursoId}/donaciones`);
+    } catch (e) {
+        contDon.innerHTML = `<div class="comcons-aviso error">${escapeHtml(mensajeError(e, 'No se pudieron cargar los aportes.'))}</div>`;
+        return;
+    }
+    if (!res || !res.success) {
+        contDon.innerHTML = '<div class="comcons-aviso error">No se pudieron cargar los aportes.</div>';
+        return;
+    }
+    const donaciones = Array.isArray(res.donaciones) ? res.donaciones : [];
+    if (!donaciones.length) {
+        contDon.innerHTML = '';
+        return;
+    }
+    const grupos = [
+        { id: 'verificados', titulo: 'Aportes verificados', items: [] },
+        { id: 'pendientes', titulo: 'Aportes por verificar', items: [] },
+        { id: 'rechazados', titulo: 'Aportes rechazados', items: [] },
+        { id: 'reembolsos', titulo: 'Reembolsos de aportes', items: [] }
+    ];
+    const porId = {};
+    grupos.forEach((g) => { porId[g.id] = g; });
+    donaciones.forEach((d) => {
+        const g = grupoDonacion(d);
+        (porId[g] || porId.pendientes).items.push(d);
+    });
+    let html = '<div class="comcons-admin-donaciones-titulo"><span>Aportes al pozo</span><strong>' + donaciones.length + '</strong></div>';
+    grupos.forEach((g) => {
+        if (!g.items.length) return;
+        html += `<div class="comcons-insc-grupo grupo-${g.id}">
+            <div class="comcons-insc-grupo-head">
+                <span class="comcons-insc-grupo-punto" aria-hidden="true"></span>
+                <span>${g.titulo}</span>
+                <span class="comcons-insc-grupo-count">${g.items.length}</span>
+            </div>
+            <div class="comcons-insc-lista">${g.items.map((d) => htmlDonacionAcordeon(d, concursoId)).join('')}</div>
+        </div>`;
+    });
+    contDon.innerHTML = html;
+    contDon.querySelectorAll('[data-dona-acordeon]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const card = btn.closest('.comcons-dona-acordeon');
+            if (!card) return;
+            const panel = card.querySelector('.comcons-insc-panel');
+            const abriendo = !card.classList.contains('abierto');
+            card.classList.toggle('abierto', abriendo);
+            if (panel) panel.hidden = !abriendo;
+            btn.setAttribute('aria-expanded', String(abriendo));
+        });
+    });
+    const recargar = async (texto) => {
+        adminAviso = { texto, tipo: 'exito' };
+        await cargarAdminConcursos();
+    };
+    contDon.querySelectorAll('[data-dona-verificar]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+            const id = btn.getAttribute('data-dona-verificar');
+            if (!window.confirm('¿Confirmas que este aporte es válido? Se sumará el 100 % al pozo de premios del concurso.')) return;
+            btn.disabled = true;
+            try {
+                await apiRequest(`/api/admin/comcons/donaciones/${id}/verificar`, {
+                    method: 'POST',
+                    body: JSON.stringify({ decision: 'verificar' })
+                });
+                await recargar('Aporte verificado y sumado al pozo.');
+            } catch (e) {
+                window.alert(mensajeError(e, 'No se pudo verificar el aporte.'));
+                btn.disabled = false;
+            }
+        });
+    });
+    contDon.querySelectorAll('[data-dona-rechazar]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+            const id = btn.getAttribute('data-dona-rechazar');
+            const motivo = window.prompt('Motivo del rechazo (opcional):');
+            if (motivo === null) return;
+            btn.disabled = true;
+            try {
+                await apiRequest(`/api/admin/comcons/donaciones/${id}/verificar`, {
+                    method: 'POST',
+                    body: JSON.stringify({ decision: 'rechazar', motivo })
+                });
+                await recargar('Aporte rechazado.');
+            } catch (e) {
+                window.alert(mensajeError(e, 'No se pudo rechazar el aporte.'));
+                btn.disabled = false;
+            }
+        });
+    });
+    contDon.querySelectorAll('[data-dona-reembolsado]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+            const id = btn.getAttribute('data-dona-reembolsado');
+            const referencia = window.prompt('Referencia del reembolso (opcional):');
+            if (referencia === null) return;
+            if (!window.confirm('¿Confirmas que ya enviaste el reembolso del 100 % de este aporte?')) return;
+            btn.disabled = true;
+            try {
+                await apiRequest(`/api/admin/comcons/donaciones/${id}/reembolso`, {
+                    method: 'POST',
+                    body: JSON.stringify({ referencia })
+                });
+                await recargar('Reembolso del aporte marcado como realizado.');
+            } catch (e) {
+                window.alert(mensajeError(e, 'No se pudo marcar el reembolso del aporte.'));
+                btn.disabled = false;
+            }
+        });
+    });
+}
+
 function pintarAdminConcursos(cont) {
     document.body.classList.remove('comcons-admin-en-formulario');
     const lista = adminConcursosCache || [];
@@ -1763,6 +1999,7 @@ function pintarAdminConcursos(cont) {
                                 <strong class="comcons-admin-dato-valor">${Number(c.pagos_pendientes || 0)}${Number(c.reembolsos_pendientes || 0) > 0 ? ` · ${Number(c.reembolsos_pendientes)} reembolso${Number(c.reembolsos_pendientes) === 1 ? '' : 's'}` : ''}</strong>
                             </div>
                         </div>
+                        <div class="comcons-admin-donaciones" data-admin-donaciones="${c.id}">${abierto ? '<div class="comcons-cargando">Cargando aportes al pozo…</div>' : ''}</div>
                         <div class="comcons-admin-inscripciones" data-admin-inscripciones="${c.id}">${abierto ? '<div class="comcons-cargando">Cargando inscripciones…</div>' : ''}</div>
                         <div class="comcons-admin-acciones">${acciones.join('')}</div>
                     </div>
@@ -1792,13 +2029,17 @@ function pintarAdminConcursos(cont) {
             if (panel) panel.hidden = !abriendo;
             btn.setAttribute('aria-expanded', String(abriendo));
             adminConcursoAbierto = abriendo ? id : null;
-            if (abriendo) cargarInscripcionesAcordeon(id, cont);
+            if (abriendo) {
+                cargarDonacionesAcordeon(id, cont);
+                cargarInscripcionesAcordeon(id, cont);
+            }
         });
     });
 
     if (adminConcursoAbierto) {
         const idAbierto = Number(adminConcursoAbierto);
         if ((adminConcursosCache || []).some((c) => Number(c.id) === idAbierto)) {
+            cargarDonacionesAcordeon(idAbierto, cont);
             cargarInscripcionesAcordeon(idAbierto, cont);
         }
     }
@@ -2193,9 +2434,13 @@ function formatearFechaBasesCliente(valor) {
 
 function renderBasesPlantillaCliente(plantilla, valores) {
     const vals = valores || {};
-    return String(plantilla || '').replace(/\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g, (match, clave) =>
+    let texto = String(plantilla || '').replace(/\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g, (match, clave) =>
         Object.prototype.hasOwnProperty.call(vals, clave) ? String(vals[clave]) : match
     );
+    texto = texto.replace(/\n{3,}/g, '\n\n').trim();
+    let numero = 0;
+    texto = texto.replace(/^(\d{1,2})\.\s+(.+)$/gm, (m, _n, titulo) => `${++numero}. ${titulo}`);
+    return texto;
 }
 
 function valoresBasesDesdeFormulario(form, original) {
@@ -2216,7 +2461,8 @@ function valoresBasesDesdeFormulario(form, original) {
         fecha_apertura: formatearFechaBasesCliente(val('fecha_apertura')),
         fecha_cierre: formatearFechaBasesCliente(val('fecha_cierre')),
         fecha_resultados: formatearFechaBasesCliente(val('fecha_resultados')),
-        reparto_premios: premios
+        reparto_premios: premios,
+        seccion_agradecimientos: '10. Agradecimientos al pozo de premios\nLos agradecimientos aparecerán aquí cuando existan aportes verificados.'
     };
 }
 
@@ -2678,7 +2924,7 @@ async function cargarAdminConfig() {
 
             <div class="comcons-admin-config-bloque">
                 <h4>Bases universales de los concursos</h4>
-                <p class="comcons-ayuda">Estas bases se aplican a todos los concursos. Puedes usar variables como <code>{{titulo}}</code>, <code>{{precio}}</code>, <code>{{porcentaje_pozo}}</code>, <code>{{min_participantes}}</code>, <code>{{max_participantes}}</code>, <code>{{fecha_apertura}}</code>, <code>{{fecha_cierre}}</code>, <code>{{fecha_resultados}}</code>, <code>{{reparto_premios}}</code>, <code>{{version_bases}}</code> y <code>{{fecha_actualizacion}}</code>. Versión actual: <strong>${v(config.bases_version || '1.0')}</strong>. Si dejas el texto vacío, se usan las bases por defecto.</p>
+                <p class="comcons-ayuda">Estas bases se aplican a todos los concursos. Puedes usar variables como <code>{{titulo}}</code>, <code>{{precio}}</code>, <code>{{porcentaje_pozo}}</code>, <code>{{min_participantes}}</code>, <code>{{max_participantes}}</code>, <code>{{fecha_apertura}}</code>, <code>{{fecha_cierre}}</code>, <code>{{fecha_resultados}}</code>, <code>{{reparto_premios}}</code>, <code>{{version_bases}}</code>, <code>{{fecha_actualizacion}}</code> y <code>{{seccion_agradecimientos}}</code> (esta última inserta automáticamente la sección de Agradecimientos cuando hay aportes verificados). Versión actual: <strong>${v(config.bases_version || '1.0')}</strong>. Si dejas el texto vacío, se usan las bases por defecto.</p>
                 <label class="comcons-campo"><span>Texto de las bases</span><textarea name="bases_concurso" rows="20" maxlength="50000">${v(config.bases_concurso)}</textarea></label>
             </div>
 
@@ -3462,6 +3708,7 @@ function resumenOrigenPago() {
 }
 
 let basesConcursoKeyHandler = null;
+let basesConcursoScrollHandler = null;
 
 function cerrarBasesConcursoModal() {
     const overlay = document.getElementById('comcons-bases-overlay');
@@ -3471,27 +3718,142 @@ function cerrarBasesConcursoModal() {
         document.removeEventListener('keydown', basesConcursoKeyHandler);
         basesConcursoKeyHandler = null;
     }
+    basesConcursoScrollHandler = null;
 }
 
-function abrirBasesConcursoModal(comcon) {
+function htmlBloquesBases(bloques) {
+    let html = '';
+    let lista = [];
+    const cerrarLista = () => {
+        if (!lista.length) return;
+        html += '<ul class="comcons-bases-lista">' + lista.map((item) =>
+            `<li${/inteligencia artificial|prohibid|descalific/i.test(item) ? ' class="comcons-bases-item-clave"' : ''}>${escapeHtml(item)}</li>`
+        ).join('') + '</ul>';
+        lista = [];
+    };
+    (bloques || []).forEach((bl) => {
+        if (bl.tipo === 'ul') {
+            lista.push(bl.texto);
+            return;
+        }
+        cerrarLista();
+        if (bl.tipo === 'subtitulo') {
+            html += `<p class="comcons-bases-subtitulo">${escapeHtml(bl.texto)}</p>`;
+        } else {
+            html += `<p class="comcons-bases-parrafo">${escapeHtml(bl.texto)}</p>`;
+        }
+    });
+    cerrarLista();
+    return html;
+}
+
+function htmlBasesProfesional(comcon) {
+    const raw = String((comcon && comcon.bases) || '').trim();
+    const lineas = raw.split(/\r?\n/);
+    let version = '';
+    let actualizacion = '';
+    const contenido = [];
+    lineas.forEach((linea) => {
+        const l = linea.trim();
+        if (!l) return;
+        let m = l.match(/^Versión de las bases:\s*(.+)$/i);
+        if (m) { version = m[1].trim(); return; }
+        m = l.match(/^Última actualización:\s*(.+)$/i);
+        if (m) { actualizacion = m[1].trim(); return; }
+        if (/^BASES DEL CONCURSO\s*[—–-]\s*CREATIO/i.test(l)) return;
+        contenido.push(l);
+    });
+
+    const secciones = [];
+    const previas = [];
+    let actual = null;
+    contenido.forEach((linea) => {
+        const m = linea.match(/^(\d{1,2})\.\s+(.+)$/);
+        if (m) {
+            actual = { num: m[1], titulo: m[2].trim(), bloques: [] };
+            secciones.push(actual);
+            return;
+        }
+        if (!actual) {
+            if (/^[-•*]\s+/.test(linea)) previas.push({ tipo: 'ul', texto: linea.replace(/^[-•*]\s+/, '') });
+            else previas.push({ tipo: 'p', texto: linea });
+            return;
+        }
+        if (/^[-•*]\s+/.test(linea)) {
+            actual.bloques.push({ tipo: 'ul', texto: linea.replace(/^[-•*]\s+/, '') });
+        } else if (linea.endsWith(':') && linea.length < 90) {
+            actual.bloques.push({ tipo: 'subtitulo', texto: linea });
+        } else {
+            actual.bloques.push({ tipo: 'p', texto: linea });
+        }
+    });
+
+    const palabras = raw.split(/\s+/).filter(Boolean).length;
+    const minutos = Math.max(1, Math.round(palabras / 200));
+    const tituloConcurso = (comcon && comcon.titulo) ? String(comcon.titulo) : 'Concurso Creatio';
+    let actualizacionCorta = actualizacion;
+    const mFecha = actualizacion.match(/(\d{1,2})\s+de\s+([a-záéíóú]+)\s+de\s+(\d{4})/i);
+    if (mFecha) actualizacionCorta = 'Act. ' + mFecha[1] + ' ' + mFecha[2].slice(0, 3).toLowerCase() + ' ' + mFecha[3];
+
+    let cuerpo = '';
+    if (previas.length) cuerpo += `<div class="comcons-bases-intro">${htmlBloquesBases(previas)}</div>`;
+    if (secciones.length) {
+        cuerpo += secciones.map((sec, idx) => `
+            <section class="comcons-bases-seccion" style="--bases-idx:${idx}">
+                <div class="comcons-bases-seccion-head">
+                    <span class="comcons-bases-seccion-num" aria-hidden="true">${escapeHtml(String(sec.num).padStart(2, '0'))}</span>
+                    <h4>${escapeHtml(sec.titulo)}</h4>
+                </div>
+                <div class="comcons-bases-seccion-cuerpo">${htmlBloquesBases(sec.bloques)}</div>
+            </section>`).join('');
+    } else {
+        cuerpo += `<section class="comcons-bases-seccion"><div class="comcons-bases-seccion-cuerpo">${htmlBloquesBases(contenido.map((l) => /^[-•*]\s+/.test(l) ? { tipo: 'ul', texto: l.replace(/^[-•*]\s+/, '') } : { tipo: 'p', texto: l }))}</div></section>`;
+    }
+
+    return `
+        <div class="comcons-bases-hero">
+            <div class="comcons-bases-hero-top">
+                <span class="comcons-bases-sello" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h8l4 4v14H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"></path><path d="M15 3v4h4"></path><path d="M9 12h6M9 16h6"></path></svg>
+                </span>
+                <div class="comcons-bases-hero-titulos">
+                    <span class="comcons-bases-eyebrow">Documento oficial · Creatio</span>
+                    <h3 id="comcons-bases-titulo">Bases del concurso</h3>
+                    <p class="comcons-bases-concurso-nombre">${escapeHtml(tituloConcurso)}</p>
+                </div>
+                <button type="button" class="comcons-bases-sheet-cerrar" data-bases-cerrar aria-label="Cerrar bases">✕</button>
+            </div>
+            <div class="comcons-bases-meta" aria-label="Datos del documento">
+                ${version ? `<span class="comcons-bases-meta-chip">Versión ${escapeHtml(version)}</span>` : ''}
+                ${actualizacion ? `<span class="comcons-bases-meta-chip" title="${escapeHtml(actualizacion)}">${escapeHtml(actualizacionCorta)}</span>` : ''}
+                ${secciones.length ? `<span class="comcons-bases-meta-chip">${secciones.length} secciones</span>` : ''}
+                <span class="comcons-bases-meta-chip">Lectura ${minutos} min</span>
+            </div>
+            <div class="comcons-bases-progreso" aria-hidden="true"><span id="comcons-bases-progreso-barra"></span></div>
+        </div>
+        <div class="comcons-bases-sheet-cuerpo" id="comcons-bases-cuerpo">
+            ${cuerpo}
+            <div class="comcons-bases-doc-pie">
+                <span class="comcons-bases-doc-sello" aria-hidden="true">
+                    <img src="iconos/Logo-temporal2.svg" alt="" width="18" height="18">
+                </span>
+                <div>
+                    <strong>Creatio</strong>
+                    <span>Al participar aceptas estas bases.</span>
+                </div>
+            </div>
+        </div>
+        <div class="comcons-bases-sheet-pie">
+            <button type="button" class="comcons-btn comcons-btn-primario" data-bases-cerrar>Entendido</button>
+        </div>`;
+}
+
+function crearOverlayBases() {
     cerrarBasesConcursoModal();
     const overlay = document.createElement('div');
     overlay.id = 'comcons-bases-overlay';
     overlay.className = 'comcons-bases-overlay';
-    overlay.innerHTML = `
-        <div class="comcons-bases-sheet" role="dialog" aria-modal="true" aria-labelledby="comcons-bases-titulo">
-            <div class="comcons-bases-sheet-head">
-                <div>
-                    <span class="comcons-bases-sheet-eyebrow">Condiciones</span>
-                    <h3 id="comcons-bases-titulo">Bases del concurso</h3>
-                </div>
-                <button type="button" class="comcons-bases-sheet-cerrar" data-bases-cerrar aria-label="Cerrar bases">✕</button>
-            </div>
-            <div class="comcons-bases-sheet-cuerpo comcons-bases-texto">${textoConSaltos((comcon && comcon.bases) || '')}</div>
-            <div class="comcons-bases-sheet-pie">
-                <button type="button" class="comcons-btn comcons-btn-primario" data-bases-cerrar>Entendido</button>
-            </div>
-        </div>`;
+    overlay.innerHTML = `<div class="comcons-bases-sheet comcons-bases-sheet-premium" role="dialog" aria-modal="true" aria-labelledby="comcons-bases-titulo"></div>`;
     document.body.appendChild(overlay);
     document.body.classList.add('comcons-bases-modal-abierto');
     overlay.addEventListener('click', (ev) => {
@@ -3506,6 +3868,1277 @@ function abrirBasesConcursoModal(comcon) {
         }
     };
     document.addEventListener('keydown', basesConcursoKeyHandler);
+    return overlay;
+}
+
+function pintarBasesEnOverlay(overlay, comcon) {
+    const sheet = overlay.querySelector('.comcons-bases-sheet');
+    if (!sheet) return;
+    sheet.innerHTML = htmlBasesProfesional(comcon);
+    const cuerpo = sheet.querySelector('.comcons-bases-sheet-cuerpo');
+    const barra = sheet.querySelector('#comcons-bases-progreso-barra');
+    if (cuerpo && barra) {
+        const actualizar = () => {
+            const max = cuerpo.scrollHeight - cuerpo.clientHeight;
+            const pct = max > 0 ? Math.min(100, Math.max(0, (cuerpo.scrollTop / max) * 100)) : 100;
+            barra.style.width = pct + '%';
+        };
+        cuerpo.addEventListener('scroll', actualizar, { passive: true });
+        basesConcursoScrollHandler = actualizar;
+        actualizar();
+    }
+}
+
+function abrirBasesConcursoModal(comcon) {
+    const overlay = crearOverlayBases();
+    pintarBasesEnOverlay(overlay, comcon);
+}
+
+async function abrirBasesPublicasConcurso(id) {
+    const overlay = crearOverlayBases();
+    const sheet = overlay.querySelector('.comcons-bases-sheet');
+    if (sheet) {
+        sheet.innerHTML = `
+            <div class="comcons-bases-hero">
+                <div class="comcons-bases-hero-top">
+                    <span class="comcons-bases-sello" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h8l4 4v14H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"></path><path d="M15 3v4h4"></path><path d="M9 12h6M9 16h6"></path></svg>
+                    </span>
+                    <div class="comcons-bases-hero-titulos">
+                        <span class="comcons-bases-eyebrow">Documento oficial · Creatio</span>
+                        <h3 id="comcons-bases-titulo">Bases del concurso</h3>
+                    </div>
+                    <button type="button" class="comcons-bases-sheet-cerrar" data-bases-cerrar aria-label="Cerrar bases">✕</button>
+                </div>
+            </div>
+            <div class="comcons-bases-sheet-cuerpo comcons-bases-cargando">
+                <span class="comcons-bases-spinner" aria-hidden="true"></span>
+                <span>Cargando bases del concurso…</span>
+            </div>`;
+    }
+    try {
+        const res = await apiRequest('/comcons/' + encodeURIComponent(String(id)), { cache: 'no-store' });
+        if (!document.getElementById('comcons-bases-overlay')) return;
+        if (!res || !res.success || !res.comcon) throw new Error('No se pudieron cargar las bases.');
+        pintarBasesEnOverlay(overlay, res.comcon);
+    } catch (e) {
+        cerrarBasesConcursoModal();
+        showError(mensajeError(e, 'No se pudieron cargar las bases del concurso.'));
+    }
+}
+
+let agradecimientosKeyHandler = null;
+let donacionState = null;
+let aporteKeyHandler = null;
+
+function cerrarAgradecimientosConcurso() {
+    const overlay = document.getElementById('comcons-agradec-overlay');
+    if (overlay) overlay.remove();
+    if (!document.getElementById('comcons-bases-overlay')) {
+        document.body.classList.remove('comcons-bases-modal-abierto');
+    }
+    if (agradecimientosKeyHandler) {
+        document.removeEventListener('keydown', agradecimientosKeyHandler);
+        agradecimientosKeyHandler = null;
+    }
+}
+
+function avatarDonanteAgradecHTML(d) {
+    if (d && d.anonimo) {
+        return `<span class="comcons-agradec-avatar comcons-agradec-avatar-anonimo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"></circle><path d="M5 20a7 7 0 0 1 14 0"></path></svg>
+        </span>`;
+    }
+    if (d && d.foto_perfil) {
+        return `<span class="comcons-agradec-avatar comcons-agradec-avatar-foto">
+            <img src="${escapeHtml(imgUrl(d.foto_perfil, 96))}" alt="" loading="lazy" decoding="async">
+        </span>`;
+    }
+    const inicial = String((d && d.nombre) || '?').trim().charAt(0).toUpperCase() || '?';
+    return `<span class="comcons-agradec-avatar comcons-agradec-avatar-inicial" aria-hidden="true"><span>${escapeHtml(inicial)}</span></span>`;
+}
+
+function htmlAgradecimientosModal(comcon) {
+    const donantes = Array.isArray(comcon && comcon.donantes) ? comcon.donantes : [];
+    const total = donantes.reduce((acc, d) => acc + Number(d.monto_centavos || 0), 0);
+    const items = donantes.map((d, idx) => `
+        <div class="comcons-agradec-item" style="--agra-index:${idx}">
+            ${avatarDonanteAgradecHTML(d)}
+            <div class="comcons-agradec-texto">
+                <strong>${escapeHtml(d.nombre || 'Anónimo')}</strong>
+                <span>${d.anonimo ? 'Aporte anónimo al pozo' : 'Aporte al pozo de premios'}</span>
+            </div>
+            <strong class="comcons-agradec-monto">${escapeHtml(formatearUSD(d.monto_centavos))}</strong>
+        </div>`).join('');
+    return `
+        <div class="comcons-agradec-hero">
+            <span class="comcons-agradec-hero-adorno" aria-hidden="true"></span>
+            <button type="button" class="comcons-bases-sheet-cerrar" data-agradec-cerrar aria-label="Cerrar agradecimientos">✕</button>
+            <span class="comcons-agradec-hero-icono" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7-4.35-9.33-8.1C.9 9.9 2.17 5.6 5.9 4.74c2.02-.46 4 .31 5.26 1.86l.84 1.03.84-1.03c1.26-1.55 3.24-2.32 5.26-1.86 3.73.86 5 5.16 3.23 8.16C19 16.65 12 21 12 21Z"></path></svg>
+            </span>
+            <span class="comcons-agradec-eyebrow">Con el apoyo de la comunidad</span>
+            <h3 id="comcons-agradec-titulo">Agradecimientos</h3>
+            <p class="comcons-agradec-concurso">${escapeHtml((comcon && comcon.titulo) || 'Concurso Creatio')}</p>
+            <div class="comcons-agradec-stats">
+                <div class="comcons-agradec-stat">
+                    <span>Aportes verificados</span>
+                    <strong>${donantes.length}</strong>
+                </div>
+                <div class="comcons-agradec-stat comcons-agradec-stat-total">
+                    <span>Total sumado al pozo</span>
+                    <strong>${escapeHtml(formatearUSD(total))}</strong>
+                </div>
+            </div>
+        </div>
+        <div class="comcons-bases-sheet-cuerpo comcons-agradec-cuerpo">
+            <p class="comcons-agradec-intro">Gracias a quienes hacen más grande este concurso con su aporte al pozo de premios. Cada aporte verificado se suma al 100 % del premio.</p>
+            <div class="comcons-agradec-lista">${items || '<p class="comcons-bases-parrafo">Aún no hay aportes verificados.</p>'}</div>
+        </div>
+        <div class="comcons-bases-sheet-pie comcons-agradec-pie">
+            <button type="button" class="comcons-btn comcons-btn-primario" data-agradec-cerrar>Entendido</button>
+        </div>`;
+}
+
+async function abrirAgradecimientosConcurso(id) {
+    cerrarAgradecimientosConcurso();
+    const overlay = document.createElement('div');
+    overlay.id = 'comcons-agradec-overlay';
+    overlay.className = 'comcons-bases-overlay';
+    overlay.innerHTML = `<div class="comcons-bases-sheet comcons-bases-sheet-premium comcons-agradec-sheet" role="dialog" aria-modal="true" aria-labelledby="comcons-agradec-titulo">
+        <div class="comcons-bases-sheet-cuerpo comcons-bases-cargando"><span class="comcons-bases-spinner" aria-hidden="true"></span><span>Cargando agradecimientos…</span></div>
+    </div>`;
+    document.body.appendChild(overlay);
+    document.body.classList.add('comcons-bases-modal-abierto');
+    const cerrar = () => cerrarAgradecimientosConcurso();
+    overlay.addEventListener('click', (ev) => {
+        if (ev.target === overlay || (ev.target instanceof Element && ev.target.closest('[data-agradec-cerrar]'))) cerrar();
+    });
+    agradecimientosKeyHandler = (ev) => {
+        if (ev.key === 'Escape' && !document.getElementById('comcons-bases-overlay')) {
+            ev.preventDefault();
+            cerrar();
+        }
+    };
+    document.addEventListener('keydown', agradecimientosKeyHandler);
+    const cacheado = concursosPublicosCache[String(id)];
+    if (cacheado && Array.isArray(cacheado.donantes)) {
+        const sheet = overlay.querySelector('.comcons-bases-sheet');
+        if (sheet) sheet.innerHTML = htmlAgradecimientosModal(cacheado);
+        return;
+    }
+    try {
+        const res = await apiRequest('/comcons/' + encodeURIComponent(String(id)), { cache: 'no-store' });
+        if (!document.getElementById('comcons-agradec-overlay')) return;
+        if (!res || !res.success || !res.concom) {
+            throw new Error((res && res.error) ? res.error : 'No se pudieron cargar los agradecimientos.');
+        }
+        const sheet = overlay.querySelector('.comcons-bases-sheet');
+        if (sheet) sheet.innerHTML = htmlAgradecimientosModal(res.comcon);
+    } catch (e) {
+        cerrar();
+        showError(mensajeError(e, 'No se pudieron cargar los agradecimientos.'));
+    }
+}
+
+function pasosDonacion(metodo) {
+    const pasos = ['monto_inicial', 'metodo', 'pago'];
+    if (!metodo) return ['monto_inicial', 'metodo', 'pago', 'banco', 'numero', 'referencia', 'monto', 'fecha', 'resumen', 'comprobante'];
+    if (metodo === 'pago_movil') pasos.push('banco', 'numero');
+    else if (metodo === 'transferencia') pasos.push('banco');
+    else pasos.push('cuenta');
+    pasos.push('referencia', 'monto', 'fecha', 'resumen', 'comprobante');
+    return pasos;
+}
+
+function pasoAnteriorDonacion(st) {
+    if (!st) return null;
+    const despuesOrigen = st.metodo === 'pago_movil' ? 'numero' : (st.metodo === 'transferencia' ? 'banco' : 'cuenta');
+    const mapa = {
+        metodo: 'monto_inicial',
+        pago: 'metodo',
+        banco: 'pago',
+        numero: 'banco',
+        cuenta: 'pago',
+        referencia: despuesOrigen,
+        monto: 'referencia',
+        fecha: 'monto',
+        resumen: 'fecha',
+        comprobante: 'resumen'
+    };
+    return mapa[st.paso] || null;
+}
+
+function renderProgresoDonacion() {
+    const st = donacionState;
+    const ind = document.getElementById('comcons-dona-indicador');
+    const bar = document.getElementById('comcons-dona-progreso');
+    const btn = document.getElementById('comcons-dona-volver');
+    if (!st || !ind || !bar) return;
+    const pasos = pasosDonacion(st.metodo);
+    const fill = bar.querySelector('span');
+    if (st.paso === 'exito') {
+        ind.textContent = 'Aporte enviado';
+        if (fill) fill.style.width = '100%';
+        if (btn) btn.classList.add('hidden');
+        return;
+    }
+    let idx = pasos.indexOf(st.paso);
+    if (idx < 0) idx = 0;
+    ind.textContent = 'Paso ' + (idx + 1) + ' de ' + pasos.length;
+    if (fill) fill.style.width = Math.round(((idx + 1) / pasos.length) * 100) + '%';
+    const previo = pasoAnteriorDonacion(st);
+    if (btn) btn.classList.toggle('hidden', !previo);
+}
+
+function renderDonaCargando() {
+    const ind = document.getElementById('comcons-dona-indicador');
+    const bar = document.getElementById('comcons-dona-progreso');
+    const body = document.getElementById('comcons-dona-cuerpo');
+    if (ind) ind.textContent = 'Cargando…';
+    if (bar) bar.classList.add('hidden');
+    const volver = document.getElementById('comcons-dona-volver');
+    if (volver) volver.classList.add('hidden');
+    if (body) body.innerHTML = '<div class="comcons-pago-cargando"><span class="comcons-pago-spinner" aria-hidden="true"></span><span>Preparando el aporte al pozo…</span></div>';
+}
+
+function htmlDonaPasoMontoInicial() {
+    const st = donacionState;
+    if (!st) return '';
+    const valor = st.montoUSD || '5.00';
+    return `
+        <div class="comcons-pago-meta">
+            <span class="comcons-pago-chip">Aporte al pozo</span>
+            <span class="comcons-pago-meta-paso">Monto</span>
+        </div>
+        <h3 id="comcons-dona-titulo" class="comcons-pago-titulo">¿Cuánto quieres aportar?</h3>
+        <p class="comcons-pago-sub">Elige el monto en USD. Tu aporte se suma al 100 % al pozo de premios de <strong>${escapeHtml((st.comcon && st.comcon.titulo) || 'este concurso')}</strong>.</p>
+        <form id="dona-form-monto-inicial" class="comcons-form comcons-pago-form" novalidate>
+            <div class="comcons-campo comcons-dona-monto-campo">
+                <span>Monto a aportar (USD)</span>
+                <div class="comcons-dona-monto-caja">
+                    <span class="comcons-dona-monto-simbolo" aria-hidden="true">$</span>
+                    <input type="text" id="comcons-dona-monto" name="monto_usd" inputmode="decimal" autocomplete="off" maxlength="10" value="${escapeHtml(valor)}" aria-label="Monto del aporte en dólares">
+                </div>
+                <div class="comcons-dona-rapidos" role="group" aria-label="Montos rápidos">
+                    ${[1, 5, 10, 20].map((m) => `<button type="button" class="comcons-dona-rapido" data-dona-monto-rapido="${m}">$${m}</button>`).join('')}
+                </div>
+            </div>
+            <div class="comcons-form-msg" role="alert" aria-live="polite"></div>
+            <div class="comcons-pago-footer">
+                <button type="submit" class="comcons-btn comcons-btn-primario comcons-pago-btn">Continuar</button>
+            </div>
+        </form>`;
+}
+
+function htmlDonaPasoMetodo() {
+    const st = donacionState;
+    if (!st) return '';
+    const m = st.metodos || {};
+    const opciones = [
+        ['pago_movil', 'Pago Móvil', 'Pago desde tu banco en bolívares'],
+        ['transferencia', 'Transferencia bancaria', 'Transferencia a cuenta bancaria'],
+        ['binance', 'Binance', 'Pago con USDT'],
+        ['paypal', 'PayPal', 'Pago en dólares con PayPal']
+    ];
+    const filas = opciones.map(([id, label, hint]) => {
+        const ok = metodoConfigurado(id, m);
+        const sel = st.metodo === id;
+        return `<button type="button" class="comcons-pago-opcion${sel ? ' seleccionada' : ''}" data-dona-metodo="${id}"${ok ? '' : ' disabled'} aria-pressed="${sel}">
+            <span class="comcons-pago-opcion-icono">${iconoMetodoPago(id)}</span>
+            <span class="comcons-pago-opcion-texto">
+                <strong>${label}</strong>
+                <small>${ok ? hint : 'No disponible por ahora'}</small>
+            </span>
+            <span class="comcons-pago-opcion-check" aria-hidden="true">✓</span>
+        </button>`;
+    }).join('');
+    return `
+        <div class="comcons-pago-meta">
+            <span class="comcons-pago-chip">Aporte al pozo</span>
+            <strong class="comcons-pago-precio">${escapeHtml(formatearUSD(st.montoCents))}</strong>
+        </div>
+        <h3 id="comcons-dona-titulo" class="comcons-pago-titulo">¿Cómo quieres pagar?</h3>
+        <p class="comcons-pago-sub">Elige el método con el que harás tu aporte al pozo.</p>
+        <div class="comcons-pago-opciones">${filas}</div>
+        <div class="comcons-pago-footer">
+            <button type="button" class="comcons-btn comcons-btn-primario comcons-pago-btn" data-dona-metodo-continuar${st.metodo ? '' : ' disabled'}>Continuar</button>
+        </div>`;
+}
+
+function montoDonacionTexto(st, incluirBs) {
+    if (!st) return '';
+    const precioUSD = Number(st.montoCents || 0) / 100;
+    const tasa = Number(st.tasa || 0);
+    if (st.metodo === 'binance') return precioUSD.toFixed(2) + ' USDT';
+    if (st.metodo === 'paypal') return precioUSD.toFixed(2) + ' USD';
+    const montoBs = tasa > 0 ? formatearBolivares(precioUSD * tasa) : null;
+    if (incluirBs === false) return montoBs ? montoBs + ' Bs' : formatearUSD(st.montoCents);
+    return montoBs ? formatearUSD(st.montoCents) + ' (≈ ' + montoBs + ' Bs)' : formatearUSD(st.montoCents);
+}
+
+function filasDatosPagoDonacion(metodo, m, montoCents, tasa) {
+    const precioUSD = Number(montoCents || 0) / 100;
+    const montoBs = tasa > 0 ? formatearBolivares(precioUSD * tasa) : null;
+    const tasaFmt = tasa > 0 ? formatearBolivares(tasa) : null;
+    const filas = [];
+    if (metodo === 'pago_movil') {
+        if (!montoBs) return { filas: [], error: 'No se pudo obtener la tasa oficial del dólar para calcular el monto en bolívares. Intenta más tarde o elige otro método.' };
+        if (m.pago_movil_titular) filas.push({ label: 'Titular', valor: m.pago_movil_titular });
+        if (m.pago_movil_rif) filas.push({ label: 'RIF', valor: m.pago_movil_rif });
+        if (m.pago_movil_telefono) filas.push({ label: 'Teléfono', valor: m.pago_movil_telefono });
+        if (m.pago_movil_banco) filas.push({ label: 'Banco', valor: m.pago_movil_banco });
+        filas.push({ label: 'Monto', valor: montoBs + ' Bs', destacado: true, sub: '1$ = ' + tasaFmt + ' Bs' });
+    } else if (metodo === 'transferencia') {
+        if (!montoBs) return { filas: [], error: 'No se pudo obtener la tasa oficial del dólar para calcular el monto en bolívares. Intenta más tarde o elige otro método.' };
+        if (m.transferencia_titular) filas.push({ label: 'Titular', valor: m.transferencia_titular });
+        if (m.transferencia_rif) filas.push({ label: 'RIF', valor: m.transferencia_rif });
+        if (m.transferencia_cuenta) filas.push({ label: 'Cuenta', valor: m.transferencia_cuenta });
+        if (m.transferencia_banco) filas.push({ label: 'Banco', valor: m.transferencia_banco });
+        filas.push({ label: 'Monto', valor: montoBs + ' Bs', destacado: true, sub: '1$ = ' + tasaFmt + ' Bs' });
+    } else if (metodo === 'binance') {
+        if (m.binance_id) filas.push({ label: 'ID / usuario', valor: m.binance_id });
+        if (m.binance_usdt_red) filas.push({ label: 'Red', valor: m.binance_usdt_red });
+        filas.push({ label: 'Monto', valor: precioUSD.toFixed(2) + ' USDT', destacado: true });
+    } else if (metodo === 'paypal') {
+        if (m.paypal_correo) filas.push({ label: 'Correo PayPal', valor: m.paypal_correo });
+        if (m.paypal_enlace) filas.push({ label: 'Enlace de pago', valor: m.paypal_enlace });
+        filas.push({ label: 'Monto', valor: precioUSD.toFixed(2) + ' USD', destacado: true });
+    }
+    return { filas, error: null };
+}
+
+function htmlDonaPasoPago() {
+    const st = donacionState;
+    if (!st) return '';
+    const m = st.metodos || {};
+    const metodo = st.metodo || 'pago_movil';
+    const tasa = Number(st.tasa || 0);
+    const datos = filasDatosPagoDonacion(metodo, m, st.montoCents, tasa);
+    const textoCopia = datos.error ? '' : textoCopiarDatosPago(metodo, datos.filas);
+    return `
+        <div class="comcons-pago-meta">
+            <span class="comcons-pago-chip">${escapeHtml(metodoEtiqueta(metodo))}</span>
+            <strong class="comcons-pago-precio">${escapeHtml(montoDonacionTexto(st, true))}</strong>
+        </div>
+        <h3 id="comcons-dona-titulo" class="comcons-pago-titulo">Realiza tu aporte</h3>
+        <p class="comcons-pago-sub">Copia los datos, realiza la transacción en tu banco de preferencia y cuando termines, toca <strong>Ya pagué</strong>.</p>
+        ${datos.error
+            ? `<div class="comcons-aviso advertencia">${escapeHtml(datos.error)}</div>`
+            : `<div class="comcons-pago-datos">${datos.filas.map(datoPagoHTML).join('')}</div>
+               <button type="button" class="comcons-pago-copiar-todo" data-comcons-copy="${escapeHtml(textoCopia)}" aria-label="Copiar todos los datos de pago">
+                   <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                   <span>Copiar todos los datos</span>
+               </button>`}
+        ${m.instrucciones ? `<div class="comcons-pago-instrucciones">${textoConSaltos(m.instrucciones)}</div>` : ''}
+        <div class="comcons-pago-footer">
+            <button type="button" class="comcons-btn comcons-btn-primario comcons-pago-btn" data-dona-yapague${datos.error ? ' disabled' : ''}>Ya pagué</button>
+        </div>`;
+}
+
+function bancoOrigenDonacion() {
+    if (!donacionState) return '';
+    if (donacionState.banco === 'Otro banco') return String(donacionState.bancoOtro || '').trim();
+    return String(donacionState.banco || '').trim();
+}
+
+function htmlDonaPasoBanco() {
+    const st = donacionState;
+    if (!st) return '';
+    const esOtro = st.banco === 'Otro banco';
+    const filas = BANCOS_VE.map((banco) => {
+        const sel = st.banco === banco.nombre;
+        const esOtroBanco = banco.nombre === 'Otro banco';
+        const tieneLogo = !!banco.codigo && banco.codigo !== '0169';
+        return `<button type="button" class="comcons-pago-opcion comcons-pago-banco-opcion${sel ? ' seleccionada' : ''}" data-dona-banco="${escapeHtml(banco.nombre)}" data-banco-buscar="${escapeHtml((banco.nombre + ' ' + banco.corto + ' ' + banco.codigo).toLowerCase())}" aria-pressed="${sel}">
+            <span class="comcons-pago-banco-badge${tieneLogo ? ' con-logo' : ''}" style="--banco-color:${escapeHtml(banco.color)}" aria-hidden="true">
+                ${tieneLogo ? `<img class="comcons-pago-banco-logo" src="iconos/pagos/${escapeHtml(banco.codigo)}.png" alt="" loading="lazy" decoding="async">` : ''}
+                <span class="comcons-pago-banco-siglas">${escapeHtml(banco.corto)}</span>
+            </span>
+            <span class="comcons-pago-opcion-texto">
+                <strong>${escapeHtml(banco.nombre)}</strong>
+                <small>${esOtroBanco ? 'Banco no listado' : 'Código ' + escapeHtml(banco.codigo)}</small>
+            </span>
+            <span class="comcons-pago-opcion-check" aria-hidden="true">✓</span>
+        </button>`;
+    }).join('');
+    const puedeContinuar = st.banco && (st.banco !== 'Otro banco' || nombreBancoValido(st.bancoOtro));
+    return `
+        <div class="comcons-pago-meta">
+            <span class="comcons-pago-chip">${escapeHtml(metodoEtiqueta(st.metodo))}</span>
+            <span class="comcons-pago-meta-paso">Banco origen</span>
+        </div>
+        <h3 id="comcons-dona-titulo" class="comcons-pago-titulo">¿Desde qué banco pagaste?</h3>
+        <p class="comcons-pago-sub">Busca y selecciona el banco desde el que realizaste la operación.</p>
+        <div class="comcons-pago-buscar-wrap">
+            <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.2-3.2"></path></svg>
+            <input id="comcons-dona-buscar-banco" class="comcons-pago-buscar" type="search" maxlength="60" placeholder="Buscar mi banco…" aria-label="Buscar banco" autocomplete="off">
+        </div>
+        <div class="comcons-pago-bancos" id="comcons-dona-bancos-lista">${filas}</div>
+        <div class="comcons-pago-sin-resultados hidden" id="comcons-dona-bancos-vacio">No encontramos ese banco. Prueba con otro nombre o elige “Otro banco”.</div>
+        <div class="comcons-pago-otro${esOtro ? '' : ' hidden'}" id="comcons-dona-banco-otro-caja">
+            <label class="comcons-campo">
+                <span>Escribe el nombre de tu banco *</span>
+                <input type="text" id="comcons-dona-banco-otro" maxlength="100" inputmode="text" placeholder="Ej: Banco Mi Banco" value="${escapeHtml(st.bancoOtro || '')}" autocomplete="off">
+            </label>
+        </div>
+        <div class="comcons-pago-footer">
+            <button type="button" class="comcons-btn comcons-btn-primario comcons-pago-btn" data-dona-banco-continuar${puedeContinuar ? '' : ' disabled'}>Continuar</button>
+        </div>`;
+}
+
+function filtrarBancosDonacion(termino) {
+    const lista = document.getElementById('comcons-dona-bancos-lista');
+    if (!lista) return;
+    const q = String(termino || '').trim().toLowerCase();
+    let visibles = 0;
+    lista.querySelectorAll('[data-dona-banco]').forEach((btn) => {
+        const nombre = btn.getAttribute('data-dona-banco') || '';
+        const buscar = btn.getAttribute('data-banco-buscar') || nombre.toLowerCase();
+        const coincide = nombre === 'Otro banco' || !q || buscar.includes(q);
+        btn.classList.toggle('hidden', !coincide);
+        if (coincide) visibles++;
+    });
+    const vacio = document.getElementById('comcons-dona-bancos-vacio');
+    if (vacio) vacio.classList.toggle('hidden', visibles > 0);
+}
+
+function htmlDonaPasoNumero() {
+    const st = donacionState;
+    if (!st) return '';
+    const valorInicial = formatearNumeroNacional(st.telefonoNacional || '');
+    return `
+        <div class="comcons-pago-meta">
+            <span class="comcons-pago-chip">${escapeHtml(metodoEtiqueta(st.metodo))}</span>
+            <span class="comcons-pago-meta-paso">${escapeHtml(bancoOrigenDonacion() || 'Banco')}</span>
+        </div>
+        <h3 id="comcons-dona-titulo" class="comcons-pago-titulo">¿Desde qué número pagaste?</h3>
+        <p class="comcons-pago-sub">El número con el que hiciste el Pago Móvil.</p>
+        <form id="dona-form-numero" class="comcons-form comcons-pago-form" novalidate>
+            <div class="comcons-pago-telefono-campo" id="comcons-dona-telefono-campo">
+                <span class="comcons-pago-telefono-prefijo" aria-hidden="true">+58</span>
+                <input name="numero" id="comcons-dona-numero" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="12" placeholder="412 123 4567" value="${escapeHtml(valorInicial)}" aria-label="Número de teléfono desde el que pagaste">
+            </div>
+            <p class="comcons-pago-telefono-ayuda">Sin el 0 inicial · 10 dígitos</p>
+            <div class="comcons-form-msg" role="alert" aria-live="polite"></div>
+            <div class="comcons-pago-footer">
+                <button type="submit" class="comcons-btn comcons-btn-primario comcons-pago-btn">Continuar</button>
+            </div>
+        </form>`;
+}
+
+function htmlDonaPasoCuenta() {
+    const st = donacionState;
+    if (!st) return '';
+    const esBinance = st.metodo === 'binance';
+    const etiqueta = esBinance ? 'ID o correo de Binance *' : 'Correo de PayPal *';
+    const placeholder = esBinance ? 'Tu ID de Binance o correo' : 'correo@ejemplo.com';
+    const ayuda = esBinance
+        ? 'Escribe solo letras y números, sin espacios (ID o correo de Binance).'
+        : 'Escribe el correo de PayPal con el que hiciste el pago.';
+    return `
+        <div class="comcons-pago-meta">
+            <span class="comcons-pago-chip">${escapeHtml(metodoEtiqueta(st.metodo))}</span>
+            <strong class="comcons-pago-precio">${escapeHtml(formatearUSD(st.montoCents))}</strong>
+        </div>
+        <h3 id="comcons-dona-titulo" class="comcons-pago-titulo">¿Desde qué cuenta pagaste?</h3>
+        <p class="comcons-pago-sub">${ayuda}</p>
+        <form id="dona-form-cuenta" class="comcons-form comcons-pago-form" novalidate>
+            <div class="comcons-pago-campo" id="comcons-dona-cuenta-campo">
+                <input name="cuenta" id="comcons-dona-cuenta" type="text" inputmode="email" autocomplete="off" maxlength="150" placeholder="${placeholder}" value="${escapeHtml(st.cuenta || '')}" aria-label="${etiqueta}">
+            </div>
+            <p class="comcons-pago-telefono-ayuda">${esBinance ? 'Sin espacios ni caracteres especiales.' : 'Debe ser un correo válido.'}</p>
+            <div class="comcons-form-msg" role="alert" aria-live="polite"></div>
+            <div class="comcons-pago-footer">
+                <button type="submit" class="comcons-btn comcons-btn-primario comcons-pago-btn">Continuar</button>
+            </div>
+        </form>`;
+}
+
+function htmlDonaPasoReferencia() {
+    const st = donacionState;
+    if (!st) return '';
+    const bancario = esMetodoBancario(st.metodo);
+    const ayuda = bancario ? 'Solo números · mínimo 3 dígitos.' : 'Solo letras y números, sin espacios.';
+    const placeholder = bancario ? 'Ej: 123456789' : 'Ej: 8f3a9c2b';
+    return `
+        <div class="comcons-pago-meta">
+            <span class="comcons-pago-chip">${escapeHtml(metodoEtiqueta(st.metodo))}</span>
+            <span class="comcons-pago-meta-paso">Seguridad</span>
+        </div>
+        <h3 id="comcons-dona-titulo" class="comcons-pago-titulo">Número de referencia</h3>
+        <p class="comcons-pago-sub">Escribe el número de referencia de la transacción.</p>
+        <form id="dona-form-referencia" class="comcons-form comcons-pago-form" novalidate>
+            <div class="comcons-pago-campo" id="comcons-dona-referencia-campo">
+                <input name="referencia" id="comcons-dona-referencia" type="text" autocomplete="off" maxlength="${bancario ? 30 : 60}" inputmode="${bancario ? 'numeric' : 'text'}" placeholder="${placeholder}" value="${escapeHtml(st.referenciaDatos || '')}" aria-label="Número de referencia de la transacción">
+            </div>
+            <p class="comcons-pago-telefono-ayuda">${ayuda}</p>
+            <div class="comcons-form-msg" role="alert" aria-live="polite"></div>
+            <div class="comcons-pago-footer">
+                <button type="submit" class="comcons-btn comcons-btn-primario comcons-pago-btn">Continuar</button>
+            </div>
+        </form>`;
+}
+
+function htmlDonaPasoMonto() {
+    const st = donacionState;
+    if (!st) return '';
+    const montoEsperado = montoDonacionTexto(st, false);
+    return `
+        <div class="comcons-pago-meta">
+            <span class="comcons-pago-chip">${escapeHtml(metodoEtiqueta(st.metodo))}</span>
+            <span class="comcons-pago-meta-paso">Seguridad</span>
+        </div>
+        <h3 id="comcons-dona-titulo" class="comcons-pago-titulo">Monto exacto pagado</h3>
+        <p class="comcons-pago-sub">Escribe el monto exacto que pagaste en la transacción.</p>
+        <form id="dona-form-monto" class="comcons-form comcons-pago-form" novalidate>
+            <div class="comcons-pago-campo" id="comcons-dona-monto-campo-final">
+                <input name="monto" id="comcons-dona-monto-final" type="text" inputmode="numeric" autocomplete="off" maxlength="24" placeholder="Ej: ${escapeHtml(montoEsperado)}" value="${escapeHtml(st.montoPagado || '')}" aria-label="Monto exacto pagado">
+            </div>
+            <p class="comcons-pago-telefono-ayuda">Solo números; los últimos 2 dígitos son los decimales.</p>
+            <div class="comcons-form-msg" role="alert" aria-live="polite"></div>
+            <div class="comcons-pago-footer">
+                <button type="submit" class="comcons-btn comcons-btn-primario comcons-pago-btn">Continuar</button>
+            </div>
+        </form>`;
+}
+
+function htmlDonaPasoFecha() {
+    const st = donacionState;
+    if (!st) return '';
+    const fechaValida = esFechaPagoValida(st.fechaPago);
+    return `
+        <div class="comcons-pago-meta">
+            <span class="comcons-pago-chip">${escapeHtml(metodoEtiqueta(st.metodo))}</span>
+            <span class="comcons-pago-meta-paso">Seguridad</span>
+        </div>
+        <h3 id="comcons-dona-titulo" class="comcons-pago-titulo">Fecha del aporte</h3>
+        <p class="comcons-pago-sub">¿En qué fecha realizaste la transacción?</p>
+        <form id="dona-form-fecha" class="comcons-form comcons-pago-form" novalidate>
+            <button type="button" class="comcons-pago-fecha-card${fechaValida ? ' con-fecha' : ''}" id="comcons-dona-fecha-campo" data-dona-fecha-toggle aria-expanded="false" aria-controls="comcons-dona-calendario">
+                <span class="comcons-pago-fecha-copy">
+                    <span class="comcons-pago-fecha-etiqueta">Fecha de la transacción</span>
+                    <strong class="comcons-pago-fecha-valor" id="comcons-dona-fecha-valor">${fechaValida ? escapeHtml(formatearFechaPagoDia(st.fechaPago)) : 'Selecciona una fecha'}</strong>
+                </span>
+                <span class="comcons-pago-fecha-icono" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="2.5"></rect><path d="M8 2.5v4M16 2.5v4M3 9.5h18"></path></svg>
+                </span>
+            </button>
+            <div class="comcons-pago-calendario hidden" id="comcons-dona-calendario" role="dialog" aria-label="Calendario para elegir la fecha"></div>
+            <p class="comcons-pago-telefono-ayuda">Toca la tarjeta para elegir el día en que hiciste el aporte.</p>
+            <div class="comcons-form-msg" role="alert" aria-live="polite"></div>
+            <div class="comcons-pago-footer">
+                <button type="submit" class="comcons-btn comcons-btn-primario comcons-pago-btn">Continuar</button>
+            </div>
+        </form>`;
+}
+
+function renderCalendarioFechaDonacion(overlay) {
+    const st = donacionState;
+    if (!st || !overlay) return;
+    const panel = overlay.querySelector('#comcons-dona-calendario');
+    if (!panel) return;
+    const hoyIso = fechaHoyISO();
+    const mesActualIso = hoyIso.slice(0, 7);
+    let base = st.fechaCalendarioMes || (esFechaPagoValida(st.fechaPago) ? st.fechaPago.slice(0, 7) : mesActualIso);
+    if (!/^\d{4}-\d{2}$/.test(base) || base > mesActualIso) base = mesActualIso;
+    const ano = Number(base.slice(0, 4));
+    const mes = Number(base.slice(5, 7));
+    const offset = (new Date(ano, mes - 1, 1).getDay() + 6) % 7;
+    const totalDias = new Date(ano, mes, 0).getDate();
+    let celdas = '';
+    for (let i = 0; i < offset; i++) celdas += '<span class="comcons-cal-dia-vacio" aria-hidden="true"></span>';
+    for (let d = 1; d <= totalDias; d++) {
+        const iso = base + '-' + String(d).padStart(2, '0');
+        const futuro = iso > hoyIso;
+        const seleccionado = st.fechaPago === iso;
+        const esHoy = iso === hoyIso;
+        celdas += `<button type="button" class="comcons-cal-dia${seleccionado ? ' seleccionado' : ''}${esHoy ? ' hoy' : ''}" data-dona-cal-dia="${iso}"${futuro ? ' disabled' : ''} aria-label="${d} de ${MESES_COMPLETOS[mes - 1]} de ${ano}"${seleccionado ? ' aria-current="date"' : ''}>${d}</button>`;
+    }
+    const titulo = MESES_PAGO[mes - 1] + ' ' + ano;
+    panel.innerHTML = `
+        <div class="comcons-cal-top">
+            <button type="button" class="comcons-cal-nav" data-dona-cal-mes="-1" aria-label="Mes anterior">‹</button>
+            <strong class="comcons-cal-titulo">${titulo}</strong>
+            <button type="button" class="comcons-cal-nav" data-dona-cal-mes="1" aria-label="Mes siguiente"${base >= mesActualIso ? ' disabled' : ''}>›</button>
+        </div>
+        <div class="comcons-cal-semana" aria-hidden="true"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+        <div class="comcons-cal-dias">${celdas}</div>
+        <div class="comcons-cal-pie">
+            <button type="button" class="comcons-cal-hoy" data-dona-cal-hoy>Hoy</button>
+            <button type="button" class="comcons-cal-cerrar" data-dona-cal-cerrar>Cerrar</button>
+        </div>`;
+    st.fechaCalendarioMes = base;
+    panel.classList.remove('hidden');
+    const trigger = overlay.querySelector('[data-dona-fecha-toggle]');
+    if (trigger) trigger.setAttribute('aria-expanded', 'true');
+}
+
+function cerrarCalendarioFechaDonacion(overlay) {
+    if (!overlay) return;
+    const panel = overlay.querySelector('#comcons-dona-calendario');
+    if (panel) panel.classList.add('hidden');
+    const trigger = overlay.querySelector('[data-dona-fecha-toggle]');
+    if (trigger) trigger.setAttribute('aria-expanded', 'false');
+}
+
+function actualizarFechaCardDonacion(overlay) {
+    if (!overlay || !donacionState) return;
+    const card = overlay.querySelector('#comcons-dona-fecha-campo');
+    const valor = overlay.querySelector('#comcons-dona-fecha-valor');
+    const valida = esFechaPagoValida(donacionState.fechaPago);
+    if (card) card.classList.toggle('con-fecha', valida);
+    if (valor) valor.textContent = valida ? formatearFechaPagoDia(donacionState.fechaPago) : 'Selecciona una fecha';
+}
+
+function htmlDonaPasoResumen() {
+    const st = donacionState;
+    if (!st) return '';
+    const filas = [];
+    filas.push(['monto', 'Monto del aporte', formatearUSD(st.montoCents)]);
+    if (st.banco) filas.push(['banco', 'Banco origen', bancoOrigenDonacion()]);
+    if (st.telefono) filas.push(['telefono', 'Teléfono origen', st.telefono]);
+    if (st.cuenta) filas.push(['cuenta', st.metodo === 'binance' ? 'ID / correo Binance' : 'Correo PayPal', st.cuenta]);
+    filas.push(['referencia', 'Número de referencia', st.referenciaDatos]);
+    filas.push(['monto', 'Monto pagado', st.montoPagado]);
+    filas.push(['fecha', 'Fecha del aporte', formatearFechaPagoDia(st.fechaPago)]);
+    const filasHtml = filas.map(([tipo, label, valor]) => `
+        <div class="comcons-pago-dato comcons-pago-resumen-item">
+            <div class="comcons-pago-resumen-copy">
+                <span class="comcons-pago-dato-label">${escapeHtml(label)}</span>
+                <strong class="comcons-pago-dato-valor">${escapeHtml(valor || '—')}</strong>
+            </div>
+            <span class="comcons-pago-check" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </span>
+        </div>`).join('');
+    return `
+        <div class="comcons-pago-meta">
+            <span class="comcons-pago-chip">Revisión</span>
+            <span class="comcons-pago-meta-paso">${escapeHtml(metodoEtiqueta(st.metodo))}</span>
+        </div>
+        <h3 id="comcons-dona-titulo" class="comcons-pago-titulo">Revisa tu aporte</h3>
+        <p class="comcons-pago-sub">Verifica que todo coincida con tu transacción antes de adjuntar el comprobante.</p>
+        <div class="comcons-pago-datos comcons-pago-resumen-datos">${filasHtml}</div>
+        <div class="comcons-pago-footer">
+            <button type="button" class="comcons-btn comcons-btn-primario comcons-pago-btn" data-dona-resumen-continuar>Continuar</button>
+        </div>`;
+}
+
+function htmlDonaPasoComprobante() {
+    const st = donacionState;
+    if (!st) return '';
+    return `
+        <div class="comcons-pago-meta">
+            <span class="comcons-pago-chip">Último paso</span>
+            <span class="comcons-pago-meta-paso">${escapeHtml(metodoEtiqueta(st.metodo))}</span>
+        </div>
+        <h3 id="comcons-dona-titulo" class="comcons-pago-titulo">Adjunta tu comprobante</h3>
+        <p class="comcons-pago-sub">Sube una captura clara del comprobante de tu aporte y toca <strong>Enviar aporte</strong>.</p>
+        <form id="dona-form-comprobante" class="comcons-form comcons-pago-form comcons-dona-form-final" novalidate>
+            <label class="comcons-pago-archivo" id="comcons-dona-archivo-zona">
+                <input type="file" name="comprobante" id="comcons-dona-archivo-input" accept="image/*" required>
+                <span class="comcons-pago-archivo-icono" aria-hidden="true">
+                    <svg class="comcons-pago-archivo-icono-subir" xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"></path><path d="m7 9 5-5 5 5"></path><path d="M4 16v2.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V16"></path></svg>
+                    <svg class="comcons-pago-archivo-icono-listo" xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </span>
+                <span class="comcons-pago-archivo-texto">
+                    <strong id="comcons-dona-archivo-titulo">Sube tu comprobante de aporte</strong>
+                    <small id="comcons-dona-archivo-subtitulo">Toca para seleccionar una imagen</small>
+                </span>
+                <span class="comcons-pago-archivo-cta" aria-hidden="true">Seleccionar imagen</span>
+            </label>
+            <div class="comcons-pago-archivo-acciones hidden" id="comcons-dona-archivo-acciones">
+                <button type="button" class="comcons-pago-accion-archivo" data-dona-archivo-cambiar>Cambiar imagen</button>
+                <button type="button" class="comcons-pago-accion-archivo comcons-pago-accion-quitar" data-dona-archivo-quitar>Quitar imagen</button>
+            </div>
+            <div class="comcons-bases-acepto comcons-dona-acepto-bases">
+                <input type="checkbox" id="comcons-dona-acepto-bases" name="acepto_bases" value="1">
+                <label for="comcons-dona-acepto-bases">He leído y acepto las</label>
+                <button type="button" class="comcons-bases-link" data-dona-ver-bases>bases del concurso</button>
+            </div>
+            <label class="comcons-dona-anonimo">
+                <input type="checkbox" id="comcons-dona-anonimo" name="anonimo" value="1">
+                <span class="comcons-dona-anonimo-texto">
+                    <strong>Aparecer como Anónimo</strong>
+                    <small>Si lo marcas, en los agradecimientos aparecerá «Anónimo» y el monto. Si no, se mostrará tu nombre.</small>
+                </span>
+            </label>
+            <p class="comcons-pago-nota-discreta">
+                <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2.5"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg>
+                <span>JPG, PNG o WEBP · máx. 10 MB · Se sumará al pozo al verificarse</span>
+            </p>
+            <div class="comcons-pago-footer">
+                <button type="submit" class="comcons-btn comcons-btn-primario comcons-pago-btn" id="comcons-dona-enviar">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span>Enviar aporte</span>
+                </button>
+            </div>
+        </form>`;
+}
+
+function htmlDonaPasoExito() {
+    const st = donacionState;
+    if (!st) return '';
+    return `
+        <div class="comcons-dona-exito">
+            <span class="comcons-dona-exito-icono" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </span>
+            <h3 id="comcons-dona-titulo" class="comcons-pago-titulo">¡Gracias por tu aporte!</h3>
+            <p class="comcons-pago-sub">Tu aporte de <strong>${escapeHtml(formatearUSD(st.montoCents))}</strong> fue enviado. Un administrador verificará el comprobante y, cuando se confirme, se sumará al pozo de premios y aparecerá en los agradecimientos.</p>
+            <button type="button" class="comcons-btn comcons-btn-primario comcons-pago-btn" data-dona-cerrar>Entendido</button>
+        </div>`;
+}
+
+function htmlDonaPasoProcesando() {
+    return `<div class="comcons-pago-procesando" role="status" aria-live="polite">
+        <span class="comcons-pago-procesando-anillo" aria-hidden="true"><span class="comcons-pago-spinner"></span></span>
+        <strong>Procesando aporte…</strong>
+        <span>Un momento, estamos preparando el siguiente paso.</span>
+    </div>`;
+}
+
+function renderPasoDonacion() {
+    const st = donacionState;
+    const body = document.getElementById('comcons-dona-cuerpo');
+    if (!st || !body) return;
+    renderProgresoDonacion();
+    if (st.paso === 'monto_inicial') body.innerHTML = htmlDonaPasoMontoInicial();
+    else if (st.paso === 'metodo') body.innerHTML = htmlDonaPasoMetodo();
+    else if (st.paso === 'pago') body.innerHTML = htmlDonaPasoPago();
+    else if (st.paso === 'banco') body.innerHTML = htmlDonaPasoBanco();
+    else if (st.paso === 'numero') body.innerHTML = htmlDonaPasoNumero();
+    else if (st.paso === 'cuenta') body.innerHTML = htmlDonaPasoCuenta();
+    else if (st.paso === 'referencia') body.innerHTML = htmlDonaPasoReferencia();
+    else if (st.paso === 'monto') body.innerHTML = htmlDonaPasoMonto();
+    else if (st.paso === 'fecha') body.innerHTML = htmlDonaPasoFecha();
+    else if (st.paso === 'resumen') body.innerHTML = htmlDonaPasoResumen();
+    else if (st.paso === 'comprobante') body.innerHTML = htmlDonaPasoComprobante();
+    else if (st.paso === 'exito') body.innerHTML = htmlDonaPasoExito();
+    body.scrollTop = 0;
+}
+
+function retrocederPasoDonacion() {
+    if (!donacionState || donacionState.procesando || donacionState.enviando) return;
+    const anterior = pasoAnteriorDonacion(donacionState);
+    if (!anterior) return;
+    donacionState.paso = anterior;
+    renderPasoDonacion();
+}
+
+function iniciarProcesandoDonacion() {
+    const st = donacionState;
+    if (!st || st.procesando) return;
+    st.procesando = true;
+    const body = document.getElementById('comcons-dona-cuerpo');
+    const volver = document.getElementById('comcons-dona-volver');
+    if (volver) volver.classList.add('hidden');
+    if (body) body.innerHTML = htmlDonaPasoProcesando();
+    st.procesoTimer = setTimeout(() => {
+        if (!donacionState) return;
+        donacionState.procesando = false;
+        donacionState.paso = (donacionState.metodo === 'pago_movil' || donacionState.metodo === 'transferencia') ? 'banco' : 'cuenta';
+        renderPasoDonacion();
+    }, 1600);
+}
+
+function cerrarModalAporteConcurso(refrescar) {
+    const st = donacionState;
+    if (st && st.procesoTimer) clearTimeout(st.procesoTimer);
+    if (st && st.previewUrl) { try { URL.revokeObjectURL(st.previewUrl); } catch (e) { /* noop */ } }
+    const overlay = document.getElementById('comcons-dona-overlay');
+    if (overlay) overlay.remove();
+    if (!document.getElementById('comcons-pago-overlay') && !document.getElementById('comcons-bases-overlay')) {
+        document.body.classList.remove('comcons-modal-abierto');
+    }
+    if (aporteKeyHandler) {
+        document.removeEventListener('keydown', aporteKeyHandler);
+        aporteKeyHandler = null;
+    }
+    const enviada = !!(st && st.exito);
+    donacionState = null;
+    if (refrescar || enviada) {
+        if (vista === 'lista') renderLista();
+        else if (vista === 'detalle' && concursoActualId) renderDetalle(concursoActualId);
+    }
+}
+
+async function enviarDonacionFinal(form) {
+    const st = donacionState;
+    if (!st || st.enviando) return;
+    const fileInput = form.querySelector('input[name="comprobante"]');
+    if (!st.referenciaDatos || st.referenciaDatos.length < 3) {
+        alertaValidacionPago('Falta el número de referencia del pago.');
+        return;
+    }
+    if (!st.montoPagado) {
+        alertaValidacionPago('Falta el monto exacto pagado.');
+        return;
+    }
+    if (!esFechaPagoValida(st.fechaPago)) {
+        alertaValidacionPago('Falta la fecha en que realizaste el pago.');
+        return;
+    }
+    if (!fileInput || !fileInput.files || !fileInput.files[0]) {
+        alertaValidacionPago('Debes adjuntar la imagen del comprobante de pago.');
+        return;
+    }
+    const archivo = fileInput.files[0];
+    if (archivo.size > 10 * 1024 * 1024) {
+        alertaValidacionPago('El comprobante supera el máximo de 10 MB.');
+        return;
+    }
+    if (archivo.type && !archivo.type.startsWith('image/')) {
+        alertaValidacionPago('El comprobante debe ser una imagen.');
+        return;
+    }
+    const aceptoBases = form.querySelector('#comcons-dona-acepto-bases');
+    if (!aceptoBases || !aceptoBases.checked) {
+        const caja = form.querySelector('.comcons-dona-acepto-bases');
+        if (caja && typeof caja.scrollIntoView === 'function') caja.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        alertaValidacionPago('Debes aceptar las bases del concurso para continuar.');
+        return;
+    }
+    const anonimo = form.querySelector('#comcons-dona-anonimo');
+    const fd = new FormData();
+    fd.append('metodo', st.metodo);
+    fd.append('acepto_bases', '1');
+    fd.append('monto_usd', (Number(st.montoCents || 0) / 100).toFixed(2));
+    fd.append('referencia', st.referenciaDatos);
+    fd.append('monto_recibido', st.montoPagado);
+    fd.append('fecha_pago', st.fechaPago);
+    fd.append('anonimo', anonimo && anonimo.checked ? '1' : '0');
+    const banco = bancoOrigenDonacion();
+    if (banco) fd.append('banco_origen', banco);
+    if (st.telefono) fd.append('telefono_origen', st.telefono);
+    if (st.cuenta) fd.append('cuenta_origen', st.cuenta);
+    fd.append('comprobante', archivo);
+    const btn = form.querySelector('button[type="submit"]');
+    const textoOriginal = btn ? btn.textContent : '';
+    st.enviando = true;
+    if (btn) { btn.disabled = true; const span = btn.querySelector('span'); if (span) span.textContent = 'Enviando aporte…'; else btn.textContent = 'Enviando aporte…'; }
+    try {
+        const res = await subirFormData('/comcons/' + encodeURIComponent(String(st.id)) + '/donaciones', fd);
+        if (!donacionState) return;
+        donacionState.enviando = false;
+        donacionState.exito = true;
+        donacionState.respuesta = res;
+        donacionState.paso = 'exito';
+        renderPasoDonacion();
+    } catch (err) {
+        if (!donacionState) return;
+        donacionState.enviando = false;
+        alertaValidacionPago(mensajeError(err, 'No se pudo enviar el aporte.'), 'error');
+        if (btn) { btn.disabled = false; const span = btn.querySelector('span'); if (span) span.textContent = 'Enviar aporte'; else btn.textContent = textoOriginal || 'Enviar aporte'; }
+    }
+}
+
+async function abrirModalAporteConcurso(id) {
+    if (!artistaActual) {
+        showWarning('Inicia sesión para aportar al pozo del concurso.');
+        return;
+    }
+    cerrarModalAporteConcurso(false);
+    const overlay = document.createElement('div');
+    overlay.id = 'comcons-dona-overlay';
+    overlay.className = 'comcons-pago-overlay';
+    overlay.innerHTML = `
+        <div class="comcons-pago-sheet comcons-dona-sheet" role="dialog" aria-modal="true" aria-labelledby="comcons-dona-titulo">
+            <div class="comcons-pago-top">
+                <span class="comcons-pago-paso" id="comcons-dona-indicador"></span>
+                <div class="comcons-pago-acciones-top">
+                    <button type="button" class="comcons-pago-volver hidden" id="comcons-dona-volver" aria-label="Volver al paso anterior">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"></path><path d="m12 19-7-7 7-7"></path></svg>
+                    </button>
+                    <button type="button" class="comcons-pago-cerrar" id="comcons-dona-cerrar" aria-label="Cerrar">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+                    </button>
+                </div>
+            </div>
+            <div class="comcons-pago-progreso" id="comcons-dona-progreso" aria-hidden="true"><span></span></div>
+            <div class="comcons-pago-cuerpo" id="comcons-dona-cuerpo"></div>
+        </div>`;
+    document.body.appendChild(overlay);
+    document.body.classList.add('comcons-modal-abierto');
+    donacionState = {
+        id, paso: 'monto_inicial', comcon: null, metodos: {}, tasa: 0,
+        montoUSD: '5.00', montoCents: 500,
+        metodo: null, banco: null, bancoOtro: '', telefono: '', telefonoNacional: '', cuenta: '',
+        referenciaDatos: '', montoPagado: '', fechaPago: '', fechaCalendarioMes: '',
+        exito: false, respuesta: null, procesando: false, enviando: false, procesoTimer: null, previewUrl: null
+    };
+    renderDonaCargando();
+    overlay.addEventListener('click', (ev) => {
+        const t = ev.target instanceof Element ? ev.target : null;
+        if (ev.target === overlay) { cerrarModalAporteConcurso(false); return; }
+        if (!t) return;
+        if (t.closest('#comcons-dona-cerrar') || t.closest('[data-dona-cerrar]')) { cerrarModalAporteConcurso(false); return; }
+        if (t.closest('[data-dona-ver-bases]') && donacionState && donacionState.comcon) {
+            abrirBasesConcursoModal(donacionState.comcon);
+            return;
+        }
+        if (t.closest('#comcons-dona-volver')) { retrocederPasoDonacion(); return; }
+        const copyBtn = t.closest('[data-comcons-copy]');
+        if (copyBtn) { ev.preventDefault(); copiarYFeedback(copyBtn); return; }
+        const montoRapido = t.closest('[data-dona-monto-rapido]');
+        if (montoRapido && donacionState) {
+            const input = overlay.querySelector('#comcons-dona-monto');
+            const val = montoRapido.getAttribute('data-dona-monto-rapido') || '5';
+            if (input) { input.value = val; input.classList.remove('error'); }
+            overlay.querySelectorAll('[data-dona-monto-rapido]').forEach((b) => b.classList.toggle('activo', b === montoRapido));
+            return;
+        }
+        const metodoBtn = t.closest('[data-dona-metodo]');
+        if (metodoBtn && donacionState) {
+            if (metodoBtn.disabled) return;
+            donacionState.metodo = metodoBtn.getAttribute('data-dona-metodo');
+            donacionState.banco = null;
+            donacionState.bancoOtro = '';
+            donacionState.telefono = '';
+            donacionState.telefonoNacional = '';
+            donacionState.cuenta = '';
+            donacionState.referenciaDatos = '';
+            donacionState.montoPagado = '';
+            donacionState.fechaPago = '';
+            donacionState.fechaCalendarioMes = '';
+            overlay.querySelectorAll('[data-dona-metodo]').forEach((b) => {
+                const sel = b === metodoBtn;
+                b.classList.toggle('seleccionada', sel);
+                b.setAttribute('aria-pressed', sel ? 'true' : 'false');
+            });
+            const cont = overlay.querySelector('[data-dona-metodo-continuar]');
+            if (cont) cont.disabled = false;
+            renderProgresoDonacion();
+            return;
+        }
+        if (t.closest('[data-dona-metodo-continuar]') && donacionState && donacionState.metodo) {
+            donacionState.paso = 'pago';
+            renderPasoDonacion();
+            return;
+        }
+        if (t.closest('[data-dona-yapague]') && donacionState) { iniciarProcesandoDonacion(); return; }
+        const bancoBtn = t.closest('[data-dona-banco]');
+        if (bancoBtn && donacionState) {
+            const banco = bancoBtn.getAttribute('data-dona-banco');
+            donacionState.banco = banco;
+            overlay.querySelectorAll('[data-dona-banco]').forEach((b) => {
+                const sel = b === bancoBtn;
+                b.classList.toggle('seleccionada', sel);
+                b.setAttribute('aria-pressed', sel ? 'true' : 'false');
+            });
+            const cajaOtro = overlay.querySelector('#comcons-dona-banco-otro-caja');
+            const inputOtro = overlay.querySelector('#comcons-dona-banco-otro');
+            const cont = overlay.querySelector('[data-dona-banco-continuar]');
+            if (cajaOtro) cajaOtro.classList.toggle('hidden', banco !== 'Otro banco');
+            if (banco === 'Otro banco') {
+                if (inputOtro) { inputOtro.value = donacionState.bancoOtro || ''; inputOtro.focus(); }
+                if (cont) cont.disabled = !(donacionState.bancoOtro && donacionState.bancoOtro.trim().length >= 2);
+            } else if (cont) {
+                cont.disabled = false;
+            }
+            return;
+        }
+        if (t.closest('[data-dona-banco-continuar]') && donacionState) {
+            if (donacionState.banco === 'Otro banco' && !nombreBancoValido(donacionState.bancoOtro)) return;
+            if (!donacionState.banco) return;
+            donacionState.paso = donacionState.metodo === 'pago_movil' ? 'numero' : 'referencia';
+            renderPasoDonacion();
+            return;
+        }
+        const fechaToggle = t.closest('[data-dona-fecha-toggle]');
+        if (fechaToggle && donacionState) {
+            const panel = overlay.querySelector('#comcons-dona-calendario');
+            if (panel && !panel.classList.contains('hidden')) cerrarCalendarioFechaDonacion(overlay);
+            else {
+                const hoyIso = fechaHoyISO();
+                const base = esFechaPagoValida(donacionState.fechaPago) ? donacionState.fechaPago.slice(0, 7) : hoyIso.slice(0, 7);
+                donacionState.fechaCalendarioMes = base <= hoyIso.slice(0, 7) ? base : hoyIso.slice(0, 7);
+                renderCalendarioFechaDonacion(overlay);
+            }
+            return;
+        }
+        const calMes = t.closest('[data-dona-cal-mes]');
+        if (calMes && donacionState) {
+            const delta = Number(calMes.getAttribute('data-dona-cal-mes')) || 0;
+            const actual = donacionState.fechaCalendarioMes || fechaHoyISO().slice(0, 7);
+            const [a, m] = actual.split('-').map(Number);
+            const d = new Date(a, m - 1 + delta, 1);
+            const nuevo = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+            if (nuevo <= fechaHoyISO().slice(0, 7)) {
+                donacionState.fechaCalendarioMes = nuevo;
+                renderCalendarioFechaDonacion(overlay);
+            }
+            return;
+        }
+        const calDia = t.closest('[data-dona-cal-dia]');
+        if (calDia && donacionState) {
+            const iso = calDia.getAttribute('data-dona-cal-dia');
+            if (!esFechaPagoValida(iso)) return;
+            donacionState.fechaPago = iso;
+            actualizarFechaCardDonacion(overlay);
+            cerrarCalendarioFechaDonacion(overlay);
+            const card = overlay.querySelector('#comcons-dona-fecha-campo');
+            if (card) card.classList.remove('error');
+            return;
+        }
+        if (t.closest('[data-dona-cal-hoy]') && donacionState) {
+            donacionState.fechaPago = fechaHoyISO();
+            actualizarFechaCardDonacion(overlay);
+            cerrarCalendarioFechaDonacion(overlay);
+            return;
+        }
+        if (t.closest('[data-dona-cal-cerrar]')) { cerrarCalendarioFechaDonacion(overlay); return; }
+        if (t.closest('[data-dona-resumen-continuar]') && donacionState) {
+            donacionState.paso = 'comprobante';
+            renderPasoDonacion();
+            return;
+        }
+        if (t.closest('[data-dona-archivo-cambiar]') && donacionState) {
+            const input = overlay.querySelector('#comcons-dona-archivo-input');
+            if (input) input.click();
+            return;
+        }
+        if (t.closest('[data-dona-archivo-quitar]') && donacionState) {
+            const input = overlay.querySelector('#comcons-dona-archivo-input');
+            const zona = overlay.querySelector('#comcons-dona-archivo-zona');
+            const titulo = overlay.querySelector('#comcons-dona-archivo-titulo');
+            const subtitulo = overlay.querySelector('#comcons-dona-archivo-subtitulo');
+            const acciones = overlay.querySelector('#comcons-dona-archivo-acciones');
+            if (input) input.value = '';
+            if (zona) zona.classList.remove('con-archivo');
+            if (titulo) titulo.textContent = 'Sube tu comprobante de aporte';
+            if (subtitulo) subtitulo.textContent = 'Toca para seleccionar una imagen';
+            if (acciones) acciones.classList.add('hidden');
+            if (donacionState.previewUrl) { try { URL.revokeObjectURL(donacionState.previewUrl); } catch (e) { /* noop */ } }
+            donacionState.previewUrl = null;
+            return;
+        }
+    });
+    overlay.addEventListener('input', (ev) => {
+        const t = ev.target;
+        if (!t || !donacionState) return;
+        if (t.id === 'comcons-dona-buscar-banco') { filtrarBancosDonacion(t.value); return; }
+        if (t.id === 'comcons-dona-banco-otro') {
+            const limpio = sanitizarNombreBanco(t.value);
+            if (t.value !== limpio) t.value = limpio;
+            donacionState.bancoOtro = limpio.trim();
+            const cont = overlay.querySelector('[data-dona-banco-continuar]');
+            if (cont && donacionState.banco === 'Otro banco') cont.disabled = !nombreBancoValido(donacionState.bancoOtro);
+            return;
+        }
+        if (t.id === 'comcons-dona-referencia') {
+            const limpio = sanitizarReferencia(t.value, donacionState.metodo);
+            if (t.value !== limpio) t.value = limpio;
+            donacionState.referenciaDatos = limpio;
+            return;
+        }
+        if (t.id === 'comcons-dona-monto-final') {
+            const formateado = formatearMontoInput(t, donacionState.metodo);
+            donacionState.montoPagado = formateado;
+            return;
+        }
+        if (t.id === 'comcons-dona-cuenta') {
+            const limpio = sanitizarCuenta(t.value, donacionState.metodo);
+            if (t.value !== limpio) t.value = limpio;
+            donacionState.cuenta = limpio;
+            return;
+        }
+        if (t.id === 'comcons-dona-numero') {
+            const digitos = normalizarNumeroNacional(t.value);
+            donacionState.telefonoNacional = digitos;
+            t.value = formatearNumeroNacional(digitos);
+            const campo = overlay.querySelector('#comcons-dona-telefono-campo');
+            if (campo) campo.classList.remove('error');
+            return;
+        }
+        if (t.id === 'comcons-dona-monto') {
+            const limpio = sanitizarMonto(t.value);
+            if (t.value !== limpio) t.value = limpio;
+            return;
+        }
+        const campo = t.closest ? t.closest('.comcons-pago-campo, .comcons-pago-telefono-campo') : null;
+        if (campo) campo.classList.remove('error');
+    });
+    overlay.addEventListener('change', (ev) => {
+        const t = ev.target;
+        if (!t || t.id !== 'comcons-dona-archivo-input' || !donacionState) return;
+        const file = t.files && t.files[0];
+        const zona = overlay.querySelector('#comcons-dona-archivo-zona');
+        const titulo = overlay.querySelector('#comcons-dona-archivo-titulo');
+        const subtitulo = overlay.querySelector('#comcons-dona-archivo-subtitulo');
+        const acciones = overlay.querySelector('#comcons-dona-archivo-acciones');
+        const resetear = () => {
+            if (zona) zona.classList.remove('con-archivo');
+            if (titulo) titulo.textContent = 'Sube tu comprobante de aporte';
+            if (subtitulo) subtitulo.textContent = 'Toca para seleccionar una imagen';
+            if (acciones) acciones.classList.add('hidden');
+            if (donacionState && donacionState.previewUrl) { try { URL.revokeObjectURL(donacionState.previewUrl); } catch (e) { /* noop */ } }
+            if (donacionState) donacionState.previewUrl = null;
+        };
+        if (!file) { resetear(); return; }
+        if (file.size > 10 * 1024 * 1024) {
+            t.value = ''; resetear();
+            alertaValidacionPago('El comprobante supera el máximo de 10 MB.');
+            return;
+        }
+        if (file.type && !file.type.startsWith('image/')) {
+            t.value = ''; resetear();
+            alertaValidacionPago('El comprobante debe ser una imagen.');
+            return;
+        }
+        if (zona) zona.classList.add('con-archivo');
+        if (titulo) titulo.textContent = '¡Comprobante listo!';
+        if (subtitulo) subtitulo.textContent = '';
+        if (acciones) acciones.classList.remove('hidden');
+    });
+    overlay.addEventListener('submit', (ev) => {
+        const form = ev.target;
+        if (!form || !donacionState) return;
+        if (form.id === 'dona-form-monto-inicial') {
+            ev.preventDefault();
+            const input = form.querySelector('[name="monto_usd"]');
+            const valor = String(input ? input.value : '').trim().replace(',', '.');
+            const monto = Number(valor);
+            if (!Number.isFinite(monto) || monto < 1) {
+                if (input) input.classList.add('error');
+                alertaValidacionPago('El aporte mínimo es de 1.00 USD.');
+                return;
+            }
+            if (monto > 1000000) {
+                alertaValidacionPago('El monto del aporte es demasiado alto.');
+                return;
+            }
+            donacionState.montoUSD = monto.toFixed(2);
+            donacionState.montoCents = Math.round(monto * 100);
+            donacionState.paso = 'metodo';
+            renderPasoDonacion();
+            return;
+        }
+        if (form.id === 'dona-form-numero') {
+            ev.preventDefault();
+            const input = form.querySelector('[name="numero"]');
+            const msg = form.querySelector('.comcons-form-msg');
+            const campo = form.querySelector('#comcons-dona-telefono-campo');
+            const digitos = normalizarNumeroNacional(input ? input.value : '');
+            if (!numeroNacionalValido(digitos)) {
+                if (campo) campo.classList.add('error');
+                alertaValidacionPago('Ingresa un número válido de 10 dígitos (ej. 412 123 4567).');
+                return;
+            }
+            donacionState.telefonoNacional = digitos;
+            donacionState.telefono = '+58' + digitos;
+            donacionState.paso = 'referencia';
+            renderPasoDonacion();
+            return;
+        }
+        if (form.id === 'dona-form-cuenta') {
+            ev.preventDefault();
+            const input = form.querySelector('[name="cuenta"]');
+            const msg = form.querySelector('.comcons-form-msg');
+            const valor = sanitizarCuenta(input ? input.value : '', donacionState.metodo);
+            if (input) input.value = valor;
+            if (!cuentaValida(valor, donacionState.metodo)) {
+                const campo = form.querySelector('#comcons-dona-cuenta-campo');
+                if (campo) campo.classList.add('error');
+                alertaValidacionPago(donacionState.metodo === 'paypal'
+                    ? 'Ingresa un correo de PayPal válido.'
+                    : 'Ingresa un ID o correo de Binance válido, sin espacios.');
+                return;
+            }
+            donacionState.cuenta = valor;
+            donacionState.paso = 'referencia';
+            renderPasoDonacion();
+            return;
+        }
+        if (form.id === 'dona-form-referencia') {
+            ev.preventDefault();
+            const input = form.querySelector('[name="referencia"]');
+            const msg = form.querySelector('.comcons-form-msg');
+            const valor = sanitizarReferencia(input ? input.value : '', donacionState.metodo);
+            if (input) input.value = valor;
+            if (!referenciaValida(valor, donacionState.metodo)) {
+                const campo = form.querySelector('#comcons-dona-referencia-campo');
+                if (campo) campo.classList.add('error');
+                alertaValidacionPago(esMetodoBancario(donacionState.metodo)
+                    ? 'La referencia debe contener solo números (mínimo 3 dígitos).'
+                    : 'La referencia debe contener solo letras y números, sin espacios (mínimo 4).');
+                return;
+            }
+            donacionState.referenciaDatos = valor;
+            donacionState.paso = 'monto';
+            renderPasoDonacion();
+            return;
+        }
+        if (form.id === 'dona-form-monto') {
+            ev.preventDefault();
+            const input = form.querySelector('[name="monto"]');
+            const msg = form.querySelector('.comcons-form-msg');
+            const campo = form.querySelector('#comcons-dona-monto-campo-final');
+            const valor = formatearMontoInput(input || document.createElement('input'), donacionState.metodo);
+            if (!valor || !montoValido(valor)) {
+                if (campo) campo.classList.add('error');
+                alertaValidacionPago('Ingresa el monto exacto que pagaste (solo números).');
+                return;
+            }
+            donacionState.montoPagado = valor;
+            donacionState.paso = 'fecha';
+            renderPasoDonacion();
+            return;
+        }
+        if (form.id === 'dona-form-fecha') {
+            ev.preventDefault();
+            if (!esFechaPagoValida(donacionState.fechaPago)) {
+                const card = form.querySelector('#comcons-dona-fecha-campo');
+                if (card) card.classList.add('error');
+                alertaValidacionPago('Selecciona la fecha en que realizaste la transacción.');
+                return;
+            }
+            donacionState.paso = 'resumen';
+            renderPasoDonacion();
+            return;
+        }
+        if (form.id === 'dona-form-comprobante') {
+            ev.preventDefault();
+            enviarDonacionFinal(form);
+            return;
+        }
+    });
+    aporteKeyHandler = (ev) => {
+        if (ev.key === 'Escape') {
+            const cal = document.getElementById('comcons-dona-calendario');
+            if (document.getElementById('comcons-bases-overlay')) return;
+            if (cal && !cal.classList.contains('hidden')) { cerrarCalendarioFechaDonacion(overlay); return; }
+            ev.preventDefault();
+            cerrarModalAporteConcurso(false);
+        }
+    };
+    document.addEventListener('keydown', aporteKeyHandler);
+    try {
+        const [detalle, metodosRes, tasaRes] = await Promise.all([
+            apiRequest('/comcons/' + encodeURIComponent(String(id)), { cache: 'no-store' }),
+            apiRequest('/comcons/metodos-pago').catch(() => null),
+            cargarTasaBcv().catch(() => tasaBcvCache)
+        ]);
+        if (!document.getElementById('comcons-dona-overlay')) return;
+        if (!detalle || !detalle.success || !detalle.comcon) throw new Error('No se pudo cargar el concurso.');
+        const comcon = detalle.comcon;
+        if (!comcon.puede_recibir_aportes) throw new Error('Este concurso ya no está recibiendo aportes al pozo.');
+        const metodos = (metodosRes && metodosRes.success && metodosRes.metodos) ? metodosRes.metodos : {};
+        const hayMetodos = ['pago_movil', 'transferencia', 'binance', 'paypal'].some((m) => metodoConfigurado(m, metodos));
+        if (!hayMetodos) throw new Error('No hay métodos de pago configurados para recibir aportes.');
+        const live = Number(tasaRes && (tasaRes.valor != null ? tasaRes.valor : tasaRes.tasa));
+        const manual = Number(metodos.tasa_ves_por_usd || 0);
+        donacionState.comcon = comcon;
+        donacionState.metodos = metodos;
+        donacionState.tasa = live > 0 ? live : (manual > 0 ? manual : 0);
+        donacionState.paso = 'monto_inicial';
+        renderPasoDonacion();
+    } catch (e) {
+        if (!document.getElementById('comcons-dona-overlay')) return;
+        cerrarModalAporteConcurso(false);
+        showError(mensajeError(e, 'No se pudo abrir el aporte al pozo.'));
+    }
 }
 
 function htmlPasoComprobante() {
@@ -4784,12 +6417,21 @@ export function setupComcons() {
         if (bases) {
             ev.preventDefault();
             const id = Number(bases.getAttribute('data-comcons-bases'));
-            if (id) {
-                cancelarPreloaderComcons();
-                vista = 'detalle';
-                concursoActualId = id;
-                renderDetalle(id, { enfoque: 'bases' });
-            }
+            if (id) abrirBasesPublicasConcurso(id);
+            return;
+        }
+        const aportar = target.closest('[data-comcons-aportar]');
+        if (aportar) {
+            ev.preventDefault();
+            const id = Number(aportar.getAttribute('data-comcons-aportar'));
+            if (id) abrirModalAporteConcurso(id);
+            return;
+        }
+        const verDonantes = target.closest('[data-comcons-ver-donantes]');
+        if (verDonantes) {
+            ev.preventDefault();
+            const id = Number(verDonantes.getAttribute('data-comcons-ver-donantes'));
+            if (id) abrirAgradecimientosConcurso(id);
             return;
         }
         const ver = target.closest('[data-comcons-ver]');

@@ -11632,3 +11632,2156 @@ body.comcons-bases-modal-abierto {
         animation: none;
     }
 }
+
+/* ==============================================
+   LECTOR PROFESIONAL DE BASES DEL CONCURSO
+   ============================================== */
+.comcons-bases-overlay {
+    align-items: flex-end;
+    padding: 0;
+    z-index: 4500;
+    background: rgba(8, 8, 10, 0.68);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+}
+
+.comcons-bases-sheet.comcons-bases-sheet-premium {
+    width: 100%;
+    max-width: 640px;
+    max-height: 93dvh;
+    display: flex;
+    flex-direction: column;
+    border-radius: 26px 26px 0 0;
+    border: 1px solid color-mix(in srgb, var(--color-warning, #d97706) 18%, var(--color-border-soft, var(--color-gray-200)));
+    background:
+        radial-gradient(130% 65% at 100% 0%, color-mix(in srgb, var(--color-warning, #d97706) 13%, transparent), transparent 55%),
+        var(--color-bg);
+    color: var(--color-ink);
+    box-shadow: 0 -22px 70px rgba(0, 0, 0, 0.45);
+    overflow: hidden;
+    animation: comconsBasesSheetPremium 280ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@keyframes comconsBasesSheetPremium {
+    from { opacity: 0; transform: translateY(22px) scale(0.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.comcons-bases-hero {
+    position: relative;
+    flex-shrink: 0;
+    padding: 16px 16px 0;
+    background: color-mix(in srgb, var(--color-bg) 65%, transparent);
+    border-bottom: 1px solid var(--color-border-soft, var(--color-gray-200));
+}
+
+.comcons-bases-hero-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+}
+
+.comcons-bases-sello {
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-warning-dark, #b45309);
+    background: color-mix(in srgb, var(--color-warning, #d97706) 15%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-warning, #d97706) 30%, transparent);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.comcons-bases-sello svg {
+    width: 22px;
+    height: 22px;
+    display: block;
+}
+
+.comcons-bases-hero-titulos {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.comcons-bases-eyebrow {
+    font-family: 'Nunito', sans-serif;
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+}
+
+.comcons-bases-hero h3 {
+    margin: 0;
+    font-family: 'Nunito', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.12;
+    letter-spacing: -0.015em;
+    color: var(--color-ink);
+}
+
+.comcons-bases-concurso-nombre {
+    margin: 1px 0 0;
+    font-family: 'Nunito', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--color-text-muted);
+    overflow-wrap: anywhere;
+}
+
+.comcons-bases-sheet-premium .comcons-bases-sheet-cerrar {
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    background: color-mix(in srgb, var(--color-bg) 70%, transparent);
+    color: var(--color-ink);
+    font-size: 13px;
+    line-height: 1;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.comcons-bases-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 10px;
+    padding-bottom: 11px;
+}
+
+.comcons-bases-meta-chip {
+    display: inline-flex;
+    align-items: center;
+    height: 22px;
+    padding: 0 8px;
+    border-radius: 999px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--color-text-muted);
+    background: color-mix(in srgb, var(--color-bg) 80%, var(--color-gray-50));
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    white-space: nowrap;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.comcons-bases-progreso {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    background: transparent;
+    overflow: hidden;
+}
+
+.comcons-bases-progreso span {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, var(--color-warning, #d97706), var(--color-ink));
+    transition: width 0.15s linear;
+}
+
+.comcons-bases-sheet-premium .comcons-bases-sheet-cuerpo {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px 16px 18px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 12.5px;
+    line-height: 1.6;
+    background: transparent;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+}
+
+.comcons-bases-intro {
+    margin-bottom: 11px;
+    padding: 10px 12px;
+    border-radius: 13px;
+    border: 1px solid color-mix(in srgb, var(--color-warning, #d97706) 22%, transparent);
+    background: color-mix(in srgb, var(--color-warning, #d97706) 8%, transparent);
+}
+
+.comcons-bases-intro .comcons-bases-parrafo,
+.comcons-bases-intro .comcons-bases-lista li {
+    font-size: 11.5px;
+}
+
+.comcons-bases-seccion {
+    position: relative;
+    margin-bottom: 10px;
+    padding: 12px 12px 12px 12px;
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--color-bg) 84%, var(--color-gray-50));
+    animation: comconsBasesSeccionIn 320ms cubic-bezier(0.23, 1, 0.32, 1) both;
+    animation-delay: calc(min(var(--bases-idx, 0), 9) * 26ms);
+}
+
+@keyframes comconsBasesSeccionIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.comcons-bases-seccion-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 7px;
+}
+
+.comcons-bases-seccion-num {
+    flex: 0 0 26px;
+    width: 26px;
+    height: 26px;
+    border-radius: 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-ink);
+    color: var(--color-bg);
+    font-family: 'Nunito', sans-serif;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+}
+
+.comcons-bases-seccion-head h4 {
+    margin: 0;
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    color: var(--color-ink);
+}
+
+.comcons-bases-seccion-cuerpo {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.comcons-bases-parrafo {
+    margin: 0;
+    font-family: 'Nunito', sans-serif;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.6;
+    color: var(--color-ink);
+    opacity: 0.86;
+    overflow-wrap: anywhere;
+}
+
+.comcons-bases-subtitulo {
+    margin: 2px 0 0;
+    font-family: 'Nunito', sans-serif;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-ink);
+    opacity: 0.68;
+}
+
+.comcons-bases-lista {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.comcons-bases-lista li {
+    position: relative;
+    padding-left: 14px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.55;
+    color: var(--color-ink);
+    opacity: 0.86;
+    overflow-wrap: anywhere;
+}
+
+.comcons-bases-lista li::before {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: 7px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--color-warning, #d97706);
+    opacity: 0.9;
+}
+
+.comcons-bases-lista li.comcons-bases-item-clave {
+    padding: 6px 8px 6px 22px;
+    border-radius: 9px;
+    border: 1px solid color-mix(in srgb, var(--color-warning, #d97706) 24%, transparent);
+    background: color-mix(in srgb, var(--color-warning, #d97706) 9%, transparent);
+    opacity: 1;
+    font-weight: 600;
+}
+
+.comcons-bases-lista li.comcons-bases-item-clave::before {
+    left: 9px;
+    top: 12px;
+    width: 6px;
+    height: 6px;
+    background: var(--color-warning-dark, #b45309);
+}
+
+.comcons-bases-doc-pie {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 14px;
+    padding: 11px 12px;
+    border-radius: 14px;
+    border: 1px dashed var(--color-border-soft, var(--color-gray-200));
+    background: color-mix(in srgb, var(--color-ink) 5%, transparent);
+}
+
+.comcons-bases-doc-sello {
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-warning-dark, #b45309);
+    background: color-mix(in srgb, var(--color-warning, #d97706) 13%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-warning, #d97706) 26%, transparent);
+}
+
+.comcons-bases-doc-sello svg {
+    width: 17px;
+    height: 17px;
+    display: block;
+}
+
+.comcons-bases-doc-pie > div {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.comcons-bases-doc-pie strong {
+    font-family: 'Nunito', sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--color-ink);
+}
+
+.comcons-bases-doc-pie span:not(.comcons-bases-doc-sello) {
+    font-family: 'Nunito', sans-serif;
+    font-size: 10px;
+    font-weight: 400;
+    color: var(--color-text-muted);
+}
+
+.comcons-bases-sheet-premium .comcons-bases-sheet-pie {
+    flex-shrink: 0;
+    padding: 10px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--color-border-soft, var(--color-gray-200));
+    background: color-mix(in srgb, var(--color-bg) 92%, var(--color-gray-50));
+}
+
+.comcons-bases-sheet-premium .comcons-bases-sheet-pie .comcons-btn {
+    width: 100%;
+    min-height: 48px;
+    font-size: 13.5px;
+}
+
+.comcons-bases-cargando {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 260px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 12px;
+    color: var(--color-text-muted);
+}
+
+.comcons-bases-spinner {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2px solid var(--color-gray-300);
+    border-top-color: var(--color-ink);
+    animation: comconsGiro 0.8s linear infinite;
+}
+
+@media (min-width: 620px) {
+    .comcons-bases-overlay {
+        align-items: center;
+        padding: 24px;
+    }
+    .comcons-bases-sheet.comcons-bases-sheet-premium {
+        border-radius: 24px;
+        max-height: 88dvh;
+    }
+    .comcons-bases-hero {
+        padding: 18px 18px 0;
+    }
+    .comcons-bases-sheet-premium .comcons-bases-sheet-cuerpo {
+        padding: 16px 18px 20px;
+    }
+    .comcons-bases-sheet-premium .comcons-bases-sheet-pie {
+        padding: 12px 18px;
+    }
+}
+
+@media (max-width: 380px) {
+    .comcons-bases-hero {
+        padding: 13px 13px 0;
+    }
+    .comcons-bases-hero h3 {
+        font-size: 19px;
+    }
+    .comcons-bases-sello {
+        flex-basis: 38px;
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+    }
+    .comcons-bases-sello svg {
+        width: 20px;
+        height: 20px;
+    }
+    .comcons-bases-sheet-premium .comcons-bases-sheet-cuerpo {
+        padding: 12px 13px 16px;
+    }
+    .comcons-bases-seccion {
+        padding: 10px;
+        border-radius: 14px;
+    }
+    .comcons-bases-seccion-head h4 {
+        font-size: 13px;
+    }
+    .comcons-bases-lista li,
+    .comcons-bases-parrafo {
+        font-size: 11.5px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .comcons-bases-sheet.comcons-bases-sheet-premium,
+    .comcons-bases-seccion {
+        animation: none;
+    }
+    .comcons-bases-progreso span {
+        transition: none;
+    }
+}
+
+/* ==============================================
+   VISOR DE BASES: panel flotante centrado también en móvil
+   ============================================== */
+.comcons-bases-overlay {
+    align-items: center;
+    padding: 12px;
+}
+
+.comcons-bases-sheet.comcons-bases-sheet-premium {
+    border-radius: 24px;
+    max-height: calc(100dvh - 24px);
+}
+
+.comcons-bases-sheet-premium .comcons-bases-sheet-pie {
+    padding-bottom: 12px;
+}
+
+@media (min-width: 620px) {
+    .comcons-bases-overlay {
+        padding: 24px;
+    }
+    .comcons-bases-sheet.comcons-bases-sheet-premium {
+        max-height: 88dvh;
+    }
+}
+
+/* ==============================================
+   PUNTOS DE LAS LISTAS: todos alineados en una misma columna
+   ============================================== */
+.comcons-bases-lista {
+    gap: 4px;
+}
+
+.comcons-bases-lista li,
+.comcons-bases-lista li.comcons-bases-item-clave {
+    padding: 5px 9px 5px 17px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    line-height: 1.55;
+}
+
+.comcons-bases-lista li::before,
+.comcons-bases-lista li.comcons-bases-item-clave::before {
+    left: 5px;
+    top: 14px;
+    width: 5px;
+    height: 5px;
+    transform: translateY(-50%);
+    background: var(--color-warning, #d97706);
+    opacity: 0.95;
+}
+
+.comcons-bases-lista li.comcons-bases-item-clave {
+    padding-left: 17px;
+    border-color: color-mix(in srgb, var(--color-warning, #d97706) 24%, transparent);
+    background: color-mix(in srgb, var(--color-warning, #d97706) 9%, transparent);
+    opacity: 1;
+    font-weight: 600;
+}
+
+/* Chips de la cabecera de bases: siempre una sola fila */
+.comcons-bases-meta {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    max-width: 100%;
+}
+
+.comcons-bases-meta::-webkit-scrollbar {
+    display: none;
+}
+
+.comcons-bases-meta-chip {
+    flex: 0 0 auto;
+}
+
+/* Isotipo de Creatio en el pie de las bases */
+.comcons-bases-doc-sello img {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+    display: block;
+}
+
+[data-theme="dark"] .comcons-bases-doc-sello img {
+    filter: invert(1);
+}
+
+/* Círculo del isotipo de Creatio: contraste según el color del logo */
+.comcons-bases-doc-pie .comcons-bases-doc-sello {
+    background: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    color: #111111;
+}
+
+[data-theme="dark"] .comcons-bases-doc-pie .comcons-bases-doc-sello {
+    background: #111111;
+    border-color: rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+}
+
+/* ==============================================
+   TARJETAS PÚBLICAS DE CONCURSO EN MODO CLARO
+   El degradado oscuro se vuelve claro y los textos oscuros.
+   ============================================== */
+html:not([data-theme="dark"]) .comcons-hero-card {
+    background: #faf9f6;
+    color: #1a1a1a;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+}
+
+html:not([data-theme="dark"]) .comcons-hero-fondo {
+    background:
+        radial-gradient(circle at 82% 8%, rgba(245, 197, 66, 0.30), transparent 42%),
+        linear-gradient(135deg, #fbf8f1 0%, #f1ece2 55%, #ffffff 100%);
+}
+
+html:not([data-theme="dark"]) .comcons-hero-marca {
+    filter: none;
+    opacity: 0.055;
+}
+
+html:not([data-theme="dark"]) .comcons-hero-velo {
+    background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.88) 0%,
+        rgba(255, 255, 255, 0.50) 26%,
+        rgba(255, 255, 255, 0.66) 48%,
+        rgba(255, 255, 255, 0.94) 74%,
+        rgba(255, 255, 255, 0.99) 100%
+    );
+}
+
+html:not([data-theme="dark"]) .comcons-hero-titulo {
+    background: linear-gradient(
+        100deg,
+        #1a1a1a 0%,
+        #1a1a1a 36%,
+        #b45309 49%,
+        #1a1a1a 62%,
+        #1a1a1a 100%
+    );
+    background-size: 220% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    text-shadow: none;
+}
+
+html:not([data-theme="dark"]) .comcons-hero-etiqueta {
+    color: rgba(26, 26, 26, 0.58);
+    text-shadow: none;
+}
+
+html:not([data-theme="dark"]) .comcons-hero-fechas {
+    color: rgba(26, 26, 26, 0.82);
+    text-shadow: none;
+}
+
+html:not([data-theme="dark"]) .comcons-hero-chip {
+    border-color: rgba(0, 0, 0, 0.12);
+    background: rgba(255, 255, 255, 0.86);
+    color: #1a1a1a;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+html:not([data-theme="dark"]) .comcons-hero-chip.fase-abierto {
+    color: #15803d;
+    border-color: rgba(22, 163, 74, 0.34);
+}
+
+html:not([data-theme="dark"]) .comcons-hero-chip.fase-proximo {
+    color: #1d4ed8;
+    border-color: rgba(37, 99, 235, 0.32);
+}
+
+html:not([data-theme="dark"]) .comcons-hero-chip.fase-en_espera,
+html:not([data-theme="dark"]) .comcons-hero-chip.fase-en_juicio {
+    color: #b45309;
+    border-color: rgba(217, 119, 6, 0.34);
+}
+
+html:not([data-theme="dark"]) .comcons-hero-chip.fase-cancelado {
+    color: #b91c1c;
+    border-color: rgba(220, 38, 38, 0.32);
+}
+
+html:not([data-theme="dark"]) .comcons-hero-enlace,
+html:not([data-theme="dark"]) .comcons-hero-cabecera .comcons-hero-enlace-descripcion {
+    color: rgba(26, 26, 26, 0.62);
+    text-decoration-color: rgba(26, 26, 26, 0.28);
+}
+
+html:not([data-theme="dark"]) .comcons-hero-enlace:hover,
+html:not([data-theme="dark"]) .comcons-hero-cabecera .comcons-hero-enlace-descripcion:hover {
+    color: #1a1a1a;
+    text-decoration-color: rgba(26, 26, 26, 0.65);
+}
+
+html:not([data-theme="dark"]) .comcons-hero-tasa {
+    color: rgba(26, 26, 26, 0.58);
+    text-shadow: none;
+}
+
+html:not([data-theme="dark"]) .comcons-hero-pozo-etiqueta {
+    color: rgba(26, 26, 26, 0.62);
+    text-shadow: none;
+}
+
+html:not([data-theme="dark"]) .comcons-hero-pozo-monto {
+    color: #9a6700;
+    text-shadow: none;
+}
+
+html:not([data-theme="dark"]) .comcons-hero-pozo-sub {
+    color: rgba(26, 26, 26, 0.58);
+    text-shadow: none;
+}
+
+html:not([data-theme="dark"]) .comcons-hero-pozo-halo {
+    background: radial-gradient(closest-side, rgba(245, 197, 66, 0.38), transparent 75%);
+}
+
+html:not([data-theme="dark"]) .comcons-hero-pozo-icono {
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.12)) drop-shadow(0 0 12px rgba(245, 197, 66, 0.22));
+}
+
+html:not([data-theme="dark"]) .comcons-hero-card .comcons-btn-primario {
+    background: #1a1a1a;
+    border-color: #1a1a1a;
+    color: #ffffff;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    html:not([data-theme="dark"]) .comcons-hero-card .comcons-btn-primario:hover {
+        background: #333333;
+        border-color: #333333;
+    }
+}
+
+html:not([data-theme="dark"]) .comcons-hero-card .comcons-btn-ver-secundario {
+    background: rgba(26, 26, 26, 0.08);
+    border-color: rgba(26, 26, 26, 0.2);
+    color: #1a1a1a;
+}
+
+html:not([data-theme="dark"]) .comcons-hero-card .comcons-btn-estado.comcons-btn-estado-verificacion {
+    background: linear-gradient(135deg, rgba(245, 197, 66, 0.36), rgba(245, 197, 66, 0.16));
+    border-color: rgba(180, 83, 9, 0.45);
+    color: #7c4a03;
+    box-shadow: 0 10px 26px -16px rgba(180, 83, 9, 0.35);
+}
+
+html:not([data-theme="dark"]) .comcons-hero-card .comcons-btn-estado-verificacion .comcons-verif-label {
+    color: #7c4a03;
+}
+
+html:not([data-theme="dark"]) .comcons-hero-card .comcons-btn-estado-verificacion .comcons-verif-sub {
+    color: rgba(124, 74, 3, 0.78);
+}
+
+html:not([data-theme="dark"]) .comcons-hero-card .comcons-btn-estado.comcons-btn-estado-confirmado {
+    background: linear-gradient(135deg, rgba(22, 163, 74, 0.20), rgba(22, 163, 74, 0.07));
+    border-color: rgba(22, 163, 74, 0.42);
+    color: #166534;
+    box-shadow: 0 10px 24px -16px rgba(22, 163, 74, 0.35);
+}
+
+html:not([data-theme="dark"]) .comcons-hero-card .comcons-btn-estado.comcons-btn-estado-rechazado {
+    background: linear-gradient(135deg, rgba(220, 38, 38, 0.16), rgba(220, 38, 38, 0.07));
+    border-color: rgba(220, 38, 38, 0.4);
+    color: #b91c1c;
+}
+
+html:not([data-theme="dark"]) .comcons-hero-card .comcons-btn-estado.comcons-btn-estado-reembolsado {
+    background: rgba(100, 116, 139, 0.14);
+    border-color: rgba(100, 116, 139, 0.3);
+    color: #334155;
+}
+
+html:not([data-theme="dark"]) .comcons-hero-card .comcons-btn-estado.comcons-btn-estado-ganadora {
+    background: linear-gradient(135deg, rgba(245, 197, 66, 0.36), rgba(245, 197, 66, 0.16));
+    border-color: rgba(180, 83, 9, 0.45);
+    color: #7c4a03;
+}
+
+html:not([data-theme="dark"]) .comcons-hero-card .comcons-carrusel-puntos {
+    background: rgba(255, 255, 255, 0.72);
+    border-color: rgba(0, 0, 0, 0.12);
+}
+
+html:not([data-theme="dark"]) .comcons-hero-card .comcons-carrusel-punto::before {
+    background: rgba(26, 26, 26, 0.38);
+}
+
+html:not([data-theme="dark"]) .comcons-hero-card .comcons-carrusel-punto.activo::before {
+    background: #1a1a1a;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html:not([data-theme="dark"]) .comcons-hero-titulo {
+        background: none;
+        -webkit-text-fill-color: #1a1a1a;
+        color: #1a1a1a;
+    }
+}
+
+/* ==============================================
+   APORTES AL POZO: tarjeta, agradecimientos y modal
+   ============================================== */
+.comcons-hero-enlaces-extra {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 4px 14px;
+    width: 100%;
+}
+
+.comcons-hero-enlaces-extra .comcons-hero-enlace {
+    align-self: auto;
+}
+
+.comcons-hero-enlace-aporte {
+    color: #f5c542;
+    text-decoration-color: rgba(245, 197, 66, 0.5);
+}
+
+.comcons-hero-enlace-aporte:hover {
+    color: #ffe08a;
+    text-decoration-color: rgba(245, 197, 66, 0.85);
+}
+
+html:not([data-theme="dark"]) .comcons-hero-enlaces-extra .comcons-hero-enlace-aporte {
+    color: #9a6700;
+    text-decoration-color: rgba(154, 103, 0, 0.42);
+}
+
+html:not([data-theme="dark"]) .comcons-hero-enlaces-extra .comcons-hero-enlace-aporte:hover {
+    color: #7c4a03;
+    text-decoration-color: rgba(124, 74, 3, 0.75);
+}
+
+.comcons-hero-agradecimientos {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    max-width: 700px;
+    margin-top: 2px;
+}
+
+.comcons-hero-agradecimientos-titulo {
+    font-family: 'Nunito', sans-serif;
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.62);
+}
+
+.comcons-hero-donantes-lista {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.comcons-hero-donante {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(12, 12, 12, 0.42);
+    color: #fff;
+    font-family: 'Nunito', sans-serif;
+    font-size: 9.5px;
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1), background 150ms ease;
+}
+
+.comcons-hero-donante:active {
+    transform: scale(0.97);
+}
+
+.comcons-hero-donante strong {
+    font-weight: 800;
+    color: #f5c542;
+}
+
+.comcons-hero-donante.mas {
+    padding: 4px 10px;
+    font-weight: 800;
+}
+
+html:not([data-theme="dark"]) .comcons-hero-agradecimientos-titulo {
+    color: rgba(26, 26, 26, 0.58);
+}
+
+html:not([data-theme="dark"]) .comcons-hero-donante {
+    border-color: rgba(0, 0, 0, 0.12);
+    background: rgba(255, 255, 255, 0.86);
+    color: #1a1a1a;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+html:not([data-theme="dark"]) .comcons-hero-donante strong {
+    color: #9a6700;
+}
+
+/* Agradecimientos en el detalle */
+.comcons-detalle-donantes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 8px;
+}
+
+.comcons-detalle-donante {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 11px;
+    border-radius: 12px;
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    background: var(--color-gray-50);
+    color: var(--color-ink);
+    font-family: 'Nunito', sans-serif;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.comcons-detalle-donante span {
+    font-weight: 800;
+    color: var(--color-warning-dark, #b45309);
+}
+
+.comcons-detalle-aporte {
+    display: flex;
+    justify-content: center;
+    margin: 12px 0 4px;
+}
+
+/* Modal de agradecimientos */
+.comcons-agradec-sheet {
+    max-width: 540px;
+}
+
+.comcons-agradec-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.comcons-agradec-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 11px;
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--color-bg) 84%, var(--color-gray-50));
+    animation: comconsBasesSeccionIn 280ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+.comcons-agradec-pos {
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Nunito', sans-serif;
+    font-size: 9px;
+    font-weight: 800;
+    color: var(--color-warning-dark, #b45309);
+    background: color-mix(in srgb, var(--color-warning, #d97706) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-warning, #d97706) 26%, transparent);
+}
+
+.comcons-agradec-texto {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.comcons-agradec-texto strong {
+    font-family: 'Nunito', sans-serif;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--color-ink);
+    overflow-wrap: anywhere;
+}
+
+.comcons-agradec-texto span {
+    font-family: 'Nunito', sans-serif;
+    font-size: 10px;
+    color: var(--color-text-muted);
+}
+
+.comcons-agradec-monto {
+    flex-shrink: 0;
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--color-ink);
+    white-space: nowrap;
+}
+
+/* Modal de aporte al pozo */
+.comcons-dona-sheet .comcons-pago-cuerpo {
+    padding-bottom: 0;
+}
+
+.comcons-dona-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-bottom: 10px;
+}
+
+.comcons-dona-cabecera {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    align-items: flex-start;
+}
+
+.comcons-dona-cabecera .comcons-pago-chip {
+    margin: 0;
+}
+
+.comcons-dona-titulo {
+    margin: 0;
+}
+
+.comcons-dona-concurso {
+    margin: 0;
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.3;
+    color: var(--color-text-muted);
+    overflow-wrap: anywhere;
+}
+
+.comcons-dona-cargando {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 240px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 12px;
+    color: var(--color-text-muted);
+}
+
+.comcons-dona-monto-caja {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 56px;
+    padding: 0 14px;
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    border-radius: 14px;
+    background: var(--color-gray-50);
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.comcons-dona-monto-caja:focus-within {
+    border-color: var(--color-ink);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-ink) 10%, transparent);
+}
+
+.comcons-dona-monto-simbolo {
+    font-family: 'Nunito', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--color-text-muted);
+}
+
+.comcons-dona-monto-caja input[type="number"] {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--color-ink);
+    font-family: 'Nunito', sans-serif;
+    font-size: 24px;
+    font-weight: 800;
+    padding: 0;
+    -moz-appearance: textfield;
+}
+
+.comcons-dona-monto-caja input[type="number"]::-webkit-outer-spin-button,
+.comcons-dona-monto-caja input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.comcons-dona-rapidos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 2px;
+}
+
+.comcons-dona-rapido {
+    height: 30px;
+    padding: 0 13px;
+    border-radius: 999px;
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    background: var(--color-gray-50);
+    color: var(--color-ink);
+    font-family: 'Nunito', sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 150ms ease, border-color 150ms ease;
+}
+
+.comcons-dona-rapido:active {
+    background: var(--color-gray-100);
+}
+
+.comcons-dona-metodos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+}
+
+.comcons-dona-metodo {
+    min-height: 42px;
+    padding: 6px 10px;
+    border-radius: 12px;
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    background: var(--color-gray-50);
+    color: var(--color-ink);
+    font-family: 'Nunito', sans-serif;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.comcons-dona-metodo.activo {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: var(--color-bg);
+}
+
+.comcons-dona-datos {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    border-radius: 14px;
+    border: 1px solid color-mix(in srgb, var(--color-warning, #d97706) 24%, var(--color-border-soft, var(--color-gray-200)));
+    background: color-mix(in srgb, var(--color-warning, #d97706) 6%, var(--color-gray-50));
+}
+
+.comcons-dona-datos-titulo {
+    font-family: 'Nunito', sans-serif;
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+}
+
+.comcons-dona-datos-monto {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.comcons-dona-datos-monto > span {
+    font-family: 'Nunito', sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-text-muted);
+}
+
+.comcons-dona-datos-monto > strong {
+    font-family: 'Nunito', sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.25;
+    color: var(--color-ink);
+}
+
+.comcons-dona-datos-monto strong small {
+    display: block;
+    margin-top: 1px;
+    font-size: 9.5px;
+    font-weight: 600;
+    color: var(--color-text-muted);
+}
+
+.comcons-dona-datos-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px 10px;
+    padding-top: 7px;
+    border-top: 1px solid color-mix(in srgb, var(--color-warning, #d97706) 16%, transparent);
+}
+
+.comcons-dona-dato {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+}
+
+.comcons-dona-dato span {
+    font-family: 'Nunito', sans-serif;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+}
+
+.comcons-dona-dato strong {
+    font-family: 'Nunito', sans-serif;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--color-ink);
+    overflow-wrap: anywhere;
+}
+
+.comcons-dona-datos-nota {
+    margin: 0;
+    padding-top: 7px;
+    border-top: 1px dashed color-mix(in srgb, var(--color-warning, #d97706) 24%, transparent);
+    font-family: 'Nunito', sans-serif;
+    font-size: 10.5px;
+    line-height: 1.45;
+    color: var(--color-text-muted);
+    white-space: pre-line;
+}
+
+.comcons-dona-aviso {
+    margin: 0;
+    font-family: 'Nunito', sans-serif;
+    font-size: 11px;
+    color: var(--color-text-muted);
+}
+
+.comcons-dona-campos {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.comcons-dona-campos .hidden,
+.comcons-dona-campos [hidden] {
+    display: none !important;
+}
+
+.comcons-dona-campos .comcons-campo-fecha {
+    gap: 6px;
+}
+
+.comcons-dona-campos .comcons-admin-fecha-btn {
+    height: 52px;
+    min-height: 52px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 0 14px;
+    text-align: left;
+}
+
+.comcons-dona-campos .comcons-admin-fecha-btn-textos {
+    align-items: flex-start;
+    gap: 1px;
+}
+
+.comcons-dona-campos .comcons-admin-fecha-btn svg {
+    top: 50%;
+    right: 14px;
+    transform: translateY(-50%);
+}
+
+.comcons-dona-form .comcons-pago-archivo {
+    min-height: 160px;
+    padding: 16px 12px;
+}
+
+.comcons-dona-form .comcons-pago-archivo-icono {
+    width: 46px;
+    height: 46px;
+}
+
+.comcons-dona-anonimo {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    border-radius: 12px;
+    background: var(--color-gray-50);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.comcons-dona-anonimo input[type="checkbox"] {
+    flex: 0 0 18px;
+    width: 18px;
+    height: 18px;
+    margin: 1px 0 0;
+    accent-color: var(--color-ink);
+}
+
+.comcons-dona-anonimo-texto {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.comcons-dona-anonimo-texto strong {
+    font-family: 'Nunito', sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--color-ink);
+}
+
+.comcons-dona-anonimo-texto small {
+    font-family: 'Nunito', sans-serif;
+    font-size: 10px;
+    font-weight: 400;
+    line-height: 1.4;
+    color: var(--color-text-muted);
+}
+
+.comcons-dona-form .comcons-bases-acepto {
+    margin-top: 0;
+}
+
+.comcons-dona-form .comcons-pago-footer {
+    margin-top: 4px;
+}
+
+.comcons-dona-exito {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 10px;
+    padding: 18px 4px 10px;
+}
+
+.comcons-dona-exito-icono {
+    width: 66px;
+    height: 66px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #15803d;
+    background: rgba(22, 163, 74, 0.13);
+    border: 1px solid rgba(22, 163, 74, 0.32);
+}
+
+.comcons-dona-exito-icono svg {
+    width: 30px;
+    height: 30px;
+    display: block;
+}
+
+.comcons-dona-exito .comcons-pago-titulo {
+    margin: 0;
+}
+
+.comcons-dona-exito .comcons-pago-btn {
+    width: 100%;
+    margin-top: 6px;
+}
+
+/* Aportes al pozo en el panel admin */
+.comcons-admin-donaciones {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.comcons-admin-donaciones:empty {
+    display: none;
+}
+
+.comcons-admin-donaciones-titulo {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+}
+
+.comcons-admin-donaciones-titulo strong {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-warning, #d97706) 16%, transparent);
+    color: var(--color-warning-dark, #b45309);
+    font-size: 9px;
+    font-weight: 800;
+}
+
+.comcons-dona-avatar {
+    background: color-mix(in srgb, var(--color-warning, #d97706) 15%, transparent) !important;
+    color: var(--color-warning-dark, #b45309) !important;
+    border-color: color-mix(in srgb, var(--color-warning, #d97706) 28%, transparent) !important;
+}
+
+.comcons-dona-avatar svg {
+    width: 18px;
+    height: 18px;
+    display: block;
+}
+
+.comcons-hero-enlaces-extra:empty {
+    display: none;
+}
+
+/* ==============================================
+   APORTE EN PASOS (estilo checkout de inscripción)
+   ============================================== */
+.comcons-dona-monto-caja input[type="text"],
+.comcons-dona-monto-caja input[type="number"] {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+    height: 100%;
+    padding: 0;
+    border: none !important;
+    border-radius: 0;
+    background: transparent !important;
+    box-shadow: none !important;
+    outline: none;
+    color: var(--color-ink);
+    font-family: 'Nunito', sans-serif;
+    font-size: 24px;
+    font-weight: 800;
+    -moz-appearance: textfield;
+}
+
+.comcons-dona-monto-caja input[type="text"]:focus {
+    background: transparent !important;
+    box-shadow: none !important;
+    border: none !important;
+}
+
+.comcons-dona-monto-caja input::placeholder {
+    color: var(--color-text-muted);
+    opacity: 0.55;
+    font-weight: 600;
+}
+
+.comcons-dona-monto-caja input.error {
+    color: #ef4444;
+}
+
+.comcons-dona-rapido.activo {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: var(--color-bg);
+}
+
+.comcons-dona-form-final {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-bottom: 4px;
+}
+
+.comcons-dona-form-final .comcons-pago-archivo {
+    min-height: 170px;
+    padding: 14px 12px;
+}
+
+.comcons-dona-acepto-bases {
+    margin-top: 2px;
+    border-color: color-mix(in srgb, var(--color-warning, #d97706) 34%, var(--color-border-soft, var(--color-gray-200)));
+    background: color-mix(in srgb, var(--color-warning, #d97706) 6%, var(--color-gray-50));
+}
+
+.comcons-dona-form-final .comcons-dona-anonimo {
+    margin-top: 0;
+}
+
+.comcons-dona-sheet .comcons-pago-cuerpo {
+    overscroll-behavior: contain;
+    scroll-behavior: smooth;
+}
+
+/* Evita el fondo blanco del autocompletado en los campos del checkout/aporte */
+.comcons-pago-overlay input:-webkit-autofill,
+.comcons-pago-overlay input:-webkit-autofill:hover,
+.comcons-pago-overlay input:-webkit-autofill:focus,
+.comcons-pago-overlay textarea:-webkit-autofill {
+    -webkit-box-shadow: 0 0 0 1000px var(--color-gray-50) inset !important;
+    -webkit-text-fill-color: var(--color-ink) !important;
+    caret-color: var(--color-ink) !important;
+    transition: background-color 9999s ease-out 0s;
+}
+
+.comcons-pago-overlay input[type="tel"],
+.comcons-pago-overlay input[type="text"],
+.comcons-pago-overlay input[type="search"] {
+    color-scheme: light dark;
+}
+
+/* ==============================================
+   ENLACES DE LA TARJETA: discretos y con detalle animado
+   ============================================== */
+.comcons-hero-enlaces-extra {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 2px 15px;
+    width: 100%;
+    margin-top: 1px;
+}
+
+.comcons-hero-enlaces-extra .comcons-hero-enlace {
+    position: relative;
+    align-self: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin: 0;
+    padding: 5px 2px;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.62);
+    font-family: 'Nunito', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.01em;
+    text-decoration: none;
+    text-underline-offset: 0;
+    opacity: 0.95;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: color 180ms ease, opacity 180ms ease, transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.comcons-hero-enlaces-extra .comcons-hero-enlace:hover {
+    color: rgba(255, 255, 255, 0.94);
+    text-decoration: none;
+}
+
+.comcons-hero-enlaces-extra .comcons-hero-enlace:active {
+    transform: scale(0.96);
+}
+
+.comcons-hero-enlace-icono {
+    width: 12px;
+    height: 12px;
+    flex: 0 0 12px;
+    display: block;
+    opacity: 0.72;
+    transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.comcons-hero-enlace:hover .comcons-hero-enlace-icono {
+    opacity: 0.95;
+    transform: translateY(-1px);
+}
+
+.comcons-enlace-texto {
+    position: relative;
+    white-space: nowrap;
+}
+
+.comcons-enlace-texto::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -2px;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.24;
+    transform-origin: left center;
+    transition: opacity 180ms ease;
+}
+
+.comcons-hero-enlace:hover .comcons-enlace-texto::after {
+    opacity: 0.72;
+}
+
+.comcons-hero-enlaces-extra .comcons-hero-enlace-aporte .comcons-hero-enlace-icono {
+    color: #f5c542;
+    opacity: 0.82;
+}
+
+.comcons-hero-enlaces-extra .comcons-hero-enlace-aporte:hover .comcons-hero-enlace-icono {
+    opacity: 1;
+    transform: translateY(-1px) scale(1.06);
+}
+
+/* Agradecimientos: cápsula dorada sutil, con latido y brillo animado */
+.comcons-hero-enlaces-extra .comcons-hero-enlace-agradec {
+    overflow: hidden;
+    padding: 3px 8px 3px 4px;
+    border-radius: 999px;
+    border: 1px solid rgba(245, 197, 66, 0.18);
+    background: rgba(245, 197, 66, 0.055);
+    color: #dfca91;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045);
+    transition: color 200ms ease, background 200ms ease, border-color 200ms ease, transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.comcons-hero-enlaces-extra .comcons-hero-enlace-agradec:hover {
+    color: #fff2ce;
+    background: rgba(245, 197, 66, 0.10);
+    border-color: rgba(245, 197, 66, 0.36);
+}
+
+.comcons-hero-enlace-agradec::before {
+    content: '';
+    position: absolute;
+    top: -20%;
+    bottom: -20%;
+    left: -60%;
+    width: 42%;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.16), transparent);
+    transform: skewX(-18deg);
+    pointer-events: none;
+    animation: comconsAgradecSweep 4.8s ease-in-out infinite;
+}
+
+.comcons-agradec-icono {
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #f5c542;
+    background: rgba(245, 197, 66, 0.14);
+    border: 1px solid rgba(245, 197, 66, 0.28);
+    animation: comconsAgradecGlow 3.6s ease-in-out infinite;
+}
+
+.comcons-agradec-icono svg {
+    width: 9px;
+    height: 9px;
+    display: block;
+    transform-origin: center;
+    animation: comconsAgradecLatido 3.6s ease-in-out infinite;
+}
+
+.comcons-hero-enlace-agradec .comcons-enlace-texto::after {
+    height: 1px;
+    bottom: -1px;
+    background: linear-gradient(90deg, rgba(245, 197, 66, 0.12), #f5c542 45%, rgba(245, 197, 66, 0.12));
+    background-size: 200% 100%;
+    opacity: 0.62;
+    animation: comconsAgradecUnderline 3.4s linear infinite;
+}
+
+.comcons-hero-enlace-agradec:hover .comcons-enlace-texto::after {
+    opacity: 0.95;
+}
+
+.comcons-hero-enlace-agradec:hover .comcons-agradec-icono svg {
+    animation-duration: 1.2s;
+}
+
+.comcons-agradec-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #f8e09a, #e8b532);
+    color: #1a1a1a;
+    font-family: 'Nunito', sans-serif;
+    font-size: 8.5px;
+    font-weight: 800;
+    line-height: 1;
+    box-shadow: 0 2px 6px rgba(245, 197, 66, 0.24);
+}
+
+@keyframes comconsAgradecGlow {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(245, 197, 66, 0); }
+    50% { box-shadow: 0 0 0 4px rgba(245, 197, 66, 0.08); }
+}
+
+@keyframes comconsAgradecLatido {
+    0%, 80%, 100% { transform: scale(1); }
+    85% { transform: scale(1.16); }
+    89% { transform: scale(1.02); }
+    93% { transform: scale(1.10); }
+}
+
+@keyframes comconsAgradecSweep {
+    0%, 68% { left: -60%; opacity: 0; }
+    74% { opacity: 1; }
+    92% { left: 125%; opacity: 0; }
+    100% { left: 125%; opacity: 0; }
+}
+
+@keyframes comconsAgradecUnderline {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+/* Enlaces en modo claro */
+html:not([data-theme="dark"]) .comcons-hero-enlaces-extra .comcons-hero-enlace {
+    color: rgba(26, 26, 26, 0.60);
+}
+
+html:not([data-theme="dark"]) .comcons-hero-enlaces-extra .comcons-hero-enlace:hover {
+    color: #1a1a1a;
+}
+
+html:not([data-theme="dark"]) .comcons-hero-enlaces-extra .comcons-hero-enlace-aporte .comcons-hero-enlace-icono {
+    color: #9a6700;
+}
+
+html:not([data-theme="dark"]) .comcons-hero-enlaces-extra .comcons-hero-enlace-agradec {
+    color: #7c4a03;
+    background: rgba(180, 83, 9, 0.05);
+    border-color: rgba(180, 83, 9, 0.18);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+html:not([data-theme="dark"]) .comcons-hero-enlaces-extra .comcons-hero-enlace-agradec:hover {
+    color: #5c3700;
+    background: rgba(180, 83, 9, 0.09);
+    border-color: rgba(180, 83, 9, 0.32);
+}
+
+html:not([data-theme="dark"]) .comcons-agradec-icono {
+    color: #b45309;
+    background: rgba(180, 83, 9, 0.10);
+    border-color: rgba(180, 83, 9, 0.22);
+}
+
+html:not([data-theme="dark"]) .comcons-agradec-count {
+    background: linear-gradient(135deg, #e8c877, #c98a12);
+    color: #1a1a1a;
+    box-shadow: 0 2px 6px rgba(180, 83, 9, 0.18);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .comcons-hero-enlace-agradec::before,
+    .comcons-agradec-icono,
+    .comcons-agradec-icono svg,
+    .comcons-hero-enlace-agradec .comcons-enlace-texto::after {
+        animation: none;
+    }
+}
+
+/* ==============================================
+   AGRADECIMIENTOS: enlace centrado entre pozo y botón
+   ============================================== */
+.comcons-hero-agradec-centro {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    margin: 2px 0 1px;
+}
+
+.comcons-hero-agradec-centro .comcons-hero-enlace-agradec {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    overflow: hidden;
+    padding: 3px 8px 3px 4px;
+    border-radius: 999px;
+    border: 1px solid rgba(245, 197, 66, 0.20);
+    background: rgba(245, 197, 66, 0.06);
+    color: #e2cd96;
+    font-family: 'Nunito', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.01em;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    -webkit-tap-highlight-color: transparent;
+    transition: color 200ms ease, background 200ms ease, border-color 200ms ease, transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.comcons-hero-agradec-centro .comcons-hero-enlace-agradec:hover {
+    color: #fff3d0;
+    background: rgba(245, 197, 66, 0.11);
+    border-color: rgba(245, 197, 66, 0.38);
+}
+
+.comcons-hero-agradec-centro .comcons-hero-enlace-agradec:active {
+    transform: scale(0.96);
+}
+
+html:not([data-theme="dark"]) .comcons-hero-agradec-centro .comcons-hero-enlace-agradec {
+    color: #7c4a03;
+    background: rgba(180, 83, 9, 0.055);
+    border-color: rgba(180, 83, 9, 0.20);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+html:not([data-theme="dark"]) .comcons-hero-agradec-centro .comcons-hero-enlace-agradec:hover {
+    color: #5c3700;
+    background: rgba(180, 83, 9, 0.10);
+    border-color: rgba(180, 83, 9, 0.34);
+}
+
+/* ==============================================
+   MODAL DE AGRADECIMIENTOS: rediseño con avatares y animación
+   ============================================== */
+.comcons-bases-sheet.comcons-agradec-sheet {
+    max-width: 520px;
+    background:
+        radial-gradient(120% 60% at 50% 0%, color-mix(in srgb, var(--color-warning, #d97706) 15%, transparent), transparent 60%),
+        var(--color-bg);
+    border-color: color-mix(in srgb, var(--color-warning, #d97706) 24%, var(--color-border-soft, var(--color-gray-200)));
+    animation: comconsAgradecSheetIn 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes comconsAgradecSheetIn {
+    from { opacity: 0; transform: translateY(26px) scale(0.965); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.comcons-agradec-hero {
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+    padding: 22px 18px 16px;
+    text-align: center;
+    border-bottom: 1px solid color-mix(in srgb, var(--color-warning, #d97706) 16%, var(--color-border-soft, var(--color-gray-200)));
+}
+
+.comcons-agradec-hero-adorno {
+    position: absolute;
+    top: -90px;
+    left: 50%;
+    width: 260px;
+    height: 200px;
+    margin-left: -130px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--color-warning, #d97706) 30%, transparent), transparent 75%);
+    filter: blur(8px);
+    opacity: 0.55;
+    pointer-events: none;
+    animation: comconsAgradecAura 6s ease-in-out infinite alternate;
+}
+
+@keyframes comconsAgradecAura {
+    from { opacity: 0.35; transform: scale(0.92) translateY(4px); }
+    to { opacity: 0.7; transform: scale(1.08) translateY(-2px); }
+}
+
+.comcons-agradec-hero > *:not(.comcons-agradec-hero-adorno):not(.comcons-bases-sheet-cerrar) {
+    position: relative;
+    z-index: 1;
+}
+
+.comcons-agradec-hero .comcons-bases-sheet-cerrar {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 3;
+    background: color-mix(in srgb, var(--color-bg) 72%, transparent);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+}
+
+.comcons-agradec-hero-icono {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    margin-bottom: 8px;
+    border-radius: 50%;
+    color: #1a1a1a;
+    background: linear-gradient(140deg, #fbe7a8 0%, #f5c542 48%, #c98a12 100%);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    box-shadow:
+        0 12px 28px -12px rgba(245, 197, 66, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    animation: comconsAgradecFloat 4.6s ease-in-out infinite;
+}
+
+@keyframes comconsAgradecFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-3px); }
+}
+
+.comcons-agradec-hero-icono svg {
+    width: 23px;
+    height: 23px;
+    display: block;
+    transform-origin: center;
+    animation: comconsAgradecLatido 3.6s ease-in-out infinite;
+}
+
+.comcons-agradec-eyebrow {
+    display: block;
+    font-family: 'Nunito', sans-serif;
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+}
+
+.comcons-agradec-hero h3 {
+    margin: 2px 0 2px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--color-ink);
+}
+
+.comcons-agradec-concurso {
+    margin: 0 0 12px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--color-text-muted);
+    overflow-wrap: anywhere;
+}
+
+.comcons-agradec-stats {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 8px;
+    max-width: 360px;
+    margin: 0 auto;
+    text-align: left;
+}
+
+.comcons-agradec-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 9px 11px;
+    border-radius: 13px;
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    background: color-mix(in srgb, var(--color-bg) 76%, var(--color-gray-50));
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+}
+
+.comcons-agradec-stat span {
+    font-family: 'Nunito', sans-serif;
+    font-size: 7.5px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    line-height: 1.25;
+}
+
+.comcons-agradec-stat strong {
+    font-family: 'Nunito', sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.2;
+    color: var(--color-ink);
+}
+
+.comcons-agradec-stat-total {
+    border-color: color-mix(in srgb, var(--color-warning, #d97706) 30%, var(--color-border-soft, var(--color-gray-200)));
+    background: color-mix(in srgb, var(--color-warning, #d97706) 8%, var(--color-gray-50));
+}
+
+.comcons-agradec-stat-total strong {
+    font-size: 19px;
+    color: var(--color-warning-dark, #b45309);
+}
+
+.comcons-agradec-cuerpo {
+    padding: 14px 16px 16px;
+    overscroll-behavior: contain;
+}
+
+.comcons-agradec-intro {
+    margin: 0 0 12px;
+    padding: 0 6px;
+    text-align: center;
+    font-family: 'Nunito', sans-serif;
+    font-size: 11.5px;
+    font-weight: 400;
+    line-height: 1.55;
+    color: var(--color-text-muted);
+}
+
+.comcons-agradec-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.comcons-agradec-item {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 10px 12px;
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--color-bg) 84%, var(--color-gray-50));
+    box-shadow: 0 8px 20px -18px rgba(0, 0, 0, 0.35);
+    opacity: 0;
+    animation: comconsAgradecItemIn 460ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(var(--agra-index, 0) * 70ms + 120ms);
+}
+
+@keyframes comconsAgradecItemIn {
+    from { opacity: 0; transform: translateY(12px) scale(0.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.comcons-agradec-avatar {
+    position: relative;
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    background: var(--color-gray-100);
+    color: var(--color-ink);
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px;
+    font-weight: 800;
+    box-shadow: 0 4px 12px -8px rgba(0, 0, 0, 0.35);
+    animation: comconsAgradecAvatarIn 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(var(--agra-index, 0) * 70ms + 170ms);
+}
+
+@keyframes comconsAgradecAvatarIn {
+    from { opacity: 0; transform: scale(0.75); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+.comcons-agradec-avatar-foto img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.comcons-agradec-avatar-inicial {
+    background: linear-gradient(140deg, var(--color-gray-100), var(--color-gray-50));
+}
+
+.comcons-agradec-avatar-anonimo {
+    color: var(--color-warning-dark, #b45309);
+    background: color-mix(in srgb, var(--color-warning, #d97706) 12%, var(--color-gray-50));
+    border-color: color-mix(in srgb, var(--color-warning, #d97706) 28%, transparent);
+    border-style: dashed;
+}
+
+.comcons-agradec-avatar-anonimo svg {
+    width: 20px;
+    height: 20px;
+    display: block;
+}
+
+.comcons-agradec-texto {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.comcons-agradec-texto strong {
+    font-family: 'Nunito', sans-serif;
+    font-size: 12.5px;
+    font-weight: 800;
+    line-height: 1.25;
+    color: var(--color-ink);
+    overflow-wrap: anywhere;
+}
+
+.comcons-agradec-texto span {
+    font-family: 'Nunito', sans-serif;
+    font-size: 10px;
+    font-weight: 400;
+    color: var(--color-text-muted);
+}
+
+.comcons-agradec-monto {
+    flex-shrink: 0;
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--color-ink);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.comcons-agradec-pie {
+    flex-shrink: 0;
+    padding: 10px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--color-border-soft, var(--color-gray-200));
+    background: color-mix(in srgb, var(--color-bg) 92%, var(--color-gray-50));
+}
+
+.comcons-agradec-pie .comcons-btn {
+    width: 100%;
+    min-height: 48px;
+}
+
+@media (min-width: 620px) {
+    .comcons-agradec-pie {
+        padding-bottom: 12px;
+    }
+}
+
+@media (max-width: 360px) {
+    .comcons-agradec-hero {
+        padding: 18px 13px 13px;
+    }
+    .comcons-agradec-hero h3 {
+        font-size: 21px;
+    }
+    .comcons-agradec-hero-icono {
+        width: 46px;
+        height: 46px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .comcons-bases-sheet.comcons-agradec-sheet,
+    .comcons-agradec-hero-adorno,
+    .comcons-agradec-hero-icono,
+    .comcons-agradec-hero-icono svg,
+    .comcons-agradec-item,
+    .comcons-agradec-avatar {
+        animation: none;
+        opacity: 1;
+        transform: none;
+    }
+}
