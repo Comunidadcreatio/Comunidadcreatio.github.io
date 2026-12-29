@@ -4106,27 +4106,29 @@ function htmlDonaPasoMontoInicial() {
     const st = donacionState;
     if (!st) return '';
     const valor = st.montoUSD || '5.00';
+    const valorNum = Number(String(valor).replace(',', '.'));
+    const montos = [1, 5, 10, 20, 50, 100];
     return `
-        <div class="comcons-pago-meta">
-            <span class="comcons-pago-chip">Aporte al pozo</span>
-            <span class="comcons-pago-meta-paso">Monto</span>
+        <div class="dona-monto-hero">
+            <span class="dona-monto-chip">Aporte al pozo</span>
+            <h3 id="comcons-dona-titulo" class="comcons-pago-titulo dona-monto-titulo">¿Cuánto quieres aportar?</h3>
+            <p class="comcons-pago-sub dona-monto-sub">Elige el monto en USD. Tu aporte se suma al 100 % al pozo de premios de <strong>${escapeHtml((st.comcon && st.comcon.titulo) || 'este concurso')}</strong>.</p>
         </div>
-        <h3 id="comcons-dona-titulo" class="comcons-pago-titulo">¿Cuánto quieres aportar?</h3>
-        <p class="comcons-pago-sub">Elige el monto en USD. Tu aporte se suma al 100 % al pozo de premios de <strong>${escapeHtml((st.comcon && st.comcon.titulo) || 'este concurso')}</strong>.</p>
-        <form id="dona-form-monto-inicial" class="comcons-form comcons-pago-form" novalidate>
-            <div class="comcons-campo comcons-dona-monto-campo">
-                <span>Monto a aportar (USD)</span>
-                <div class="comcons-dona-monto-caja">
-                    <span class="comcons-dona-monto-simbolo" aria-hidden="true">$</span>
-                    <input type="text" id="comcons-dona-monto" name="monto_usd" inputmode="decimal" autocomplete="off" maxlength="10" value="${escapeHtml(valor)}" aria-label="Monto del aporte en dólares">
-                </div>
-                <div class="comcons-dona-rapidos" role="group" aria-label="Montos rápidos">
-                    ${[1, 5, 10, 20].map((m) => `<button type="button" class="comcons-dona-rapido" data-dona-monto-rapido="${m}">$${m}</button>`).join('')}
-                </div>
+        <form id="dona-form-monto-inicial" class="comcons-form comcons-pago-form dona-monto-form" novalidate>
+            <div class="dona-monto-caja-grande" id="dona-monto-caja-grande">
+                <span class="dona-monto-simbolo" aria-hidden="true">$</span>
+                <input type="text" id="comcons-dona-monto" name="monto_usd" inputmode="decimal" autocomplete="off" maxlength="10" value="${escapeHtml(valor)}" aria-label="Monto del aporte en dólares">
+                <span class="dona-monto-sufijo" aria-hidden="true">USD</span>
+            </div>
+            <div class="dona-rapidos-grid" role="group" aria-label="Montos sugeridos">
+                ${montos.map((m, i) => `<button type="button" class="dona-rapido-chip${valorNum === m ? ' activo' : ''}" style="--dona-chip-i:${i}" data-dona-monto-rapido="${m}" aria-pressed="${valorNum === m ? 'true' : 'false'}">$${m}</button>`).join('')}
             </div>
             <div class="comcons-form-msg" role="alert" aria-live="polite"></div>
-            <div class="comcons-pago-footer">
-                <button type="submit" class="comcons-btn comcons-btn-primario comcons-pago-btn">Continuar</button>
+            <div class="comcons-pago-footer dona-monto-footer">
+                <button type="submit" class="comcons-btn comcons-btn-primario comcons-pago-btn dona-monto-continuar">
+                    <span>Continuar</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>
+                </button>
             </div>
         </form>`;
 }
@@ -4604,6 +4606,7 @@ function renderPasoDonacion() {
     const body = document.getElementById('comcons-dona-cuerpo');
     if (!st || !body) return;
     renderProgresoDonacion();
+    body.classList.toggle('dona-paso-centrado', st.paso === 'monto_inicial');
     if (st.paso === 'monto_inicial') body.innerHTML = htmlDonaPasoMontoInicial();
     else if (st.paso === 'metodo') body.innerHTML = htmlDonaPasoMetodo();
     else if (st.paso === 'pago') body.innerHTML = htmlDonaPasoPago();
@@ -4785,8 +4788,21 @@ async function abrirModalAporteConcurso(id) {
         if (montoRapido && donacionState) {
             const input = overlay.querySelector('#comcons-dona-monto');
             const val = montoRapido.getAttribute('data-dona-monto-rapido') || '5';
-            if (input) { input.value = val; input.classList.remove('error'); }
-            overlay.querySelectorAll('[data-dona-monto-rapido]').forEach((b) => b.classList.toggle('activo', b === montoRapido));
+            if (input) { input.value = Number(val).toFixed(2); input.classList.remove('error'); }
+            overlay.querySelectorAll('[data-dona-monto-rapido]').forEach((b) => {
+                const activo = b === montoRapido;
+                b.classList.toggle('activo', activo);
+                b.setAttribute('aria-pressed', activo ? 'true' : 'false');
+            });
+            const caja = overlay.querySelector('#dona-monto-caja-grande');
+            if (caja && typeof caja.animate === 'function') {
+                try {
+                    caja.animate(
+                        [{ transform: 'scale(1)' }, { transform: 'scale(1.025)' }, { transform: 'scale(1)' }],
+                        { duration: 260, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' }
+                    );
+                } catch (e) { /* noop */ }
+            }
             return;
         }
         const metodoBtn = t.closest('[data-dona-metodo]');
@@ -4955,6 +4971,12 @@ async function abrirModalAporteConcurso(id) {
         if (t.id === 'comcons-dona-monto') {
             const limpio = sanitizarMonto(t.value);
             if (t.value !== limpio) t.value = limpio;
+            const num = Number(String(limpio).replace(',', '.'));
+            overlay.querySelectorAll('[data-dona-monto-rapido]').forEach((b) => {
+                const activo = Number.isFinite(num) && num > 0 && Number(b.getAttribute('data-dona-monto-rapido')) === num;
+                b.classList.toggle('activo', activo);
+                b.setAttribute('aria-pressed', activo ? 'true' : 'false');
+            });
             return;
         }
         const campo = t.closest ? t.closest('.comcons-pago-campo, .comcons-pago-telefono-campo') : null;
