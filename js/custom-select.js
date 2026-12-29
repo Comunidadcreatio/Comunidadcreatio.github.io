@@ -121,9 +121,19 @@ export function initCustomSelect(selectEl, placeholder) {
 
     function positionDropdown() {
         const rect = trigger.getBoundingClientRect();
-        dropdown.style.top = (rect.bottom + 4) + 'px';
-        dropdown.style.left = Math.min(rect.left, window.innerWidth - rect.width - 24) + 'px';
-        dropdown.style.width = rect.width + 'px';
+        const altoOpciones = Math.max(80, Math.min(250, opciones().length * 38 + 10));
+        const espacioAbajo = window.innerHeight - rect.bottom - 8;
+        const espacioArriba = rect.top - 8;
+        const abrirArriba = espacioAbajo < altoOpciones && espacioArriba > espacioAbajo;
+        const anchoViewport = document.documentElement.clientWidth || window.innerWidth;
+        const margen = 8;
+        const ancho = Math.min(rect.width, anchoViewport - margen * 2);
+        const izquierda = Math.max(margen, Math.min(rect.left, anchoViewport - ancho - margen));
+        const alto = Math.min(250, Math.max(60, abrirArriba ? espacioArriba : espacioAbajo));
+        dropdown.style.maxHeight = alto + 'px';
+        dropdown.style.top = (abrirArriba ? Math.max(8, rect.top - alto - 4) : rect.bottom + 4) + 'px';
+        dropdown.style.left = izquierda + 'px';
+        dropdown.style.width = ancho + 'px';
     }
 
     trigger.addEventListener('click', (e) => {

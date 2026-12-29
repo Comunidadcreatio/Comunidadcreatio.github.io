@@ -6,6 +6,7 @@ import { artistaActual, esArtista } from './auth.js?v=00ee6a34fb';
 import { debugLog, escapeHtml, cloudinaryUrl, safeImgUrl } from './utils.js?v=6fc6bda81b';
 import { cambiarSeccion, encontrarSeccionActual, actualizarVisibilidadIconosHeader } from './galeria-ui.js?v=9c9e7cc80b';
 import { showWarning, showError } from './notificaciones.js?v=a2dfb905a6';
+import { initCustomSelect } from './custom-select.js?v=bdd3bf5b51';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -22,9 +23,8 @@ let inicializado = false;
 let vista = 'lista';            // 'lista' | 'detalle' | 'admin'
 let concursoActualId = null;
 let filtroFase = 'todos';
-let adminPestana = 'concursos'; // 'concursos' | 'pagos' | 'config'
+let adminPestana = 'concursos'; // 'concursos' | 'config'
 let adminConcursoAbierto = null;
-let adminConcursoPagosId = null;
 let adminConcursosCache = null;
 let adminAviso = null;
 let adminChequeado = false;
@@ -384,7 +384,6 @@ function pintarTabsComcons() {
 
 const ADMIN_TABS = [
     ['concursos', 'Concursos'],
-    ['pagos', 'Pagos'],
     ['config', 'Configuración de pagos']
 ];
 
@@ -731,6 +730,7 @@ function htmlCarruselConcursos(concursos) {
 }
 
 async function renderLista() {
+    document.body.classList.remove('comcons-admin-en-formulario');
     cancelarPreloaderComcons();
     vista = 'lista';
     concursoActualId = null;
@@ -830,13 +830,13 @@ function htmlFormularioPago(comcon, metodos, esPreinscripcion) {
                 ? 'Paga y envía el comprobante. Cuando el administrador verifique el pago, tu plaza quedará reservada; la obra se subirá cuando abra el concurso.'
                 : 'Primero pagas y envías el comprobante. Cuando el administrador verifique el pago se habilitará la subida de tu obra (una sola obra por artista y concurso).'}</p>
             <div class="comcons-form-grid">
-                <label class="comcons-campo">
+                <div class="comcons-campo">
                     <span>Método de pago</span>
                     <select id="comcons-metodo" name="metodo">
                         <option value="pago_movil">Pago Móvil (Bs)</option>
                         <option value="binance">Binance (USDT)</option>
                     </select>
-                </label>
+                </div>
             </div>
             <div class="comcons-pago-datos" data-pago-metodo="pago_movil">
                 <h4>Pago Móvil</h4>
@@ -1069,6 +1069,7 @@ function htmlParticipantes(participantes) {
 
 function bindFormPago(form, comconId) {
     const select = form.querySelector('#comcons-metodo');
+    if (select) initCustomSelect(select, 'Selecciona método de pago');
     const bloques = $$('[data-pago-metodo]', form);
     const actualizar = () => {
         bloques.forEach((b) => b.classList.toggle('hidden', b.getAttribute('data-pago-metodo') !== select.value));
@@ -1155,6 +1156,7 @@ function bindFormObra(form, comconId) {
 }
 
 async function renderDetalle(id, opciones = {}) {
+    document.body.classList.remove('comcons-admin-en-formulario');
     cancelarPreloaderComcons();
     ocultarTabsComcons();
     marcarModoCarruselComcons(false);
@@ -1373,6 +1375,7 @@ function mostrarAvisoAdmin(cont, texto, tipo) {
 }
 
 function renderAdmin() {
+    document.body.classList.remove('comcons-admin-en-formulario');
     cancelarPreloaderComcons();
     pintarTabsAdmin();
     marcarModoCarruselComcons(false);
@@ -1388,7 +1391,6 @@ function renderAdmin() {
 }
 
 async function cargarAdminPestana() {
-    if (adminPestana === 'pagos') return cargarAdminPagos();
     if (adminPestana === 'config') return cargarAdminConfig();
     return cargarAdminConcursos();
 }
@@ -1434,7 +1436,250 @@ function botonAccionAdmin(icono, textoHtml, attrs, extra, titulo) {
     return `<button type="button" class="comcons-btn comcons-btn-pequeno ${extra || ''}" ${attrs} title="${escapeHtml(tituloPlano)}"><span class="comcons-admin-accion-icono" aria-hidden="true">${iconoAdminAccion(icono)}</span><span class="comcons-admin-accion-texto">${textoHtml}</span></button>`;
 }
 
+function datoInscripcionHTML(etiqueta, valor, claseExtra) {
+    if (valor === null || valor === undefined) return '';
+    const txt = String(valor);
+    if (!txt || txt === '—') return '';
+    return `<div class="comcons-insc-dato${claseExtra ? ' ' + claseExtra : ''}">
+        <span class="comcons-insc-dato-etiqueta">${escapeHtml(etiqueta)}</span>
+        <strong class="comcons-insc-dato-valor">${txt}</strong>
+    </div>`;
+}
+
+function grupoInscripcion(i) {
+    const pe = String((i && i.pago_estado) || '');
+    const es = String((i && i.estado) || '');
+    if (pe === 'reembolso_pendiente' || pe === 'reembolsado' || es === 'reembolsada') return 'reembolsos';
+    if (pe === 'rechazado' || es === 'rechazada') return 'rechazados';
+    if (pe === 'verificado' || ['pago_confirmado', 'completa', 'finalista', 'ganadora'].includes(es)) return 'verificados';
+    return 'pendientes';
+}
+
+function htmlInscripcionAcordeon(i, concursoId) {
+    const grupo = grupoInscripcion(i);
+    const panelId = `comcons-insc-panel-${concursoId}-${i.id}`;
+    const nombre = i.nombre_artista || 'Artista';
+    const inicial = nombre.trim().charAt(0).toUpperCase() || '?';
+    const avatar = i.foto_perfil
+        ? `<img src="${escapeHtml(imgUrl(i.foto_perfil, 96))}" alt="" loading="lazy" decoding="async">`
+        : `<span>${escapeHtml(inicial)}</span>`;
+    const chipClase = grupo === 'verificados' ? 'fase-abierto' : grupo === 'pendientes' ? 'fase-en_juicio' : grupo === 'rechazados' ? 'fase-cancelado' : 'fase-borrador';
+    const chipTexto = grupo === 'verificados' ? 'Verificado' : grupo === 'pendientes' ? 'Por verificar' : grupo === 'rechazados' ? 'Rechazado' : (i.pago_estado === 'reembolso_pendiente' ? 'Reembolso pendiente' : 'Reembolsado');
+
+    const datosArtista = [
+        datoInscripcionHTML('Nombre artístico', escapeHtml(nombre)),
+        datoInscripcionHTML('Nombre real', i.nombre_real ? escapeHtml(i.nombre_real) : ''),
+        datoInscripcionHTML('Correo', i.email ? escapeHtml(i.email) : ''),
+        datoInscripcionHTML('Teléfono', i.telefono ? escapeHtml(i.telefono) : ''),
+        datoInscripcionHTML('País', i.pais ? escapeHtml(i.pais) : ''),
+        datoInscripcionHTML('Ciudad', i.ciudad ? escapeHtml(i.ciudad) : '')
+    ].filter(Boolean).join('');
+
+    const datosInsc = [
+        datoInscripcionHTML('Estado', escapeHtml(estadoInscripcionEtiqueta(i.estado))),
+        datoInscripcionHTML('Fecha de inscripción', i.created_at ? escapeHtml(formatearFechaHora(i.created_at)) : ''),
+        datoInscripcionHTML('Pago confirmado', i.fecha_pago_confirmado ? escapeHtml(formatearFechaHora(i.fecha_pago_confirmado)) : ''),
+        datoInscripcionHTML('Obra enviada', i.fecha_obra_enviada ? escapeHtml(formatearFechaHora(i.fecha_obra_enviada)) : '')
+    ].filter(Boolean).join('');
+
+    const hayPago = !!(i.pago_id || i.metodo || i.pago_estado || i.referencia || i.comprobante_url);
+    const datosPago = hayPago ? [
+        datoInscripcionHTML('Estado del pago', i.pago_estado ? escapeHtml(pagoEstadoEtiqueta(i.pago_estado)) : ''),
+        datoInscripcionHTML('Método', i.metodo ? escapeHtml(metodoEtiqueta(i.metodo)) : ''),
+        datoInscripcionHTML('Referencia', i.referencia ? escapeHtml(i.referencia) : ''),
+        datoInscripcionHTML('Monto enviado', i.monto_recibido ? escapeHtml(String(i.monto_recibido) + (i.moneda ? ' ' + i.moneda : '')) : ''),
+        datoInscripcionHTML('Fecha del pago', i.fecha_pago_real ? escapeHtml(formatearFechaCorta(String(i.fecha_pago_real).slice(0, 10))) : ''),
+        datoInscripcionHTML('Tasa', i.tasa_cambio ? escapeHtml(String(i.tasa_cambio) + ' Bs/USD') : ''),
+        datoInscripcionHTML('Monto USD', i.monto_usd_centavos != null ? escapeHtml(formatearUSD(i.monto_usd_centavos)) : ''),
+        datoInscripcionHTML('Al pozo', i.parte_pozo_centavos != null ? escapeHtml(formatearUSD(i.parte_pozo_centavos)) : ''),
+        datoInscripcionHTML('A la plataforma', i.parte_plataforma_centavos != null ? escapeHtml(formatearUSD(i.parte_plataforma_centavos)) : ''),
+        datoInscripcionHTML('Banco origen', i.banco_origen ? escapeHtml(i.banco_origen) : ''),
+        datoInscripcionHTML('Teléfono origen', i.telefono_origen ? escapeHtml(i.telefono_origen) : ''),
+        datoInscripcionHTML('Cuenta origen', i.cuenta_origen ? escapeHtml(i.cuenta_origen) : ''),
+        datoInscripcionHTML('Enviado', i.pago_creado_en ? escapeHtml(formatearFechaHora(i.pago_creado_en)) : ''),
+        datoInscripcionHTML('Revisado', i.verificado_en ? escapeHtml(formatearFechaHora(i.verificado_en)) : ''),
+        datoInscripcionHTML('Reembolsado', i.reembolsado_en ? escapeHtml(formatearFechaHora(i.reembolsado_en)) : ''),
+        datoInscripcionHTML('Referencia reembolso', i.reembolso_referencia ? escapeHtml(i.reembolso_referencia) : ''),
+        datoInscripcionHTML('Monto a reembolsar', i.pago_estado === 'reembolso_pendiente' && i.monto_usd_centavos != null ? escapeHtml(formatearUSD(i.monto_usd_centavos)) : '')
+    ].filter(Boolean).join('') : '';
+
+    const motivo = i.motivo_rechazo || i.pago_motivo_rechazo;
+    const obra = i.obra_titulo ? `<div class="comcons-insc-obra">
+        ${i.obra_imagen_url ? `<img src="${escapeHtml(imgUrl(i.obra_imagen_url, 240))}" alt="" loading="lazy">` : ''}
+        <div class="comcons-insc-obra-info">
+            <span class="comcons-insc-seccion-titulo">Obra enviada</span>
+            <strong>${escapeHtml(i.obra_titulo)}</strong>
+            ${i.obra_status ? `<span class="comcons-insc-obra-estado">${escapeHtml(i.obra_status)}</span>` : ''}
+        </div>
+    </div>` : '';
+    const comprobante = i.comprobante_url ? `<div class="comcons-insc-comprobante">
+        <span class="comcons-insc-seccion-titulo">Comprobante de pago</span>
+        <a class="comcons-insc-comprobante-img" href="${escapeHtml(String(i.comprobante_url))}" target="_blank" rel="noopener">
+            <img src="${escapeHtml(imgUrl(i.comprobante_url, 300))}" alt="Comprobante de pago" loading="lazy">
+        </a>
+        <a class="comcons-insc-comprobante-link" href="${escapeHtml(String(i.comprobante_url))}" target="_blank" rel="noopener">Abrir comprobante</a>
+    </div>` : '';
+
+    const botones = [];
+    if (i.pago_estado === 'pendiente') {
+        botones.push(`<button type="button" class="comcons-btn comcons-btn-acento comcons-btn-pequeno" data-insc-verificar="${i.id}">Verificar pago</button>`);
+        botones.push(`<button type="button" class="comcons-btn comcons-btn-peligro comcons-btn-pequeno" data-insc-rechazar="${i.id}">Rechazar</button>`);
+    } else if (i.pago_estado === 'reembolso_pendiente') {
+        botones.push(`<button type="button" class="comcons-btn comcons-btn-primario comcons-btn-pequeno" data-insc-reembolsado="${i.id}">Marcar reembolsado</button>`);
+    }
+
+    return `
+        <div class="comcons-insc-acordeon" data-insc-card="${i.id}">
+            <button type="button" class="comcons-insc-head" data-insc-acordeon="${i.id}" aria-expanded="false" aria-controls="${panelId}">
+                <span class="comcons-insc-avatar" aria-hidden="true">${avatar}</span>
+                <span class="comcons-insc-resumen">
+                    <strong>${escapeHtml(nombre)}</strong>
+                    <span>${escapeHtml(i.email || 'Sin correo')}</span>
+                </span>
+                <span class="comcons-insc-chip"><span class="comcons-chip ${chipClase}">${chipTexto}</span></span>
+                <span class="comcons-insc-flecha" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+            </button>
+            <div class="comcons-insc-panel" id="${panelId}" hidden>
+                <div class="comcons-insc-seccion">
+                    <span class="comcons-insc-seccion-titulo">Datos del artista</span>
+                    <div class="comcons-insc-datos">${datosArtista}</div>
+                </div>
+                <div class="comcons-insc-seccion">
+                    <span class="comcons-insc-seccion-titulo">Inscripción</span>
+                    <div class="comcons-insc-datos">${datosInsc}</div>
+                </div>
+                ${datosPago ? `<div class="comcons-insc-seccion">
+                    <span class="comcons-insc-seccion-titulo">Pago</span>
+                    <div class="comcons-insc-datos">${datosPago}</div>
+                </div>` : ''}
+                ${motivo ? `<div class="comcons-aviso error">Motivo del rechazo: ${escapeHtml(motivo)}</div>` : ''}
+                ${obra}
+                ${comprobante}
+                ${botones.length ? `<div class="comcons-insc-acciones">${botones.join('')}</div>` : ''}
+            </div>
+        </div>`;
+}
+
+async function cargarInscripcionesAcordeon(concursoId, cont) {
+    const contInsc = cont && cont.querySelector(`[data-admin-inscripciones="${concursoId}"]`);
+    if (!contInsc) return;
+    contInsc.innerHTML = '<div class="comcons-cargando">Cargando inscripciones…</div>';
+    let res;
+    try {
+        res = await apiRequest(`/api/admin/comcons/${concursoId}/inscripciones`);
+    } catch (e) {
+        contInsc.innerHTML = `<div class="comcons-aviso error">${escapeHtml(mensajeError(e, 'No se pudieron cargar las inscripciones.'))}</div>`;
+        return;
+    }
+    if (!res || !res.success) {
+        contInsc.innerHTML = '<div class="comcons-aviso error">No se pudieron cargar las inscripciones.</div>';
+        return;
+    }
+    const inscripciones = Array.isArray(res.inscripciones) ? res.inscripciones : [];
+    if (!inscripciones.length) {
+        contInsc.innerHTML = '<div class="comcons-insc-vacio">Aún no hay personas inscritas en este concurso.</div>';
+        return;
+    }
+    const grupos = [
+        { id: 'verificados', titulo: 'Verificados', items: [] },
+        { id: 'pendientes', titulo: 'Por verificar', items: [] },
+        { id: 'rechazados', titulo: 'Rechazados', items: [] },
+        { id: 'reembolsos', titulo: 'Reembolsos', items: [] }
+    ];
+    const porId = {};
+    grupos.forEach((g) => { porId[g.id] = g; });
+    inscripciones.forEach((i) => {
+        const g = grupoInscripcion(i);
+        (porId[g] || porId.pendientes).items.push(i);
+    });
+    let html = '';
+    grupos.forEach((g) => {
+        if (!g.items.length) return;
+        html += `<div class="comcons-insc-grupo grupo-${g.id}">
+            <div class="comcons-insc-grupo-head">
+                <span class="comcons-insc-grupo-punto" aria-hidden="true"></span>
+                <span>${g.titulo}</span>
+                <span class="comcons-insc-grupo-count">${g.items.length}</span>
+            </div>
+            <div class="comcons-insc-lista">${g.items.map((i) => htmlInscripcionAcordeon(i, concursoId)).join('')}</div>
+        </div>`;
+    });
+    contInsc.innerHTML = html;
+
+    contInsc.querySelectorAll('[data-insc-acordeon]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const card = btn.closest('.comcons-insc-acordeon');
+            if (!card) return;
+            const panel = card.querySelector('.comcons-insc-panel');
+            const abriendo = !card.classList.contains('abierto');
+            card.classList.toggle('abierto', abriendo);
+            if (panel) panel.hidden = !abriendo;
+            btn.setAttribute('aria-expanded', String(abriendo));
+        });
+    });
+
+    const recargar = async (texto) => {
+        adminAviso = { texto, tipo: 'exito' };
+        await cargarAdminConcursos();
+    };
+    contInsc.querySelectorAll('[data-insc-verificar]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+            const id = btn.getAttribute('data-insc-verificar');
+            if (!window.confirm('¿Confirmas que este pago es válido? Se sumará la parte correspondiente al pozo y la inscripción quedará confirmada.')) return;
+            btn.disabled = true;
+            try {
+                await apiRequest(`/api/admin/comcons/inscripciones/${id}/verificar`, {
+                    method: 'POST',
+                    body: JSON.stringify({ decision: 'verificar' })
+                });
+                await recargar('Pago verificado.');
+            } catch (e) {
+                window.alert(mensajeError(e, 'No se pudo verificar el pago.'));
+                btn.disabled = false;
+            }
+        });
+    });
+    contInsc.querySelectorAll('[data-insc-rechazar]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+            const id = btn.getAttribute('data-insc-rechazar');
+            const motivo = window.prompt('Motivo del rechazo (opcional):');
+            if (motivo === null) return;
+            btn.disabled = true;
+            try {
+                await apiRequest(`/api/admin/comcons/inscripciones/${id}/verificar`, {
+                    method: 'POST',
+                    body: JSON.stringify({ decision: 'rechazar', motivo })
+                });
+                await recargar('Pago rechazado.');
+            } catch (e) {
+                window.alert(mensajeError(e, 'No se pudo rechazar el pago.'));
+                btn.disabled = false;
+            }
+        });
+    });
+    contInsc.querySelectorAll('[data-insc-reembolsado]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+            const id = btn.getAttribute('data-insc-reembolsado');
+            const referencia = window.prompt('Referencia del reembolso (opcional):');
+            if (referencia === null) return;
+            if (!window.confirm('¿Confirmas que ya enviaste el reembolso del 100 % a este artista?')) return;
+            btn.disabled = true;
+            try {
+                await apiRequest(`/api/admin/comcons/inscripciones/${id}/reembolso`, {
+                    method: 'POST',
+                    body: JSON.stringify({ referencia })
+                });
+                await recargar('Reembolso marcado como realizado.');
+            } catch (e) {
+                window.alert(mensajeError(e, 'No se pudo marcar el reembolso.'));
+                btn.disabled = false;
+            }
+        });
+    });
+}
+
 function pintarAdminConcursos(cont) {
+    document.body.classList.remove('comcons-admin-en-formulario');
     const lista = adminConcursosCache || [];
     let html = adminAviso ? `<div class="comcons-aviso ${adminAviso.tipo || 'exito'}">${escapeHtml(adminAviso.texto)}</div>` : '';
     adminAviso = null;
@@ -1443,6 +1688,7 @@ function pintarAdminConcursos(cont) {
         <button type="button" class="comcons-admin-fab" id="comcons-admin-nuevo" aria-label="Crear concurso" title="Crear concurso">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
         </button>`;
+    html += '<div id="comcons-admin-lista-wrap">';
     if (!lista.length) {
         html += '<div class="comcons-vacio">Aún no hay concursos. Crea el primero con el botón +.</div>';
     } else {
@@ -1451,10 +1697,6 @@ function pintarAdminConcursos(cont) {
             if (c.estado !== 'cancelado') {
                 acciones.push(botonAccionAdmin('editar', 'Editar', `data-admin-editar="${c.id}"`, 'comcons-btn-secundario'));
             }
-            const pagosBadge = Number(c.pagos_pendientes || 0) > 0
-                ? ` <span class="comcons-admin-accion-badge" aria-label="${Number(c.pagos_pendientes)} pagos pendientes">${Number(c.pagos_pendientes)}</span>`
-                : '';
-            acciones.push(botonAccionAdmin('pagos', 'Pagos' + pagosBadge, `data-admin-pagos="${c.id}"`, 'comcons-btn-secundario', 'Ver pagos del concurso'));
             if (c.estado === 'borrador') acciones.push(botonAccionAdmin('publicar', 'Publicar', `data-admin-estado="${c.id}" data-estado="publicado"`, 'comcons-btn-acento'));
             if (c.estado === 'publicado') acciones.push(botonAccionAdmin('cerrar', 'Cerrar', `data-admin-estado="${c.id}" data-estado="cerrado"`, 'comcons-btn-secundario', 'Cerrar inscripciones'));
             if (c.estado === 'cerrado') acciones.push(botonAccionAdmin('finalizar', 'Finalizar', `data-admin-estado="${c.id}" data-estado="finalizado"`, 'comcons-btn-acento'));
@@ -1521,11 +1763,13 @@ function pintarAdminConcursos(cont) {
                                 <strong class="comcons-admin-dato-valor">${Number(c.pagos_pendientes || 0)}${Number(c.reembolsos_pendientes || 0) > 0 ? ` · ${Number(c.reembolsos_pendientes)} reembolso${Number(c.reembolsos_pendientes) === 1 ? '' : 's'}` : ''}</strong>
                             </div>
                         </div>
+                        <div class="comcons-admin-inscripciones" data-admin-inscripciones="${c.id}">${abierto ? '<div class="comcons-cargando">Cargando inscripciones…</div>' : ''}</div>
                         <div class="comcons-admin-acciones">${acciones.join('')}</div>
                     </div>
                 </div>`;
         }).join('') + '</div>';
     }
+    html += '</div>';
     cont.innerHTML = html;
 
     // Acordeón: solo un concurso abierto a la vez.
@@ -1548,8 +1792,16 @@ function pintarAdminConcursos(cont) {
             if (panel) panel.hidden = !abriendo;
             btn.setAttribute('aria-expanded', String(abriendo));
             adminConcursoAbierto = abriendo ? id : null;
+            if (abriendo) cargarInscripcionesAcordeon(id, cont);
         });
     });
+
+    if (adminConcursoAbierto) {
+        const idAbierto = Number(adminConcursoAbierto);
+        if ((adminConcursosCache || []).some((c) => Number(c.id) === idAbierto)) {
+            cargarInscripcionesAcordeon(idAbierto, cont);
+        }
+    }
 
     const btnNuevo = cont.querySelector('#comcons-admin-nuevo');
     if (btnNuevo) btnNuevo.addEventListener('click', () => pintarFormularioConcurso(cont, null));
@@ -1558,13 +1810,6 @@ function pintarAdminConcursos(cont) {
             const id = Number(btn.getAttribute('data-admin-editar'));
             const c = (adminConcursosCache || []).find((x) => Number(x.id) === id);
             pintarFormularioConcurso(cont, c || null);
-        });
-    });
-    cont.querySelectorAll('[data-admin-pagos]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-            adminConcursoPagosId = Number(btn.getAttribute('data-admin-pagos'));
-            adminPestana = 'pagos';
-            renderAdmin();
         });
     });
     cont.querySelectorAll('[data-admin-estado]').forEach((btn) => {
@@ -1621,6 +1866,335 @@ function pintarAdminConcursos(cont) {
     });
 }
 
+let fechaPickerAdmin = null;
+
+function htmlCampoFechaAdmin(campo, etiqueta, valor) {
+    const val = aInputLocal(valor);
+    const fecha = val ? formatearFechaCorta(val) : 'Seleccionar';
+    const hora = val ? formatearHoraCorta(val) : '';
+    return `<div class="comcons-campo comcons-campo-fecha">
+        <span>${escapeHtml(etiqueta)}</span>
+        <input type="hidden" name="${campo}" value="${escapeHtml(val)}">
+        <button type="button" class="comcons-admin-fecha-btn${val ? ' con-fecha' : ''}" data-admin-fecha="${campo}" data-etiqueta="${escapeHtml(etiqueta)}" aria-label="${escapeHtml(etiqueta)}: ${escapeHtml(val ? formatearFechaHora(val) : 'sin fecha')}">
+            <span class="comcons-admin-fecha-btn-textos">
+                <strong data-fecha-fecha>${escapeHtml(fecha)}</strong>
+                <span data-fecha-hora>${escapeHtml(hora)}</span>
+            </span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="2.5"></rect><path d="M8 2.5v4M16 2.5v4M3 9.5h18"></path></svg>
+        </button>
+    </div>`;
+}
+
+function actualizarBotonFechaAdmin(btn, valor) {
+    if (!btn) return;
+    const fechaEl = btn.querySelector('[data-fecha-fecha]');
+    const horaEl = btn.querySelector('[data-fecha-hora]');
+    const etiqueta = btn.getAttribute('data-etiqueta') || 'Fecha';
+    if (valor) {
+        if (fechaEl) fechaEl.textContent = formatearFechaCorta(valor);
+        if (horaEl) horaEl.textContent = formatearHoraCorta(valor);
+        btn.classList.add('con-fecha');
+        btn.setAttribute('aria-label', etiqueta + ': ' + formatearFechaHora(valor));
+    } else {
+        if (fechaEl) fechaEl.textContent = 'Seleccionar';
+        if (horaEl) horaEl.textContent = '';
+        btn.classList.remove('con-fecha');
+        btn.setAttribute('aria-label', etiqueta + ': sin fecha');
+    }
+}
+
+function cerrarFechaPickerAdmin() {
+    if (!fechaPickerAdmin) return;
+    if (fechaPickerAdmin.keyHandler) {
+        document.removeEventListener('keydown', fechaPickerAdmin.keyHandler);
+    }
+    if (fechaPickerAdmin.overlay && fechaPickerAdmin.overlay.parentElement) {
+        fechaPickerAdmin.overlay.remove();
+    }
+    document.body.classList.remove('comcons-fecha-modal-abierto');
+    fechaPickerAdmin = null;
+}
+
+function dibujarCalendarioAdmin() {
+    const st = fechaPickerAdmin;
+    if (!st) return;
+    const cont = st.overlay.querySelector('#comcons-admin-fecha-cal');
+    if (!cont) return;
+    const [anoBase, mesBaseNum] = st.mesBase.split('-').map(Number);
+    const offset = (new Date(anoBase, mesBaseNum - 1, 1).getDay() + 6) % 7;
+    const totalDias = new Date(anoBase, mesBaseNum, 0).getDate();
+    const hoy = new Date();
+    const hoyIso = hoy.getFullYear() + '-' + String(hoy.getMonth() + 1).padStart(2, '0') + '-' + String(hoy.getDate()).padStart(2, '0');
+    const selIso = st.anio + '-' + String(st.mes).padStart(2, '0') + '-' + String(st.dia).padStart(2, '0');
+    let celdas = '';
+    for (let i = 0; i < offset; i++) celdas += '<span class="comcons-cal-dia-vacio" aria-hidden="true"></span>';
+    for (let d = 1; d <= totalDias; d++) {
+        const iso = st.mesBase + '-' + String(d).padStart(2, '0');
+        const seleccionado = iso === selIso;
+        const esHoy = iso === hoyIso;
+        celdas += `<button type="button" class="comcons-cal-dia${seleccionado ? ' seleccionado' : ''}${esHoy ? ' hoy' : ''}" data-fecha-dia="${iso}" aria-label="${d} de ${MESES_COMPLETOS[mesBaseNum - 1]} de ${anoBase}"${seleccionado ? ' aria-current="date"' : ''}>${d}</button>`;
+    }
+    cont.innerHTML = `
+        <div class="comcons-cal-top">
+            <button type="button" class="comcons-cal-nav" data-fecha-mes="-1" aria-label="Mes anterior">‹</button>
+            <strong class="comcons-cal-titulo">${MESES_PAGO[mesBaseNum - 1]} ${anoBase}</strong>
+            <button type="button" class="comcons-cal-nav" data-fecha-mes="1" aria-label="Mes siguiente">›</button>
+        </div>
+        <div class="comcons-cal-semana" aria-hidden="true"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+        <div class="comcons-cal-dias">${celdas}</div>
+        <div class="comcons-cal-pie">
+            <button type="button" class="comcons-cal-hoy" data-fecha-hoy>Hoy</button>
+            <span class="comcons-admin-fecha-cal-seleccion">${escapeHtml(formatearFechaCorta(selIso))}</span>
+        </div>`;
+}
+
+function abrirFechaPickerAdmin(campo, etiqueta, btn) {
+    const form = btn && btn.closest('form');
+    const input = form ? form.querySelector(`[name="${campo}"]`) : null;
+    let inicial = input && input.value ? new Date(input.value) : new Date();
+    if (isNaN(inicial.getTime())) inicial = new Date();
+    if (!input || !input.value) {
+        // Hora por defecto: 09:00 si el campo está vacío
+        inicial = new Date(inicial.getFullYear(), inicial.getMonth(), inicial.getDate(), 9, 0);
+    }
+    const pad = (n) => String(n).padStart(2, '0');
+    const st = {
+        campo,
+        etiqueta,
+        btn,
+        input,
+        anio: inicial.getFullYear(),
+        mes: inicial.getMonth() + 1,
+        dia: inicial.getDate(),
+        hora: inicial.getHours(),
+        minuto: inicial.getMinutes(),
+        mesBase: inicial.getFullYear() + '-' + pad(inicial.getMonth() + 1),
+        overlay: null,
+        keyHandler: null
+    };
+    cerrarFechaPickerAdmin();
+    fechaPickerAdmin = st;
+
+    const overlay = document.createElement('div');
+    overlay.className = 'comcons-admin-fecha-overlay';
+    overlay.innerHTML = `
+        <div class="comcons-admin-fecha-modal comcons-form" role="dialog" aria-modal="true" aria-labelledby="comcons-fecha-modal-titulo">
+            <div class="comcons-admin-fecha-modal-head">
+                <div class="comcons-admin-fecha-modal-head-textos">
+                    <span class="comcons-admin-fecha-modal-eyebrow">Elegir fecha y hora</span>
+                    <h4 id="comcons-fecha-modal-titulo">${escapeHtml(etiqueta)}</h4>
+                </div>
+                <button type="button" class="comcons-admin-fecha-cerrar" data-fecha-cerrar aria-label="Cerrar">✕</button>
+            </div>
+            <div class="comcons-admin-fecha-cal comcons-pago-calendario" id="comcons-admin-fecha-cal"></div>
+            <div class="comcons-admin-fecha-tiempo">
+                <div class="comcons-campo"><span>Hora</span>
+                    <select id="comcons-fecha-hora" aria-label="Hora">
+                        ${Array.from({ length: 24 }, (_, h) => `<option value="${pad(h)}"${h === st.hora ? ' selected' : ''}>${pad(h)}</option>`).join('')}
+                    </select>
+                </div>
+                <div class="comcons-campo"><span>Minuto</span>
+                    <select id="comcons-fecha-minuto" aria-label="Minuto">
+                        ${Array.from({ length: 60 }, (_, m) => `<option value="${pad(m)}"${m === st.minuto ? ' selected' : ''}>${pad(m)}</option>`).join('')}
+                    </select>
+                </div>
+            </div>
+            <div class="comcons-admin-fecha-footer">
+                <button type="button" class="comcons-btn comcons-btn-secundario" data-fecha-cancelar>Cancelar</button>
+                <button type="button" class="comcons-btn comcons-btn-primario" data-fecha-aplicar>Aplicar</button>
+            </div>
+        </div>`;
+    document.body.appendChild(overlay);
+    document.body.classList.add('comcons-fecha-modal-abierto');
+    st.overlay = overlay;
+    dibujarCalendarioAdmin();
+
+    const selHora = overlay.querySelector('#comcons-fecha-hora');
+    const selMinuto = overlay.querySelector('#comcons-fecha-minuto');
+    initCustomSelect(selHora, 'Hora');
+    initCustomSelect(selMinuto, 'Minuto');
+    if (selHora) selHora.addEventListener('change', () => { st.hora = Number(selHora.value) || 0; });
+    if (selMinuto) selMinuto.addEventListener('change', () => { st.minuto = Number(selMinuto.value) || 0; });
+
+    overlay.addEventListener('click', (ev) => {
+        if (ev.target === overlay) { cerrarFechaPickerAdmin(); return; }
+        const t = ev.target instanceof Element ? ev.target : null;
+        if (!t) return;
+        if (t.closest('[data-fecha-cerrar]') || t.closest('[data-fecha-cancelar]')) {
+            cerrarFechaPickerAdmin();
+            return;
+        }
+        if (t.closest('[data-fecha-aplicar]')) {
+            const hora = pad(Number(selHora ? selHora.value : st.hora) || 0);
+            const minuto = pad(Number(selMinuto ? selMinuto.value : st.minuto) || 0);
+            const iso = st.anio + '-' + pad(st.mes) + '-' + pad(st.dia) + 'T' + hora + ':' + minuto;
+            if (st.input) st.input.value = iso;
+            actualizarBotonFechaAdmin(st.btn, iso);
+            cerrarFechaPickerAdmin();
+            return;
+        }
+        const nav = t.closest('[data-fecha-mes]');
+        if (nav) {
+            const delta = Number(nav.getAttribute('data-fecha-mes')) || 0;
+            const [y, m] = st.mesBase.split('-').map(Number);
+            const d = new Date(y, m - 1 + delta, 1);
+            st.mesBase = d.getFullYear() + '-' + pad(d.getMonth() + 1);
+            dibujarCalendarioAdmin();
+            return;
+        }
+        const dia = t.closest('[data-fecha-dia]');
+        if (dia) {
+            const isoDia = dia.getAttribute('data-fecha-dia');
+            const partes = isoDia ? isoDia.split('-').map(Number) : [];
+            if (partes.length === 3) {
+                st.anio = partes[0];
+                st.mes = partes[1];
+                st.dia = partes[2];
+                st.mesBase = partes[0] + '-' + pad(partes[1]);
+                dibujarCalendarioAdmin();
+            }
+            return;
+        }
+        if (t.closest('[data-fecha-hoy]')) {
+            const hoy = new Date();
+            st.anio = hoy.getFullYear();
+            st.mes = hoy.getMonth() + 1;
+            st.dia = hoy.getDate();
+            st.mesBase = st.anio + '-' + pad(st.mes);
+            dibujarCalendarioAdmin();
+        }
+    });
+
+    st.keyHandler = (ev) => {
+        if (ev.key === 'Escape') {
+            ev.preventDefault();
+            cerrarFechaPickerAdmin();
+        }
+    };
+    document.addEventListener('keydown', st.keyHandler);
+}
+
+let previewTarjetaOverlay = null;
+let previewTarjetaKeyHandler = null;
+
+function cerrarPreviewTarjetaConcurso() {
+    if (previewTarjetaKeyHandler) {
+        document.removeEventListener('keydown', previewTarjetaKeyHandler);
+        previewTarjetaKeyHandler = null;
+    }
+    if (previewTarjetaOverlay && previewTarjetaOverlay.parentElement) {
+        previewTarjetaOverlay.remove();
+    }
+    previewTarjetaOverlay = null;
+    document.body.classList.remove('comcons-preview-modal-abierto');
+}
+
+function construirPreviewConcurso(form, original, portadaUrl) {
+    const val = (name) => {
+        const el = form.querySelector(`[name="${name}"]`);
+        return el ? el.value : '';
+    };
+    const check = (name) => {
+        const el = form.querySelector(`[name="${name}"]`);
+        return !!(el && el.checked);
+    };
+    const titulo = val('titulo').trim() || 'Título del concurso';
+    const precioCentavos = Math.max(0, Math.round((Number(val('precio')) || 0) * 100));
+    const porcentaje = Math.min(100, Math.max(0, Number(val('porcentaje')) || 0));
+    const permite = check('permite_preinscripcion');
+    const min = Math.max(0, parseInt(val('min_participantes'), 10) || 0);
+    const ap = val('fecha_apertura') || null;
+    const ci = val('fecha_cierre') || null;
+    const fr = val('fecha_resultados') || null;
+    const estado = val('estado') || 'borrador';
+    const visible = check('visible');
+    const ahora = new Date();
+    const dAp = ap ? new Date(ap) : null;
+    const dCi = ci ? new Date(ci) : null;
+    let fase = 'proximo';
+    if (estado === 'finalizado') fase = 'finalizado';
+    else if (estado === 'cerrado') fase = 'en_juicio';
+    else if (estado === 'borrador') fase = 'borrador';
+    else if (dCi && !isNaN(dCi.getTime()) && ahora > dCi) fase = 'en_juicio';
+    else if (dAp && !isNaN(dAp.getTime()) && ahora < dAp) fase = 'proximo';
+    else fase = 'abierto';
+    const inscripcion_abierta = visible && estado === 'publicado' && fase === 'abierto';
+    const preinscripcion_abierta = visible && permite && estado !== 'finalizado' && estado !== 'cerrado' && !inscripcion_abierta;
+    const preins = original ? Number(original.preinscritos_count || 0) : 0;
+    const pozo = original ? Number(original.pozo_centavos || 0) : 0;
+    return {
+        id: 'preview',
+        titulo,
+        tipo: val('tipo') || 'digital',
+        descripcion: val('descripcion'),
+        premios: val('premios'),
+        lugar: val('lugar'),
+        portada_url: portadaUrl || (original && original.portada_url) || '',
+        fase,
+        estado,
+        visible,
+        fecha_apertura: ap,
+        fecha_cierre: ci,
+        fecha_resultados: fr,
+        precio_inscripcion_centavos: precioCentavos,
+        porcentaje_pozo: porcentaje,
+        permite_preinscripcion: permite,
+        min_participantes: min,
+        preinscritos_count: preins,
+        minimo_alcanzado: min > 0 && preins >= min,
+        faltan_participantes: Math.max(0, min - preins),
+        pozo_centavos: pozo,
+        inscripcion_abierta,
+        preinscripcion_abierta
+    };
+}
+
+function abrirPreviewTarjetaConcurso(form, original, portadaLocalUrl) {
+    cerrarPreviewTarjetaConcurso();
+    const data = construirPreviewConcurso(form, original, portadaLocalUrl);
+    const overlay = document.createElement('div');
+    overlay.className = 'comcons-admin-card-preview-overlay';
+    overlay.innerHTML = `
+        <div class="comcons-admin-card-preview-panel" role="dialog" aria-modal="true" aria-labelledby="comcons-preview-titulo">
+            <div class="comcons-admin-card-preview-head">
+                <div>
+                    <span class="comcons-admin-card-preview-eyebrow">Vista previa</span>
+                    <h4 id="comcons-preview-titulo">Así se verá en Comcons</h4>
+                </div>
+                <button type="button" class="comcons-admin-card-preview-cerrar" data-preview-cerrar aria-label="Cerrar vista previa">✕</button>
+            </div>
+            <div class="comcons-admin-card-preview">${tarjetaConcursoHTML(data, 0, 1)}</div>
+        </div>`;
+    document.body.appendChild(overlay);
+    document.body.classList.add('comcons-preview-modal-abierto');
+    previewTarjetaOverlay = overlay;
+    overlay.addEventListener('click', (ev) => {
+        if (ev.target === overlay || (ev.target instanceof Element && ev.target.closest('[data-preview-cerrar]'))) {
+            cerrarPreviewTarjetaConcurso();
+        }
+    });
+    previewTarjetaKeyHandler = (ev) => {
+        if (ev.key === 'Escape') {
+            ev.preventDefault();
+            cerrarPreviewTarjetaConcurso();
+        }
+    };
+    document.addEventListener('keydown', previewTarjetaKeyHandler);
+}
+
+function cerrarFormularioAdmin() {
+    const wrap = document.getElementById('comcons-admin-form-wrap');
+    if (!wrap || !wrap.innerHTML.trim()) return false;
+    const cont = document.getElementById('comcons-admin-contenido');
+    wrap.innerHTML = '';
+    const fab = cont && cont.querySelector('#comcons-admin-nuevo');
+    if (fab) fab.classList.remove('hidden');
+    const listaWrap = cont && cont.querySelector('#comcons-admin-lista-wrap');
+    if (listaWrap) listaWrap.classList.remove('hidden');
+    document.body.classList.remove('comcons-admin-en-formulario');
+    return true;
+}
+
 function pintarFormularioConcurso(cont, concurso) {
     const wrap = cont.querySelector('#comcons-admin-form-wrap');
     if (!wrap) return;
@@ -1633,79 +2207,335 @@ function pintarFormularioConcurso(cont, concurso) {
     };
     const v = (x) => escapeHtml(String(x == null ? '' : x));
     wrap.innerHTML = `
-        <form id="comcons-admin-form" class="comcons-form comcons-admin-form">
-            <h4>${esNuevo ? 'Nuevo concurso' : 'Editar concurso'}</h4>
-            <div class="comcons-form-grid">
-                <label class="comcons-campo"><span>Título *</span><input name="titulo" type="text" required maxlength="200" value="${v(c.titulo)}"></label>
-                <label class="comcons-campo"><span>Tipo</span>
-                    <select name="tipo">
-                        <option value="digital"${c.tipo === 'digital' ? ' selected' : ''}>Digital</option>
-                        <option value="fisico"${c.tipo === 'fisico' ? ' selected' : ''}>Físico</option>
-                    </select>
+        <form id="comcons-admin-form" class="comcons-form comcons-admin-form comcons-admin-form-premium">
+            <div class="comcons-admin-wizard-top">
+                <span class="comcons-admin-wizard-paso" id="comcons-admin-paso-indicador">Paso 1 de 3 · Datos</span>
+                <div class="comcons-admin-wizard-acciones">
+                    <button type="button" class="comcons-admin-wizard-btn" id="comcons-admin-paso-prev" aria-label="Paso anterior" hidden>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"></path><path d="m12 19-7-7 7-7"></path></svg>
+                    </button>
+                    <button type="button" class="comcons-admin-wizard-btn" id="comcons-admin-cancelar-form" aria-label="Cerrar formulario">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+                    </button>
+                </div>
+            </div>
+            <div class="comcons-admin-progreso" aria-hidden="true"><span id="comcons-admin-progreso-barra"></span></div>
+
+            <section class="comcons-form-seccion comcons-form-paso" data-paso="1">
+                <div class="comcons-admin-wizard-cabecera">
+                    <h3 class="comcons-admin-wizard-titulo">Datos del concurso</h3>
+                    <p class="comcons-admin-wizard-sub">Elige el título y el estado con el que aparecerá el concurso.</p>
+                </div>
+                <div class="comcons-form-grid comcons-form-grid-titulo">
+                    <label class="comcons-campo"><span>Título *</span><input name="titulo" type="text" required maxlength="200" value="${v(c.titulo)}" placeholder="Nombre del concurso"></label>
+                    <div class="comcons-campo"><span>Tipo</span>
+                        <select id="comcons-admin-tipo" name="tipo">
+                            <option value="digital"${c.tipo === 'digital' ? ' selected' : ''}>Digital</option>
+                            <option value="fisico"${c.tipo === 'fisico' ? ' selected' : ''}>Físico</option>
+                        </select>
+                    </div>
+                    <div class="comcons-campo"><span>Estado</span>
+                        <select id="comcons-admin-estado" name="estado">
+                            ${[['borrador', 'Borrador'], ['publicado', 'Publicado'], ['cerrado', 'Cerrado'], ['finalizado', 'Finalizado']].map(([valor, etiqueta]) => `<option value="${valor}"${c.estado === valor ? ' selected' : ''}>${etiqueta}</option>`).join('')}
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <section class="comcons-form-seccion comcons-form-paso" data-paso="2" hidden>
+                <div class="comcons-admin-wizard-cabecera">
+                    <h3 class="comcons-admin-wizard-titulo">Descripción</h3>
+                    <p class="comcons-admin-wizard-sub">Cuenta de qué trata el concurso y qué pueden esperar los artistas.</p>
+                </div>
+                <label class="comcons-campo"><span>Descripción del concurso</span><textarea name="descripcion" rows="8" maxlength="10000" placeholder="Describe el concurso...">${v(c.descripcion)}</textarea></label>
+            </section>
+
+            <section class="comcons-form-seccion comcons-form-paso" data-paso="3" hidden>
+                <div class="comcons-admin-wizard-cabecera">
+                    <h3 class="comcons-admin-wizard-titulo">Premios</h3>
+                    <p class="comcons-admin-wizard-sub">Detalla los premios y reconocimientos del concurso.</p>
+                </div>
+                <label class="comcons-campo"><span>Premios del concurso</span><textarea name="premios" rows="7" maxlength="5000" placeholder="Ej. 1er lugar, 2do lugar...">${v(c.premios)}</textarea></label>
+            </section>
+
+            <section class="comcons-form-seccion comcons-form-paso" data-paso="4" hidden>
+                <div class="comcons-admin-wizard-cabecera">
+                    <h3 class="comcons-admin-wizard-titulo">Fechas</h3>
+                    <p class="comcons-admin-wizard-sub">Define la apertura, el cierre y la fecha de resultados.</p>
+                </div>
+                <div class="comcons-form-grid comcons-form-grid-fechas">
+                    ${htmlCampoFechaAdmin('fecha_apertura', 'Apertura', c.fecha_apertura)}
+                    ${htmlCampoFechaAdmin('fecha_cierre', 'Cierre', c.fecha_cierre)}
+                    ${htmlCampoFechaAdmin('fecha_resultados', 'Resultados', c.fecha_resultados)}
+                </div>
+            </section>
+
+            <section class="comcons-form-seccion comcons-form-paso" data-paso="5" hidden>
+                <div class="comcons-admin-wizard-cabecera">
+                    <h3 class="comcons-admin-wizard-titulo">Inscripción</h3>
+                    <p class="comcons-admin-wizard-sub">Configura el precio, el pozo de premios y las opciones de participación.</p>
+                </div>
+                <div class="comcons-form-grid comcons-form-grid-numeros">
+                    <label class="comcons-campo comcons-campo-ancho"><span>Precio (USD)</span><input name="precio" type="number" min="0" step="0.01" value="${(Number(c.precio_inscripcion_centavos || 500) / 100).toFixed(2)}"></label>
+                    <label class="comcons-campo"><span>% para el pozo</span><input name="porcentaje" type="number" min="0" max="100" step="1" value="${Number(c.porcentaje_pozo || 0)}"></label>
+                    <label class="comcons-campo"><span>Mínimo</span><input name="min_participantes" type="number" min="0" step="1" value="${Number(c.min_participantes || 0)}"></label>
+                </div>
+                <div class="comcons-form-grid comcons-form-grid-opciones comcons-form-grid-opciones-dos">
+                    <div class="comcons-campo comcons-campo-opcion">
+                        <span>Preinscripción</span>
+                        <label class="comcons-opcion-tile">
+                            <input name="permite_preinscripcion" type="checkbox"${c.permite_preinscripcion ? ' checked' : ''}>
+                            <span class="comcons-switch" aria-hidden="true"></span>
+                            <span class="comcons-opcion-tile-estado"><span class="on">Activa</span><span class="off">Inactiva</span></span>
+                        </label>
+                    </div>
+                    <div class="comcons-campo comcons-campo-opcion">
+                        <span>Visible</span>
+                        <label class="comcons-opcion-tile">
+                            <input name="visible" type="checkbox"${c.visible ? ' checked' : ''}>
+                            <span class="comcons-switch" aria-hidden="true"></span>
+                            <span class="comcons-opcion-tile-estado"><span class="on">Visible</span><span class="off">Oculta</span></span>
+                        </label>
+                    </div>
+                </div>
+                <p class="comcons-ayuda">El ${Number(c.porcentaje_pozo || 0)} % se suma al pozo al verificarse el pago; la obra se sube al abrir el concurso.</p>
+            </section>
+
+            <section class="comcons-form-seccion comcons-form-paso" data-paso="6" hidden>
+                <div class="comcons-admin-wizard-cabecera">
+                    <h3 class="comcons-admin-wizard-titulo">Portada</h3>
+                    <p class="comcons-admin-wizard-sub">Elige la imagen que representará el concurso.</p>
+                </div>
+                <label class="comcons-pago-archivo comcons-admin-portada-card${c.portada_url ? ' con-archivo' : ''}" id="comcons-admin-portada-zona">
+                    <input type="file" name="portada" accept="image/*">
+                    <span class="comcons-pago-archivo-icono" aria-hidden="true">
+                        <svg class="comcons-pago-archivo-icono-subir" xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"></path><path d="m7 9 5-5 5 5"></path><path d="M4 16v2.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V16"></path></svg>
+                        <svg class="comcons-pago-archivo-icono-listo" xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    </span>
+                    <span class="comcons-pago-archivo-texto">
+                        <strong id="comcons-admin-portada-titulo">${c.portada_url ? '¡Portada lista!' : 'Sube la portada del concurso'}</strong>
+                        <small id="comcons-admin-portada-subtitulo">${c.portada_url ? '' : 'Toca para seleccionar una imagen'}</small>
+                    </span>
+                    <span class="comcons-pago-archivo-cta" aria-hidden="true">Seleccionar imagen</span>
                 </label>
-                <label class="comcons-campo"><span>Estado</span>
-                    <select name="estado">
-                        ${['borrador', 'publicado', 'cerrado', 'finalizado'].map((e) => `<option value="${e}"${c.estado === e ? ' selected' : ''}>${e}</option>`).join('')}
-                    </select>
-                </label>
-                <label class="comcons-campo"><span>Precio inscripción (USD)</span><input name="precio" type="number" min="0" step="0.01" value="${(Number(c.precio_inscripcion_centavos || 500) / 100).toFixed(2)}"></label>
-                <label class="comcons-campo"><span>% para el pozo</span><input name="porcentaje" type="number" min="0" max="100" step="1" value="${Number(c.porcentaje_pozo || 0)}"></label>
-                <label class="comcons-campo"><span>Mínimo de participantes</span><input name="min_participantes" type="number" min="0" step="1" value="${Number(c.min_participantes || 0)}"></label>
-                <label class="comcons-campo comcons-campo-check"><input name="permite_preinscripcion" type="checkbox"${c.permite_preinscripcion ? ' checked' : ''}><span>Permitir preinscripción</span></label>
-                <label class="comcons-campo comcons-campo-check"><input name="visible" type="checkbox"${c.visible ? ' checked' : ''}><span>Visible</span></label>
-            </div>
-            <p class="comcons-ayuda">Con la preinscripción activa, los artistas pueden pagar los ${escapeHtml((Number(c.precio_inscripcion_centavos || 500) / 100).toFixed(2))} USD antes de la apertura; el ${Number(c.porcentaje_pozo || 0)} % se suma al pozo al verificarse y la obra se sube solo al abrir el concurso. Si no se alcanza el mínimo, se sigue esperando hasta lograrlo o se cancela con reembolso del 100 %.</p>
-            <label class="comcons-campo"><span>Descripción</span><textarea name="descripcion" rows="3" maxlength="10000">${v(c.descripcion)}</textarea></label>
-            <label class="comcons-campo"><span>Bases del concurso</span><textarea name="bases" rows="6" maxlength="30000">${v(c.bases)}</textarea></label>
-            <label class="comcons-campo"><span>Premios</span><textarea name="premios" rows="2" maxlength="5000">${v(c.premios)}</textarea></label>
-            <div class="comcons-form-grid">
-                <label class="comcons-campo"><span>Lugar (si es físico)</span><input name="lugar" type="text" maxlength="255" value="${v(c.lugar)}"></label>
-                <label class="comcons-campo"><span>Portada (imagen)</span><input name="portada" type="file" accept="image/*"></label>
-            </div>
-            ${c.portada_url ? `<p class="comcons-ayuda">Portada actual: <a href="${v(c.portada_url)}" target="_blank" rel="noopener">ver imagen</a>. Si eliges una nueva, se reemplaza.</p>` : ''}
-            <div class="comcons-form-grid">
-                <label class="comcons-campo"><span>Apertura de inscripción</span><input name="fecha_apertura" type="datetime-local" value="${aInputLocal(c.fecha_apertura)}"></label>
-                <label class="comcons-campo"><span>Cierre de inscripción</span><input name="fecha_cierre" type="datetime-local" value="${aInputLocal(c.fecha_cierre)}"></label>
-                <label class="comcons-campo"><span>Fecha de resultados</span><input name="fecha_resultados" type="datetime-local" value="${aInputLocal(c.fecha_resultados)}"></label>
-            </div>
+                <div class="comcons-pago-archivo-acciones${c.portada_url ? '' : ' hidden'}" id="comcons-admin-portada-acciones">
+                    <button type="button" class="comcons-pago-accion-archivo" id="comcons-admin-portada-preview" data-portada-preview>Vista previa</button>
+                    <button type="button" class="comcons-pago-accion-archivo" data-portada-cambiar>Cambiar imagen</button>
+                    <button type="button" class="comcons-pago-accion-archivo comcons-pago-accion-quitar" data-portada-quitar>Quitar imagen</button>
+                </div>
+                <p class="comcons-pago-nota-discreta">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2.5"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg>
+                    <span>Se usa en la tarjeta y el detalle del concurso · JPG, PNG o WEBP · máx. 10 MB</span>
+                </p>
+            </section>
+
+            <section class="comcons-form-seccion comcons-form-paso" data-paso="7" hidden>
+                <div class="comcons-admin-wizard-cabecera">
+                    <h3 class="comcons-admin-wizard-titulo">Bases del concurso</h3>
+                    <p class="comcons-admin-wizard-sub">Escribe las reglas y condiciones que aceptarán los participantes.</p>
+                </div>
+                <div class="comcons-campo">
+                    <textarea name="bases" rows="10" maxlength="30000" aria-label="Bases del concurso" placeholder="Escribe las bases y condiciones del concurso...">${v(c.bases)}</textarea>
+                </div>
+            </section>
+
             <div class="comcons-form-msg" role="alert" aria-live="polite"></div>
-            <div class="comcons-form-acciones">
-                <button type="submit" class="comcons-btn comcons-btn-primario">${esNuevo ? 'Crear concurso' : 'Guardar cambios'}</button>
-                <button type="button" class="comcons-btn comcons-btn-secundario" id="comcons-admin-cancelar-form">Cancelar</button>
+            <div class="comcons-form-acciones comcons-admin-form-footer comcons-admin-form-footer-wizard">
+                <button type="button" class="comcons-btn comcons-btn-primario" id="comcons-admin-paso-next">Continuar</button>
+                <button type="submit" class="comcons-btn comcons-btn-primario hidden" id="comcons-admin-guardar">${esNuevo ? 'Crear concurso' : 'Guardar cambios'}</button>
             </div>
         </form>`;
     const fab = cont.querySelector('#comcons-admin-nuevo');
     if (fab) fab.classList.add('hidden');
+    const listaWrap = cont.querySelector('#comcons-admin-lista-wrap');
+    if (listaWrap) listaWrap.classList.add('hidden');
+    document.body.classList.add('comcons-admin-en-formulario');
     if (typeof wrap.scrollIntoView === 'function') wrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     const form = wrap.querySelector('#comcons-admin-form');
     const cancelar = wrap.querySelector('#comcons-admin-cancelar-form');
     if (cancelar) cancelar.addEventListener('click', () => {
-        wrap.innerHTML = '';
-        if (fab) fab.classList.remove('hidden');
+        cerrarFormularioAdmin();
     });
     if (!form) return;
-    form.addEventListener('submit', async (ev) => {
-        ev.preventDefault();
-        const msg = form.querySelector('.comcons-form-msg');
-        const btn = form.querySelector('button[type="submit"]');
-        const titulo = form.querySelector('[name="titulo"]').value.trim();
-        if (!titulo) { setMsg(msg, 'error', 'El título es obligatorio.'); return; }
+
+    // Desplegables con el estilo de la página (no el <select> nativo de Android).
+    initCustomSelect(form.querySelector('#comcons-admin-tipo'), 'Selecciona tipo');
+    initCustomSelect(form.querySelector('#comcons-admin-estado'), 'Selecciona estado');
+
+    form.querySelectorAll('[data-admin-fecha]').forEach((btnFecha) => {
+        btnFecha.addEventListener('click', () => {
+            abrirFechaPickerAdmin(
+                btnFecha.getAttribute('data-admin-fecha') || '',
+                btnFecha.getAttribute('data-etiqueta') || 'Fecha',
+                btnFecha
+            );
+        });
+    });
+
+    // Portada: tarjeta animada tipo comprobante + acciones y vista previa de la tarjeta.
+    const portadaInput = form.querySelector('[name="portada"]');
+    const portadaZona = form.querySelector('#comcons-admin-portada-zona');
+    const portadaTitulo = form.querySelector('#comcons-admin-portada-titulo');
+    const portadaSubtitulo = form.querySelector('#comcons-admin-portada-subtitulo');
+    const portadaAcciones = form.querySelector('#comcons-admin-portada-acciones');
+    const portadaPreviewBtn = form.querySelector('[data-portada-preview]');
+    const portadaCambiarBtn = form.querySelector('[data-portada-cambiar]');
+    const portadaQuitarBtn = form.querySelector('[data-portada-quitar]');
+    let portadaObjectUrl = null;
+    let portadaQuitada = false;
+
+    const pintarEstadoPortada = (conImagen) => {
+        if (portadaZona) portadaZona.classList.toggle('con-archivo', !!conImagen);
+        if (portadaTitulo) portadaTitulo.textContent = conImagen ? '¡Portada lista!' : 'Sube la portada del concurso';
+        if (portadaSubtitulo) portadaSubtitulo.textContent = conImagen ? '' : 'Toca para seleccionar una imagen';
+        if (portadaAcciones) portadaAcciones.classList.toggle('hidden', !conImagen);
+    };
+
+    if (portadaInput) {
+        portadaInput.addEventListener('change', () => {
+            const archivo = portadaInput.files && portadaInput.files[0];
+            if (!archivo) return;
+            if (archivo.size > 10 * 1024 * 1024) {
+                portadaInput.value = '';
+                alertaValidacionPago('La portada supera el máximo de 10 MB.', 'error');
+                return;
+            }
+            if (archivo.type && !archivo.type.startsWith('image/')) {
+                portadaInput.value = '';
+                alertaValidacionPago('La portada debe ser una imagen.', 'error');
+                return;
+            }
+            if (portadaObjectUrl) {
+                try { URL.revokeObjectURL(portadaObjectUrl); } catch (e) { /* noop */ }
+            }
+            try { portadaObjectUrl = URL.createObjectURL(archivo); } catch (e) { portadaObjectUrl = null; }
+            portadaQuitada = false;
+            pintarEstadoPortada(true);
+        });
+    }
+    if (portadaCambiarBtn && portadaInput) {
+        portadaCambiarBtn.addEventListener('click', () => portadaInput.click());
+    }
+    if (portadaQuitarBtn && portadaInput) {
+        portadaQuitarBtn.addEventListener('click', () => {
+            portadaInput.value = '';
+            if (portadaObjectUrl) {
+                try { URL.revokeObjectURL(portadaObjectUrl); } catch (e) { /* noop */ }
+            }
+            portadaObjectUrl = null;
+            portadaQuitada = !!c.portada_url;
+            pintarEstadoPortada(false);
+        });
+    }
+    if (portadaPreviewBtn) {
+        portadaPreviewBtn.addEventListener('click', () => {
+            const urlActual = portadaObjectUrl || (portadaQuitada ? '' : (c.portada_url || ''));
+            abrirPreviewTarjetaConcurso(form, c, urlActual);
+        });
+    }
+    // Asistente por pasos (mismo lenguaje visual que el checkout de pago)
+    const pasosForm = Array.from(form.querySelectorAll('.comcons-form-paso'));
+    const btnPasoPrev = form.querySelector('#comcons-admin-paso-prev');
+    const btnPasoNext = form.querySelector('#comcons-admin-paso-next');
+    const btnGuardar = form.querySelector('#comcons-admin-guardar');
+    const indicadorPaso = form.querySelector('#comcons-admin-paso-indicador');
+    const barraProgreso = form.querySelector('#comcons-admin-progreso-barra');
+    const msgForm = form.querySelector('.comcons-form-msg');
+    const PASOS_TITULO = { 1: 'Datos', 2: 'Descripción', 3: 'Premios', 4: 'Fechas', 5: 'Inscripción', 6: 'Portada', 7: 'Bases' };
+    const TOTAL_PASOS = 7;
+    let pasoActualForm = 1;
+
+    function enfocarPasoForm() {
+        const top = form.querySelector('.comcons-admin-wizard-top');
+        if (top && typeof top.scrollIntoView === 'function') {
+            top.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    }
+
+    function mostrarPasoFormulario(n, conservarMensaje) {
+        const paso = Math.min(TOTAL_PASOS, Math.max(1, Number(n) || 1));
+        pasoActualForm = paso;
+        pasosForm.forEach((sec) => {
+            sec.hidden = Number(sec.getAttribute('data-paso')) !== paso;
+        });
+        if (indicadorPaso) indicadorPaso.textContent = `Paso ${paso} de ${TOTAL_PASOS} · ${PASOS_TITULO[paso]}`;
+        if (barraProgreso) barraProgreso.style.width = (paso / TOTAL_PASOS * 100) + '%';
+        if (btnPasoPrev) btnPasoPrev.hidden = paso === 1;
+        if (btnPasoNext) btnPasoNext.hidden = paso === TOTAL_PASOS;
+        if (btnGuardar) {
+            btnGuardar.hidden = paso !== TOTAL_PASOS;
+            btnGuardar.classList.toggle('hidden', paso !== TOTAL_PASOS);
+        }
+        if (!conservarMensaje) setMsg(msgForm, '', '');
+    }
+
+    function validarPasoDatos() {
+        const inputTitulo = form.querySelector('[name="titulo"]');
+        const titulo = inputTitulo ? inputTitulo.value.trim() : '';
+        if (!titulo) {
+            alertaValidacionPago('El título es obligatorio.', 'error');
+            if (inputTitulo) inputTitulo.focus();
+            return false;
+        }
+        return true;
+    }
+
+    function validarPasoFechas() {
+        const ap = form.querySelector('[name="fecha_apertura"]').value;
+        const ci = form.querySelector('[name="fecha_cierre"]').value;
+        const fr = form.querySelector('[name="fecha_resultados"]').value;
+        if (ap && ci && new Date(ap).getTime() > new Date(ci).getTime()) { alertaValidacionPago('La apertura no puede ser posterior al cierre.', 'error'); return false; }
+        if (ci && fr && new Date(ci).getTime() > new Date(fr).getTime()) { alertaValidacionPago('El cierre no puede ser posterior a los resultados.', 'error'); return false; }
+        return true;
+    }
+
+    function validarPasoInscripcion() {
         const precio = Number(form.querySelector('[name="precio"]').value);
         const porcentaje = Number(form.querySelector('[name="porcentaje"]').value);
         const permitePre = form.querySelector('[name="permite_preinscripcion"]').checked;
         const minPart = parseInt(form.querySelector('[name="min_participantes"]').value, 10) || 0;
-        if (!Number.isFinite(precio) || precio < 0) { setMsg(msg, 'error', 'Precio inválido.'); return; }
-        if (!Number.isFinite(porcentaje) || porcentaje < 0 || porcentaje > 100) { setMsg(msg, 'error', 'El porcentaje del pozo debe estar entre 0 y 100.'); return; }
-        if (!Number.isInteger(minPart) || minPart < 0) { setMsg(msg, 'error', 'El mínimo de participantes es inválido.'); return; }
-        if (minPart > 0 && !permitePre) { setMsg(msg, 'error', 'Para exigir un mínimo de participantes debes activar la preinscripción.'); return; }
+        if (!Number.isFinite(precio) || precio < 0) { alertaValidacionPago('Precio inválido.', 'error'); return false; }
+        if (!Number.isFinite(porcentaje) || porcentaje < 0 || porcentaje > 100) { alertaValidacionPago('El porcentaje del pozo debe estar entre 0 y 100.', 'error'); return false; }
+        if (!Number.isInteger(minPart) || minPart < 0) { alertaValidacionPago('El mínimo de participantes es inválido.', 'error'); return false; }
+        if (minPart > 0 && !permitePre) { alertaValidacionPago('Para exigir un mínimo de participantes debes activar la preinscripción.', 'error'); return false; }
+        return true;
+    }
+
+    if (btnPasoNext) {
+        btnPasoNext.addEventListener('click', () => {
+            if (pasoActualForm === 1 && !validarPasoDatos()) return;
+            if (pasoActualForm === 4 && !validarPasoFechas()) return;
+            if (pasoActualForm === 5 && !validarPasoInscripcion()) return;
+            mostrarPasoFormulario(pasoActualForm + 1);
+            enfocarPasoForm();
+        });
+    }
+    if (btnPasoPrev) {
+        btnPasoPrev.addEventListener('click', () => {
+            mostrarPasoFormulario(pasoActualForm - 1);
+            enfocarPasoForm();
+        });
+    }
+    mostrarPasoFormulario(1);
+
+    form.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const msg = form.querySelector('.comcons-form-msg');
+        const btn = btnGuardar || form.querySelector('button[type="submit"]');
+        if (!validarPasoDatos()) { mostrarPasoFormulario(1, true); return; }
+        if (!validarPasoFechas()) { mostrarPasoFormulario(4, true); return; }
+        if (!validarPasoInscripcion()) { mostrarPasoFormulario(5, true); return; }
+        const titulo = form.querySelector('[name="titulo"]').value.trim();
+        const precio = Number(form.querySelector('[name="precio"]').value);
+        const porcentaje = Number(form.querySelector('[name="porcentaje"]').value);
+        const permitePre = form.querySelector('[name="permite_preinscripcion"]').checked;
+        const minPart = parseInt(form.querySelector('[name="min_participantes"]').value, 10) || 0;
         const ap = form.querySelector('[name="fecha_apertura"]').value;
         const ci = form.querySelector('[name="fecha_cierre"]').value;
         const fr = form.querySelector('[name="fecha_resultados"]').value;
-        if (ap && ci && new Date(ap).getTime() > new Date(ci).getTime()) { setMsg(msg, 'error', 'La apertura no puede ser posterior al cierre.'); return; }
-        if (ci && fr && new Date(ci).getTime() > new Date(fr).getTime()) { setMsg(msg, 'error', 'El cierre no puede ser posterior a los resultados.'); return; }
         btn.disabled = true;
         setMsg(msg, 'info', 'Guardando…');
-        let portadaUrl = c.portada_url || null;
+        let portadaUrl = portadaQuitada ? null : (c.portada_url || null);
         try {
             const archivoPortada = form.querySelector('[name="portada"]').files[0];
             if (archivoPortada) {
@@ -1722,7 +2552,7 @@ function pintarFormularioConcurso(cont, concurso) {
                 descripcion: form.querySelector('[name="descripcion"]').value,
                 bases: form.querySelector('[name="bases"]').value,
                 premios: form.querySelector('[name="premios"]').value,
-                lugar: form.querySelector('[name="lugar"]').value,
+                lugar: form.querySelector('[name="lugar"]') ? form.querySelector('[name="lugar"]').value : (c.lugar || ''),
                 portada_url: portadaUrl,
                 precio_inscripcion_centavos: Math.round(precio * 100),
                 porcentaje_pozo: Math.round(porcentaje),
@@ -1741,186 +2571,9 @@ function pintarFormularioConcurso(cont, concurso) {
             adminAviso = { texto: esNuevo ? 'Concurso creado.' : 'Concurso actualizado.', tipo: 'exito' };
             await cargarAdminConcursos();
         } catch (e) {
-            setMsg(msg, 'error', mensajeError(e, 'No se pudo guardar el concurso.'));
+            alertaValidacionPago(mensajeError(e, 'No se pudo guardar el concurso.'), 'error');
             btn.disabled = false;
         }
-    });
-}
-
-async function cargarAdminPagos() {
-    const cont = document.getElementById('comcons-admin-contenido');
-    if (!cont) return;
-    cont.innerHTML = '<div class="comcons-cargando">Cargando pagos…</div>';
-    try {
-        const res = await apiRequest('/api/admin/comcons');
-        if (!res || !res.success) throw new Error('No se pudieron cargar los concursos.');
-        adminConcursosCache = Array.isArray(res.comcons) ? res.comcons : [];
-    } catch (e) {
-        cont.innerHTML = `<div class="comcons-aviso error">${escapeHtml(mensajeError(e))}</div>`;
-        return;
-    }
-    const lista = adminConcursosCache;
-    if (!lista.length) {
-        cont.innerHTML = '<div class="comcons-vacio">Primero crea un concurso en la pestaña «Concursos».</div>';
-        return;
-    }
-    if (!adminConcursoPagosId || !lista.some((c) => Number(c.id) === Number(adminConcursoPagosId))) {
-        adminConcursoPagosId = lista[0].id;
-    }
-    const aviso = adminAviso ? `<div class="comcons-aviso ${adminAviso.tipo || 'exito'}">${escapeHtml(adminAviso.texto)}</div>` : '';
-    adminAviso = null;
-    cont.innerHTML = `${aviso}
-        <div class="comcons-admin-barra">
-            <label class="comcons-campo"><span>Concurso</span>
-                <select id="comcons-admin-select-concurso">
-                    ${lista.map((c) => `<option value="${c.id}"${Number(c.id) === Number(adminConcursoPagosId) ? ' selected' : ''}>${escapeHtml(c.titulo || 'Concurso')} (${escapeHtml(faseEtiqueta(c.fase))})</option>`).join('')}
-                </select>
-            </label>
-        </div>
-        <div id="comcons-admin-pagos-lista"><div class="comcons-cargando">Cargando inscripciones…</div></div>`;
-    const select = cont.querySelector('#comcons-admin-select-concurso');
-    if (select) {
-        select.addEventListener('change', () => {
-            adminConcursoPagosId = Number(select.value);
-            cargarAdminPagos();
-        });
-    }
-    await cargarInscripcionesAdmin(adminConcursoPagosId);
-}
-
-async function cargarInscripcionesAdmin(concursoId) {
-    const listaEl = document.getElementById('comcons-admin-pagos-lista');
-    if (!listaEl) return;
-    listaEl.innerHTML = '<div class="comcons-cargando">Cargando inscripciones…</div>';
-    let res;
-    try {
-        res = await apiRequest(`/api/admin/comcons/${concursoId}/inscripciones`);
-    } catch (e) {
-        listaEl.innerHTML = `<div class="comcons-aviso error">${escapeHtml(mensajeError(e))}</div>`;
-        return;
-    }
-    if (!res || !res.success) {
-        listaEl.innerHTML = '<div class="comcons-aviso error">No se pudieron cargar las inscripciones.</div>';
-        return;
-    }
-    const inscripciones = Array.isArray(res.inscripciones) ? res.inscripciones : [];
-    const concurso = (adminConcursosCache || []).find((c) => Number(c.id) === Number(concursoId));
-    const min = concurso ? Number(concurso.min_participantes || 0) : 0;
-    let html = `<div class="comcons-aviso info">Pozo del concurso: <strong>${escapeHtml(formatearUSD(concurso ? concurso.pozo_centavos : 0))}</strong> · Inscripciones: ${inscripciones.length}` +
-        (min > 0 ? ` · Preinscritos verificados: <strong>${Number(concurso.preinscritos_count || 0)} / ${min}</strong>` : '') + '</div>';
-    if (!inscripciones.length) {
-        html += '<div class="comcons-vacio">Aún no hay inscripciones en este concurso.</div>';
-    } else {
-        html += '<div class="comcons-admin-lista">' + inscripciones.map((i) => {
-            const pagoPendiente = i.pago_estado === 'pendiente';
-            const reembolsoPendiente = i.pago_estado === 'reembolso_pendiente';
-            const pill = `<span class="comcons-estado-pill ${escapeHtml(i.estado || '')}">${escapeHtml(estadoInscripcionEtiqueta(i.estado))}</span>`;
-            let chipClase = 'fase-en_juicio';
-            if (i.pago_estado === 'verificado') chipClase = 'fase-abierto';
-            else if (i.pago_estado === 'rechazado' || i.pago_estado === 'reembolsado') chipClase = 'fase-borrador';
-            const pagoPill = i.pago_estado ? `<span class="comcons-chip ${chipClase}">Pago: ${escapeHtml(pagoEstadoEtiqueta(i.pago_estado))}</span>` : '';
-            const botones = [];
-            if (pagoPendiente) {
-                botones.push(`<button type="button" class="comcons-btn comcons-btn-acento comcons-btn-pequeno" data-admin-verificar="${i.id}">Verificar pago</button>`);
-                botones.push(`<button type="button" class="comcons-btn comcons-btn-peligro comcons-btn-pequeno" data-admin-rechazar="${i.id}">Rechazar</button>`);
-            }
-            if (reembolsoPendiente) {
-                botones.push(`<button type="button" class="comcons-btn comcons-btn-primario comcons-btn-pequeno" data-admin-reembolsado="${i.id}">Marcar reembolsado</button>`);
-            }
-            return `
-                <div class="comcons-admin-pago">
-                    <div class="comcons-admin-pago-head">
-                        <strong>${escapeHtml(i.nombre_artista || 'Artista')} · ${escapeHtml(i.email || '')}</strong>
-                        <div class="comcons-inscripcion-estado">${pill}${pagoPill}</div>
-                    </div>
-                    <div class="comcons-admin-pago-datos">
-                        ${i.metodo ? `<span>Método: <strong>${escapeHtml(metodoEtiqueta(i.metodo))}</strong></span>` : ''}
-                        ${i.fecha_pago_real ? `<span>Fecha del pago: <strong>${escapeHtml(String(i.fecha_pago_real).slice(0, 10))}</strong></span>` : ''}
-                        ${i.banco_origen ? `<span>Banco origen: <strong>${escapeHtml(i.banco_origen)}</strong></span>` : ''}
-                        ${i.telefono_origen ? `<span>Teléfono origen: <strong>${escapeHtml(i.telefono_origen)}</strong></span>` : ''}
-                        ${i.cuenta_origen ? `<span>Cuenta origen: <strong>${escapeHtml(i.cuenta_origen)}</strong></span>` : ''}
-                        ${i.referencia ? `<span>Referencia: <strong>${escapeHtml(i.referencia)}</strong></span>` : ''}
-                        ${i.monto_usd_centavos != null ? `<span>Monto: <strong>${escapeHtml(formatearUSD(i.monto_usd_centavos))}</strong>${i.monto_recibido ? ` · enviado ${escapeHtml(String(i.monto_recibido))} ${escapeHtml(String(i.moneda || ''))}` : ''}</span>` : ''}
-                        ${i.tasa_cambio ? `<span>Tasa: <strong>${escapeHtml(String(i.tasa_cambio))} Bs/USD</strong></span>` : ''}
-                        ${i.monto_usd_centavos != null ? `<span>Al pozo: <strong>${escapeHtml(formatearUSD(i.parte_pozo_centavos))}</strong></span>` : ''}
-                        ${i.pago_creado_en ? `<span>Enviado: ${escapeHtml(formatearFechaHora(i.pago_creado_en))}</span>` : ''}
-                        ${i.verificado_en ? `<span>Revisado: ${escapeHtml(formatearFechaHora(i.verificado_en))}</span>` : ''}
-                        ${i.reembolsado_en ? `<span>Reembolsado: ${escapeHtml(formatearFechaHora(i.reembolsado_en))}${i.reembolso_referencia ? ' · Ref. ' + escapeHtml(String(i.reembolso_referencia)) : ''}</span>` : ''}
-                        ${reembolsoPendiente && i.monto_usd_centavos != null ? `<span>Reembolsar (100 %): <strong>${escapeHtml(formatearUSD(i.monto_usd_centavos))}</strong></span>` : ''}
-                    </div>
-                    ${i.obra_titulo ? `<div class="comcons-obra-propia">
-                        ${i.obra_imagen_url ? `<img src="${escapeHtml(imgUrl(i.obra_imagen_url, 240))}" alt="" loading="lazy">` : ''}
-                        <div class="comcons-obra-propia-info"><strong>Obra: ${escapeHtml(i.obra_titulo)}</strong></div>
-                    </div>` : ''}
-                    ${i.motivo_rechazo ? `<div class="comcons-aviso error">Motivo: ${escapeHtml(i.motivo_rechazo)}</div>` : ''}
-                    ${i.comprobante_url ? `<div class="comcons-pago-proof">
-                        <a href="${escapeHtml(String(i.comprobante_url))}" target="_blank" rel="noopener">
-                            <img src="${escapeHtml(imgUrl(i.comprobante_url, 300))}" alt="Comprobante" loading="lazy">
-                        </a>
-                        <a href="${escapeHtml(String(i.comprobante_url))}" target="_blank" rel="noopener">Ver comprobante</a>
-                    </div>` : ''}
-                    ${botones.length ? `<div class="comcons-admin-acciones">${botones.join('')}</div>` : ''}
-                </div>`;
-        }).join('') + '</div>';
-    }
-    listaEl.innerHTML = html;
-
-    listaEl.querySelectorAll('[data-admin-verificar]').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-            const id = btn.getAttribute('data-admin-verificar');
-            if (!window.confirm('¿Confirmas que este pago es válido? Se sumará la parte correspondiente al pozo y la inscripción quedará confirmada.')) return;
-            btn.disabled = true;
-            try {
-                await apiRequest(`/api/admin/comcons/inscripciones/${id}/verificar`, {
-                    method: 'POST',
-                    body: JSON.stringify({ decision: 'verificar' })
-                });
-                adminAviso = { texto: 'Pago verificado.', tipo: 'exito' };
-                await cargarAdminPagos();
-            } catch (e) {
-                window.alert(mensajeError(e, 'No se pudo verificar el pago.'));
-                btn.disabled = false;
-            }
-        });
-    });
-    listaEl.querySelectorAll('[data-admin-rechazar]').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-            const id = btn.getAttribute('data-admin-rechazar');
-            const motivo = window.prompt('Motivo del rechazo (opcional):');
-            if (motivo === null) return;
-            btn.disabled = true;
-            try {
-                await apiRequest(`/api/admin/comcons/inscripciones/${id}/verificar`, {
-                    method: 'POST',
-                    body: JSON.stringify({ decision: 'rechazar', motivo })
-                });
-                adminAviso = { texto: 'Pago rechazado.', tipo: 'exito' };
-                await cargarAdminPagos();
-            } catch (e) {
-                window.alert(mensajeError(e, 'No se pudo rechazar el pago.'));
-                btn.disabled = false;
-            }
-        });
-    });
-    listaEl.querySelectorAll('[data-admin-reembolsado]').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-            const id = btn.getAttribute('data-admin-reembolsado');
-            const referencia = window.prompt('Referencia del reembolso (opcional):');
-            if (referencia === null) return;
-            if (!window.confirm('¿Confirmas que ya enviaste el reembolso del 100 % a este artista?')) return;
-            btn.disabled = true;
-            try {
-                await apiRequest(`/api/admin/comcons/inscripciones/${id}/reembolso`, {
-                    method: 'POST',
-                    body: JSON.stringify({ referencia })
-                });
-                adminAviso = { texto: 'Reembolso marcado como realizado.', tipo: 'exito' };
-                await cargarAdminPagos();
-            } catch (e) {
-                window.alert(mensajeError(e, 'No se pudo marcar el reembolso.'));
-                btn.disabled = false;
-            }
-        });
     });
 }
 
@@ -3782,6 +4435,9 @@ async function abrirPanelAdmin() {
 
 async function volverDesdePanelAdmin() {
     if (vista !== 'admin') return;
+    // Si hay un formulario de crear/editar abierto, "atrás" vuelve a los
+    // acordeones del panel, no a la lista pública de tarjetas.
+    if (cerrarFormularioAdmin()) return;
     const ret = adminRetorno || { seccion: 'comcons', vista: 'lista', concursoId: null };
     adminRetorno = null;
     document.body.classList.remove('comcons-admin-abierto');

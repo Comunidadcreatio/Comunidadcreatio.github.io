@@ -11,7 +11,7 @@ import {
     guardarSesionEnDispositivo, borrarSesionGuardada,
     obtenerCredencialesRecordadas, desbloquearConBiometria, limpiarOlvidoExplicito
 } from './biometric-login.js?v=6cec0c6549';
-import { initCustomSelect } from './custom-select.js?v=6f849e0816';
+import { initCustomSelect } from './custom-select.js?v=bdd3bf5b51';
 
 // ============================================
 // VARIABLES GLOBALES

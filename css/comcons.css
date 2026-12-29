@@ -8904,3 +8904,2482 @@ body.comcons-admin-abierto .comcons-admin {
         font-size: 10.5px;
     }
 }
+
+/* ==============================================
+   INSCRIPCIONES ANIDADAS DENTRO DEL ACORDEÓN DE CONCURSOS
+   ============================================== */
+.comcons-admin-inscripciones {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.comcons-insc-grupo {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.comcons-insc-grupo-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 8.5px;
+    font-weight: 800;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+}
+
+.comcons-insc-grupo-punto {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--color-text-muted);
+    flex-shrink: 0;
+}
+
+.comcons-insc-grupo.grupo-verificados .comcons-insc-grupo-punto {
+    background: var(--color-success, #16a34a);
+}
+
+.comcons-insc-grupo.grupo-pendientes .comcons-insc-grupo-punto {
+    background: var(--color-warning, #d97706);
+}
+
+.comcons-insc-grupo.grupo-rechazados .comcons-insc-grupo-punto {
+    background: var(--color-danger, #dc2626);
+}
+
+.comcons-insc-grupo-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 17px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--color-gray-100);
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    color: var(--color-ink);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0;
+}
+
+.comcons-insc-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.comcons-insc-acordeon {
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    border-radius: 12px;
+    background: var(--color-bg);
+    overflow: hidden;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.comcons-insc-acordeon.abierto {
+    border-color: color-mix(in srgb, var(--color-ink) 20%, var(--color-border-soft, var(--color-gray-200)));
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+}
+
+.comcons-insc-head {
+    width: 100%;
+    min-height: 54px;
+    padding: 8px 10px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    text-align: left;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 0.15s ease;
+}
+
+.comcons-insc-head:hover {
+    background: var(--color-gray-50);
+}
+
+.comcons-insc-head:focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: -2px;
+}
+
+.comcons-insc-avatar {
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-gray-100);
+    color: var(--color-text-muted);
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px;
+    font-weight: 800;
+    box-sizing: border-box;
+}
+
+.comcons-insc-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.comcons-insc-resumen {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.comcons-insc-resumen strong {
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.25;
+    color: var(--color-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.comcons-insc-resumen span {
+    font-family: 'Nunito', sans-serif;
+    font-size: 10.5px;
+    font-weight: 400;
+    line-height: 1.25;
+    color: var(--color-text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.comcons-insc-chip {
+    flex: 0 0 auto;
+}
+
+.comcons-insc-chip .comcons-chip {
+    display: inline-flex;
+    align-items: center;
+    height: 22px;
+    padding: 0 8px;
+    box-sizing: border-box;
+    font-size: 9px;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.comcons-insc-flecha {
+    flex: 0 0 18px;
+    width: 18px;
+    height: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-text-muted);
+    transition: transform 0.2s ease;
+}
+
+.comcons-insc-flecha svg {
+    width: 16px;
+    height: 16px;
+    display: block;
+}
+
+.comcons-insc-acordeon.abierto .comcons-insc-flecha {
+    transform: rotate(180deg);
+}
+
+.comcons-insc-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 10px;
+    border-top: 1px solid var(--color-border-soft, var(--color-gray-200));
+    background: color-mix(in srgb, var(--color-gray-50) 55%, var(--color-bg));
+    animation: comconsAcordeonAbrir 0.2s ease-out;
+}
+
+.comcons-insc-panel[hidden] {
+    display: none;
+}
+
+.comcons-insc-seccion {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.comcons-insc-seccion-titulo {
+    font-family: 'Nunito', sans-serif;
+    font-size: 8px;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+}
+
+.comcons-insc-datos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+    background: var(--color-border-soft, var(--color-gray-200));
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.comcons-insc-dato {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 7px 9px;
+    background: var(--color-bg);
+    box-sizing: border-box;
+}
+
+.comcons-insc-dato-etiqueta {
+    font-family: 'Nunito', sans-serif;
+    font-size: 8px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+}
+
+.comcons-insc-dato-valor {
+    font-family: 'Nunito', sans-serif;
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 1.35;
+    color: var(--color-ink);
+    overflow-wrap: anywhere;
+}
+
+.comcons-insc-obra {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px;
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    border-radius: 10px;
+    background: var(--color-bg);
+}
+
+.comcons-insc-obra img {
+    flex: 0 0 54px;
+    width: 54px;
+    height: 54px;
+    object-fit: cover;
+    border-radius: 8px;
+    display: block;
+}
+
+.comcons-insc-obra-info {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.comcons-insc-obra-info strong {
+    font-family: 'Nunito', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--color-ink);
+    overflow-wrap: anywhere;
+}
+
+.comcons-insc-obra-estado {
+    font-family: 'Nunito', sans-serif;
+    font-size: 10px;
+    font-weight: 400;
+    color: var(--color-text-muted);
+}
+
+.comcons-insc-comprobante {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 8px;
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    border-radius: 10px;
+    background: var(--color-bg);
+}
+
+.comcons-insc-comprobante-img {
+    align-self: flex-start;
+    display: block;
+    width: 120px;
+    max-width: 100%;
+}
+
+.comcons-insc-comprobante-img img {
+    width: 100%;
+    max-height: 150px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    display: block;
+}
+
+.comcons-insc-comprobante-link {
+    font-family: 'Nunito', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.comcons-insc-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.comcons-insc-acciones .comcons-btn {
+    min-height: 34px;
+    padding: 6px 12px;
+    font-size: 11.5px;
+}
+
+.comcons-insc-vacio {
+    padding: 14px 4px;
+    text-align: center;
+    font-family: 'Nunito', sans-serif;
+    font-size: 11.5px;
+    color: var(--color-text-muted);
+}
+
+@media (max-width: 380px) {
+    .comcons-insc-head {
+        gap: 7px;
+        padding: 7px 8px;
+    }
+    .comcons-insc-avatar {
+        flex-basis: 32px;
+        width: 32px;
+        height: 32px;
+        font-size: 12px;
+    }
+    .comcons-insc-chip .comcons-chip {
+        padding: 0 6px;
+        font-size: 8.5px;
+    }
+}
+
+@media (max-width: 340px) {
+    .comcons-insc-datos {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .comcons-insc-acordeon,
+    .comcons-insc-flecha,
+    .comcons-insc-panel {
+        transition: none;
+        animation: none;
+    }
+}
+
+/* ==============================================
+   FORMULARIO DE CONCURSO — DISEÑO MEJORADO
+   ============================================== */
+.comcons-admin-form.comcons-admin-form-premium {
+    padding: 0;
+    background: var(--color-bg);
+    border-radius: 18px;
+    border-color: var(--color-border-soft, var(--color-gray-200));
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.06);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+.comcons-admin-form-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 14px 14px 12px;
+    background: color-mix(in srgb, var(--color-gray-50) 65%, var(--color-bg));
+    border-bottom: 1px solid var(--color-border-soft, var(--color-gray-200));
+}
+
+.comcons-admin-form-head-textos {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.comcons-admin-form-eyebrow {
+    font-family: 'Nunito', sans-serif;
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+}
+
+.comcons-admin-form-head h4 {
+    margin: 0;
+    font-family: 'Nunito', sans-serif;
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1.2;
+    color: var(--color-ink);
+}
+
+.comcons-admin-form-head p {
+    margin: 2px 0 0;
+    font-family: 'Nunito', sans-serif;
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 1.35;
+    color: var(--color-text-muted);
+}
+
+.comcons-admin-form-head-mini {
+    flex: 0 0 auto;
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    background: var(--color-gray-100);
+}
+
+.comcons-admin-form-head-mini img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.comcons-admin-form-premium .comcons-form-seccion {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--color-border-soft, var(--color-gray-200));
+}
+
+.comcons-form-seccion-titulo {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink);
+}
+
+.comcons-form-seccion-titulo::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--color-border-soft, var(--color-gray-200));
+}
+
+.comcons-admin-form-premium .comcons-form-grid {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 9px;
+}
+
+.comcons-admin-form-premium .comcons-campo {
+    gap: 4px;
+}
+
+.comcons-admin-form-premium .comcons-campo > span {
+    font-family: 'Nunito', sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+}
+
+.comcons-admin-form-premium .comcons-campo input[type="text"],
+.comcons-admin-form-premium .comcons-campo input[type="number"],
+.comcons-admin-form-premium .comcons-campo input[type="datetime-local"],
+.comcons-admin-form-premium .comcons-campo select,
+.comcons-admin-form-premium .comcons-campo textarea {
+    padding: 8px 10px;
+    border-radius: 10px;
+    border-color: var(--color-border-soft, var(--color-gray-200));
+    background: var(--color-gray-50);
+    font-size: 13px;
+    font-weight: 400;
+    transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.comcons-admin-form-premium .comcons-campo input:focus,
+.comcons-admin-form-premium .comcons-campo select:focus,
+.comcons-admin-form-premium .comcons-campo textarea:focus {
+    outline: none;
+    background: var(--color-bg);
+    border-color: var(--color-ink);
+    box-shadow: 0 0 0 3px rgba(128, 128, 128, 0.12);
+}
+
+.comcons-admin-form-premium .comcons-campo textarea {
+    min-height: 76px;
+    line-height: 1.45;
+}
+
+.comcons-campo-ancho {
+    grid-column: 1 / -1;
+}
+
+.comcons-form-grid-portada {
+    grid-template-columns: minmax(150px, 200px) minmax(0, 1fr) !important;
+    align-items: start;
+}
+
+.comcons-admin-form-premium .comcons-ayuda {
+    margin: 0;
+    font-family: 'Nunito', sans-serif;
+    font-size: 10.5px;
+    font-weight: 400;
+    line-height: 1.45;
+    color: var(--color-text-muted);
+}
+
+.comcons-check-tarjeta {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 9px 10px;
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    border-radius: 12px;
+    background: var(--color-gray-50);
+    cursor: pointer;
+    box-sizing: border-box;
+}
+
+.comcons-check-tarjeta input {
+    flex: 0 0 17px;
+    width: 17px;
+    height: 17px;
+    margin: 1px 0 0;
+    accent-color: var(--color-ink);
+}
+
+.comcons-check-tarjeta-texto {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.comcons-check-tarjeta-texto strong {
+    font-family: 'Nunito', sans-serif;
+    font-size: 11.5px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--color-ink);
+}
+
+.comcons-check-tarjeta-texto small {
+    font-family: 'Nunito', sans-serif;
+    font-size: 10px;
+    font-weight: 400;
+    line-height: 1.35;
+    color: var(--color-text-muted);
+}
+
+.comcons-campo-portada {
+    gap: 6px;
+}
+
+.comcons-admin-portada-preview {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    background: var(--color-gray-50);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.comcons-admin-portada-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.comcons-admin-portada-preview img[hidden] {
+    display: none;
+}
+
+.comcons-admin-portada-vacio {
+    font-family: 'Nunito', sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+}
+
+.comcons-admin-portada-vacio[hidden] {
+    display: none;
+}
+
+.comcons-admin-file-btn {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 0 10px;
+    border: 1px dashed var(--color-gray-300);
+    border-radius: 10px;
+    background: var(--color-bg);
+    color: var(--color-ink);
+    font-family: 'Nunito', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    overflow: hidden;
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.comcons-admin-file-btn:hover {
+    background: var(--color-gray-50);
+    border-color: var(--color-ink);
+}
+
+.comcons-admin-file-btn:focus-within {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+}
+
+.comcons-admin-file-btn input[type="file"] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.comcons-admin-form-footer {
+    padding: 12px 14px;
+    justify-content: flex-end;
+    background: color-mix(in srgb, var(--color-gray-50) 65%, var(--color-bg));
+}
+
+.comcons-admin-form-footer .comcons-btn {
+    min-height: 40px;
+    padding: 8px 16px;
+    font-size: 12.5px;
+}
+
+.comcons-admin-form-premium .comcons-form-msg {
+    margin: 10px 14px 0;
+}
+
+@media (max-width: 560px) {
+    .comcons-form-grid-portada {
+        grid-template-columns: 1fr !important;
+    }
+    .comcons-campo-portada .comcons-admin-portada-preview {
+        aspect-ratio: 16 / 8;
+    }
+    .comcons-admin-form-premium .comcons-form-grid {
+        grid-template-columns: 1fr;
+    }
+    .comcons-check-tarjeta {
+        min-height: 50px;
+    }
+}
+
+@media (max-width: 380px) {
+    .comcons-admin-form-footer .comcons-btn {
+        flex: 1;
+        min-width: 0;
+    }
+}
+
+/* ==============================================
+   FORMULARIO DE CONCURSO A PANTALLA COMPLETA (sin aire externo)
+   ============================================== */
+body.comcons-admin-en-formulario .comcons-wrap {
+    max-width: none;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+body.comcons-admin-en-formulario .comcons-admin {
+    padding: 0;
+    gap: 0;
+}
+
+body.comcons-admin-en-formulario #comcons-admin-contenido {
+    padding: 0;
+    margin: 0;
+}
+
+body.comcons-admin-en-formulario #comcons-admin-form-wrap {
+    padding: 0;
+    margin: 0;
+}
+
+body.comcons-admin-en-formulario .comcons-admin-form.comcons-admin-form-premium {
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    margin: 0;
+    width: 100%;
+}
+
+body.comcons-admin-en-formulario .comcons-admin-form-head {
+    padding: 14px 16px 12px;
+}
+
+body.comcons-admin-en-formulario .comcons-admin-form-premium .comcons-form-seccion {
+    padding-left: 16px;
+    padding-right: 16px;
+}
+
+body.comcons-admin-en-formulario .comcons-admin-form-footer {
+    padding-left: 16px;
+    padding-right: 16px;
+}
+
+body.comcons-admin-en-formulario .comcons-admin-form-premium .comcons-form-msg {
+    margin-left: 16px;
+    margin-right: 16px;
+}
+
+/* Sin aire exterior también arriba/abajo: el formulario llega hasta la barra inferior. */
+body.comcons-admin-en-formulario {
+    padding-bottom: 0 !important;
+}
+
+body.comcons-admin-en-formulario main {
+    padding-bottom: 0;
+}
+
+body.comcons-admin-en-formulario .comcons-admin-form-footer {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+}
+
+@media (min-width: 769px) {
+    body.comcons-admin-en-formulario .comcons-admin-form-footer {
+        padding-bottom: 18px;
+    }
+}
+
+/* ==============================================
+   SELECTS PERSONALIZADOS DENTRO DE COMCONS (estilo de la página)
+   ============================================== */
+.comcons-form .custom-select {
+    position: relative;
+    width: 100%;
+}
+
+.comcons-form .custom-select-trigger {
+    position: relative;
+    width: 100%;
+    min-height: 38px;
+    box-sizing: border-box;
+    padding: 8px 32px 8px 10px;
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    border-radius: 10px;
+    background: var(--color-gray-50);
+    color: var(--color-ink);
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.35;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    -webkit-tap-highlight-color: transparent;
+    transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.comcons-form .custom-select-trigger::after {
+    content: '';
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    border-right: 1.8px solid var(--color-text-muted);
+    border-bottom: 1.8px solid var(--color-text-muted);
+    transform: translateY(-65%) rotate(45deg);
+    transition: transform 0.15s ease;
+    pointer-events: none;
+}
+
+.comcons-form .custom-select-trigger[aria-expanded="true"]::after {
+    transform: translateY(-30%) rotate(-135deg);
+}
+
+.comcons-form .custom-select-trigger:focus-visible,
+.comcons-form .custom-select-trigger:focus {
+    outline: none;
+    background: var(--color-bg);
+    border-color: var(--color-ink);
+    box-shadow: 0 0 0 3px rgba(128, 128, 128, 0.12);
+}
+
+.comcons-form .custom-select-dropdown {
+    position: fixed;
+    z-index: 1400;
+    box-sizing: border-box;
+    padding: 5px;
+    max-width: calc(100vw - 24px);
+    max-height: 250px;
+    overflow-y: auto;
+    background: var(--color-bg);
+    color: var(--color-ink);
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    border-radius: 12px;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.18);
+    display: none;
+    font-family: 'Nunito', sans-serif;
+}
+
+.comcons-form .custom-select-dropdown.open {
+    display: block;
+    animation: comconsSelectAbrir 0.14s ease-out;
+}
+
+.comcons-form .custom-select-option {
+    padding: 9px 10px;
+    border-radius: 8px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--color-ink);
+    cursor: pointer;
+    transition: background 0.12s ease;
+}
+
+.comcons-form .custom-select-option:hover,
+.comcons-form .custom-select-option.resaltada {
+    background: var(--color-gray-100);
+}
+
+.comcons-form .custom-select-option.resaltada {
+    outline: 1px solid var(--color-gray-400, #bdbdbd);
+    outline-offset: -1px;
+}
+
+.comcons-form .custom-select-option[aria-selected="true"] {
+    background: color-mix(in srgb, var(--color-ink) 8%, transparent);
+    font-weight: 700;
+}
+
+@keyframes comconsSelectAbrir {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .comcons-form .custom-select-dropdown.open {
+        animation: none;
+    }
+}
+
+/* ==============================================
+   FORMULARIO CONCURSO: filas de 3 + selector de fecha/hora propio
+   ============================================== */
+.comcons-admin-form-premium .comcons-form-grid.comcons-form-grid-fechas,
+.comcons-admin-form-premium .comcons-form-grid.comcons-form-grid-numeros {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.comcons-campo-fecha input[type="hidden"] {
+    display: none;
+}
+
+.comcons-admin-fecha-btn {
+    width: 100%;
+    min-height: 44px;
+    box-sizing: border-box;
+    padding: 7px 8px;
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    border-radius: 10px;
+    background: var(--color-gray-50);
+    color: var(--color-ink);
+    font-family: 'Nunito', sans-serif;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.comcons-admin-fecha-btn.con-fecha {
+    background: var(--color-bg);
+}
+
+.comcons-admin-fecha-btn:focus-visible {
+    outline: none;
+    border-color: var(--color-ink);
+    background: var(--color-bg);
+    box-shadow: 0 0 0 3px rgba(128, 128, 128, 0.12);
+}
+
+.comcons-admin-fecha-btn-textos {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.comcons-admin-fecha-btn strong {
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.comcons-admin-fecha-btn [data-fecha-hora] {
+    font-size: 9px;
+    font-weight: 400;
+    line-height: 1.2;
+    min-height: 11px;
+    color: var(--color-text-muted);
+}
+
+.comcons-admin-fecha-btn svg {
+    flex: 0 0 15px;
+    width: 15px;
+    height: 15px;
+    color: var(--color-text-muted);
+}
+
+/* Modal / hoja inferior del calendario */
+body.comcons-fecha-modal-abierto {
+    overflow: hidden;
+}
+
+.comcons-admin-fecha-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 30000;
+    background: rgba(0, 0, 0, 0.48);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0;
+}
+
+.comcons-admin-fecha-modal {
+    width: 100%;
+    max-width: 460px;
+    max-height: 92dvh;
+    overflow-y: auto;
+    box-sizing: border-box;
+    padding: 14px 14px calc(16px + env(safe-area-inset-bottom, 0px));
+    background: var(--color-bg);
+    color: var(--color-ink);
+    border-radius: 20px 20px 0 0;
+    box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.28);
+    font-family: 'Nunito', sans-serif;
+    animation: comconsFechaSheet 0.22s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@keyframes comconsFechaSheet {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.comcons-admin-fecha-modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.comcons-admin-fecha-modal-head-textos {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.comcons-admin-fecha-modal-eyebrow {
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+}
+
+.comcons-admin-fecha-modal-head h4 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.2;
+    color: var(--color-ink);
+}
+
+.comcons-admin-fecha-cerrar {
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    border-radius: 50%;
+    background: var(--color-gray-50);
+    color: var(--color-ink);
+    font-size: 13px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.comcons-admin-fecha-cal.comcons-pago-calendario {
+    margin: 0;
+    padding: 10px;
+    border-radius: 14px;
+    background: var(--color-gray-50);
+    border-color: var(--color-border-soft, var(--color-gray-200));
+    box-shadow: none;
+    animation: none;
+}
+
+.comcons-admin-fecha-cal .comcons-cal-dia {
+    font-size: 12.5px;
+}
+
+.comcons-admin-fecha-cal-seleccion {
+    font-size: 10px;
+    font-weight: 400;
+    color: var(--color-text-muted);
+    text-align: right;
+}
+
+.comcons-admin-fecha-tiempo {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.comcons-admin-fecha-modal .comcons-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.comcons-admin-fecha-modal .comcons-campo > span {
+    font-size: 8.5px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+}
+
+.comcons-admin-fecha-modal .custom-select-trigger {
+    min-height: 42px;
+    font-size: 14px;
+}
+
+.comcons-admin-fecha-modal .custom-select-dropdown {
+    z-index: 31000;
+}
+
+.comcons-admin-fecha-footer {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.comcons-admin-fecha-footer .comcons-btn {
+    flex: 1;
+    min-height: 42px;
+    padding: 8px 12px;
+    font-size: 12.5px;
+}
+
+@media (min-width: 620px) {
+    .comcons-admin-fecha-overlay {
+        align-items: center;
+        padding: 24px;
+    }
+    .comcons-admin-fecha-modal {
+        border-radius: 20px;
+        padding-bottom: 16px;
+    }
+}
+
+@media (max-width: 560px) {
+    .comcons-admin-form-premium .comcons-form-grid.comcons-form-grid-fechas,
+    .comcons-admin-form-premium .comcons-form-grid.comcons-form-grid-numeros {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+    }
+    .comcons-admin-form-premium .comcons-form-grid-fechas .comcons-campo > span,
+    .comcons-admin-form-premium .comcons-form-grid-numeros .comcons-campo > span {
+        font-size: 8px;
+        line-height: 1.15;
+    }
+    .comcons-admin-form-premium .comcons-form-grid-numeros .comcons-campo input[type="number"] {
+        padding: 7px 6px;
+        font-size: 11.5px;
+    }
+    .comcons-admin-fecha-btn {
+        padding: 6px 6px;
+        min-height: 42px;
+        gap: 3px;
+    }
+    .comcons-admin-fecha-btn strong {
+        font-size: 9.5px;
+    }
+    .comcons-admin-fecha-btn svg {
+        flex-basis: 13px;
+        width: 13px;
+        height: 13px;
+    }
+    .comcons-admin-fecha-modal {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .comcons-admin-fecha-modal {
+        animation: none;
+    }
+}
+
+/* ==============================================
+   FILA DE OPCIONES: Preinscripción · Visible · Portada
+   ============================================== */
+.comcons-admin-form-premium .comcons-form-grid.comcons-form-grid-opciones {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    align-items: stretch;
+}
+
+.comcons-form-grid-opciones .comcons-check-tarjeta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 8px;
+    min-height: 112px;
+    box-sizing: border-box;
+}
+
+.comcons-form-grid-opciones .comcons-check-tarjeta input {
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+}
+
+.comcons-form-grid-opciones .comcons-check-tarjeta-texto {
+    gap: 2px;
+}
+
+.comcons-form-grid-opciones .comcons-check-tarjeta-texto strong {
+    font-size: 10.5px;
+    line-height: 1.2;
+}
+
+.comcons-form-grid-opciones .comcons-check-tarjeta-texto small {
+    font-size: 8.5px;
+    line-height: 1.3;
+}
+
+.comcons-opcion-portada {
+    min-width: 0;
+    min-height: 112px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px;
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    border-radius: 12px;
+    background: var(--color-gray-50);
+    box-sizing: border-box;
+}
+
+.comcons-opcion-portada-titulo {
+    font-family: 'Nunito', sans-serif;
+    font-size: 8px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+}
+
+.comcons-form-grid-opciones .comcons-admin-portada-preview {
+    flex: 1;
+    width: 100%;
+    aspect-ratio: auto;
+    min-height: 48px;
+    border-radius: 8px;
+}
+
+.comcons-form-grid-opciones .comcons-admin-file-btn {
+    min-height: 26px;
+    padding: 0 4px;
+    font-size: 9px;
+    border-radius: 8px;
+}
+
+.comcons-form-grid-opciones .comcons-admin-portada-vacio {
+    font-size: 7.5px;
+    text-align: center;
+}
+
+@media (max-width: 560px) {
+    .comcons-admin-form-premium .comcons-form-grid.comcons-form-grid-opciones {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 5px;
+    }
+    .comcons-form-grid-opciones .comcons-check-tarjeta,
+    .comcons-opcion-portada {
+        padding: 7px 6px;
+        min-height: 106px;
+    }
+    .comcons-form-grid-opciones .comcons-check-tarjeta-texto strong {
+        font-size: 9.5px;
+    }
+    .comcons-form-grid-opciones .comcons-check-tarjeta-texto small {
+        font-size: 8px;
+    }
+    .comcons-form-grid-opciones .comcons-admin-file-btn {
+        font-size: 8.5px;
+    }
+}
+
+/* ==============================================
+   OPCIÓN PORTADA COMPACTA + PREVIEW DE LA TARJETA
+   ============================================== */
+.comcons-form-grid-opciones .comcons-check-tarjeta,
+.comcons-opcion-portada {
+    min-height: 96px;
+}
+
+.comcons-opcion-portada {
+    justify-content: space-between;
+}
+
+.comcons-opcion-portada-estado {
+    flex: 1;
+    font-family: 'Nunito', sans-serif;
+    font-size: 9px;
+    font-weight: 400;
+    line-height: 1.3;
+    color: var(--color-text-muted);
+}
+
+.comcons-opcion-portada-acciones {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
+}
+
+.comcons-admin-portada-preview-btn {
+    width: 100%;
+    min-height: 24px;
+    padding: 0 4px;
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    border-radius: 8px;
+    background: var(--color-bg);
+    color: var(--color-ink);
+    font-family: 'Nunito', sans-serif;
+    font-size: 8.5px;
+    font-weight: 700;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.comcons-admin-portada-preview-btn:hover {
+    background: var(--color-gray-100);
+}
+
+.comcons-admin-portada-preview-btn.hidden {
+    display: none;
+}
+
+.comcons-admin-card-preview-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 30000;
+    background: rgba(0, 0, 0, 0.72);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    box-sizing: border-box;
+}
+
+.comcons-admin-card-preview-panel {
+    width: 100%;
+    max-width: 500px;
+    max-height: 94dvh;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.comcons-admin-card-preview-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    color: #fff;
+}
+
+.comcons-admin-card-preview-head > div {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.comcons-admin-card-preview-eyebrow {
+    font-family: 'Nunito', sans-serif;
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.65);
+}
+
+.comcons-admin-card-preview-head h4 {
+    margin: 0;
+    font-family: 'Nunito', sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.2;
+    color: #fff;
+}
+
+.comcons-admin-card-preview-cerrar {
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    font-size: 13px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.comcons-admin-card-preview {
+    width: 100%;
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+
+.comcons-admin-card-preview .comcons-hero-card {
+    height: min(590px, 76dvh) !important;
+    border-radius: 22px !important;
+    box-shadow: none !important;
+    pointer-events: none;
+}
+
+.comcons-admin-card-preview .comcons-hero-card * {
+    pointer-events: none !important;
+}
+
+.comcons-admin-card-preview .comcons-carrusel-puntos {
+    display: none !important;
+}
+
+.comcons-admin-card-preview .comcons-hero-cabecera {
+    padding: 22px 18px 0 !important;
+}
+
+.comcons-admin-card-preview .comcons-hero-titulo {
+    font-size: clamp(23px, 5.2vw, 34px) !important;
+}
+
+.comcons-admin-card-preview .comcons-hero-contenido {
+    padding: 16px 18px 16px !important;
+    gap: 8px !important;
+}
+
+body.comcons-preview-modal-abierto {
+    overflow: hidden;
+}
+
+@media (max-width: 380px) {
+    .comcons-admin-card-preview-overlay {
+        padding: 10px;
+    }
+    .comcons-admin-card-preview .comcons-hero-card {
+        height: min(560px, 74dvh) !important;
+    }
+}
+
+/* ==============================================
+   FECHAS E INSCRIPCIÓN: 9 cuadros iguales, centrados y legibles
+   ============================================== */
+.comcons-admin-form-premium .comcons-form-grid.comcons-form-grid-fechas,
+.comcons-admin-form-premium .comcons-form-grid.comcons-form-grid-numeros,
+.comcons-admin-form-premium .comcons-form-grid.comcons-form-grid-opciones {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px 8px;
+    align-items: start;
+}
+
+.comcons-admin-form-premium .comcons-form-grid-fechas .comcons-campo > span,
+.comcons-admin-form-premium .comcons-form-grid-numeros .comcons-campo > span,
+.comcons-admin-form-premium .comcons-form-grid-opciones .comcons-campo > span {
+    font-family: 'Nunito', sans-serif;
+    font-size: 9px;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Mismo alto para las 9 casillas */
+.comcons-admin-fecha-btn,
+.comcons-admin-form-premium .comcons-form-grid-numeros .comcons-campo input[type="number"],
+.comcons-opcion-tile {
+    height: 84px;
+    min-height: 84px;
+    border-radius: 12px;
+    box-sizing: border-box;
+}
+
+/* Fechas: contenido centrado y letra más grande */
+.comcons-admin-fecha-btn {
+    position: relative;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 8px 6px;
+    text-align: center;
+}
+
+.comcons-admin-fecha-btn-textos {
+    align-items: center;
+    gap: 2px;
+}
+
+.comcons-admin-fecha-btn strong {
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.comcons-admin-fecha-btn [data-fecha-hora] {
+    font-size: 10px;
+    min-height: 12px;
+}
+
+.comcons-admin-fecha-btn svg {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    flex-basis: 14px;
+    width: 14px;
+    height: 14px;
+}
+
+/* Números: centrados y más grandes */
+.comcons-admin-form-premium .comcons-form-grid-numeros .comcons-campo {
+    align-items: stretch;
+}
+
+.comcons-admin-form-premium .comcons-form-grid-numeros .comcons-campo input[type="number"] {
+    padding: 0 6px;
+    text-align: center;
+    font-size: 17px;
+    font-weight: 600;
+    border-color: var(--color-border-soft, var(--color-gray-200));
+    background: var(--color-gray-50);
+}
+
+/* Opciones: tarjetas iguales con switch centrado */
+.comcons-campo-opcion {
+    align-items: stretch;
+}
+
+.comcons-opcion-tile {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 6px;
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    background: var(--color-gray-50);
+    color: var(--color-ink);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.comcons-opcion-tile:hover {
+    background: var(--color-gray-100);
+}
+
+.comcons-opcion-tile input[type="checkbox"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.comcons-opcion-tile {
+    position: relative;
+}
+
+.comcons-switch {
+    position: relative;
+    display: inline-block;
+    width: 44px;
+    height: 25px;
+    border-radius: 999px;
+    background: var(--color-gray-300, #c9c9c9);
+    transition: background 0.18s ease;
+    flex-shrink: 0;
+}
+
+.comcons-switch::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    transition: transform 0.18s ease;
+}
+
+.comcons-opcion-tile input:checked + .comcons-switch {
+    background: var(--color-ink);
+}
+
+.comcons-opcion-tile input:checked + .comcons-switch::after {
+    transform: translateX(19px);
+}
+
+.comcons-opcion-tile input:focus-visible + .comcons-switch {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+}
+
+.comcons-opcion-tile-estado {
+    font-family: 'Nunito', sans-serif;
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--color-ink);
+    text-align: center;
+}
+
+.comcons-opcion-tile-estado .on,
+.comcons-opcion-tile-estado .off {
+    display: none;
+}
+
+.comcons-opcion-tile input:checked ~ .comcons-opcion-tile-estado .on {
+    display: inline;
+}
+
+.comcons-opcion-tile input:not(:checked) ~ .comcons-opcion-tile-estado .off {
+    display: inline;
+}
+
+/* Portada: solo botones, centrados */
+.comcons-opcion-tile-portada {
+    cursor: default;
+    gap: 5px;
+    padding: 8px;
+}
+
+.comcons-opcion-tile-portada:hover {
+    background: var(--color-gray-50);
+}
+
+.comcons-opcion-tile-portada .comcons-admin-file-btn {
+    width: 100%;
+    min-height: 27px;
+    padding: 0 4px;
+    font-size: 9.5px;
+    border-radius: 8px;
+}
+
+.comcons-opcion-tile-portada .comcons-admin-portada-preview-btn {
+    min-height: 27px;
+    font-size: 9.5px;
+    border-radius: 8px;
+}
+
+@media (max-width: 560px) {
+    .comcons-admin-form-premium .comcons-form-grid.comcons-form-grid-fechas,
+    .comcons-admin-form-premium .comcons-form-grid.comcons-form-grid-numeros,
+    .comcons-admin-form-premium .comcons-form-grid.comcons-form-grid-opciones {
+        gap: 8px 6px;
+    }
+    .comcons-admin-form-premium .comcons-form-grid-fechas .comcons-campo > span,
+    .comcons-admin-form-premium .comcons-form-grid-numeros .comcons-campo > span,
+    .comcons-admin-form-premium .comcons-form-grid-opciones .comcons-campo > span {
+        font-size: 8.5px;
+    }
+    .comcons-admin-fecha-btn strong {
+        font-size: 11px;
+    }
+    .comcons-admin-fecha-btn [data-fecha-hora] {
+        font-size: 9.5px;
+    }
+    .comcons-admin-form-premium .comcons-form-grid-numeros .comcons-campo input[type="number"] {
+        font-size: 16px;
+    }
+    .comcons-switch {
+        width: 40px;
+        height: 23px;
+    }
+    .comcons-switch::after {
+        width: 17px;
+        height: 17px;
+    }
+    .comcons-opcion-tile input:checked + .comcons-switch::after {
+        transform: translateX(17px);
+    }
+    .comcons-opcion-tile-estado {
+        font-size: 9.5px;
+    }
+    .comcons-opcion-tile-portada .comcons-admin-file-btn,
+    .comcons-opcion-tile-portada .comcons-admin-portada-preview-btn {
+        min-height: 26px;
+        font-size: 9px;
+    }
+}
+
+/* Título, Tipo y Estado en una sola fila */
+.comcons-admin-form-premium .comcons-form-grid.comcons-form-grid-titulo {
+    grid-template-columns: 1.4fr 1fr 1fr;
+    gap: 8px;
+    align-items: end;
+}
+
+.comcons-admin-form-premium .comcons-form-grid-titulo .comcons-campo > span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.comcons-admin-form-premium .comcons-form-grid-titulo .comcons-campo input[type="text"] {
+    min-height: 38px;
+    padding: 8px 9px;
+    font-size: 13px;
+}
+
+@media (max-width: 560px) {
+    .comcons-admin-form-premium .comcons-form-grid.comcons-form-grid-titulo {
+        grid-template-columns: 1.35fr 1fr 1fr;
+        gap: 6px;
+    }
+    .comcons-admin-form-premium .comcons-form-grid-titulo .comcons-campo input[type="text"] {
+        padding: 8px 7px;
+        font-size: 12px;
+    }
+    .comcons-admin-form-premium .comcons-form-grid-titulo .custom-select-trigger {
+        min-height: 38px;
+        padding: 8px 24px 8px 8px;
+        font-size: 12px;
+    }
+}
+
+/* Título, Tipo y Estado en una sola fila */
+.comcons-admin-form-premium .comcons-form-grid.comcons-form-grid-titulo {
+    grid-template-columns: 1.4fr 1fr 1fr;
+    gap: 8px;
+    align-items: end;
+}
+
+.comcons-admin-form-premium .comcons-form-grid-titulo .comcons-campo > span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.comcons-admin-form-premium .comcons-form-grid-titulo .comcons-campo input[type="text"] {
+    min-height: 38px;
+    padding: 8px 9px;
+    font-size: 13px;
+}
+
+@media (max-width: 560px) {
+    .comcons-admin-form-premium .comcons-form-grid.comcons-form-grid-titulo {
+        grid-template-columns: 1.35fr 1fr 1fr;
+        gap: 6px;
+    }
+    .comcons-admin-form-premium .comcons-form-grid-titulo .comcons-campo input[type="text"] {
+        padding: 8px 7px;
+        font-size: 12px;
+    }
+    .comcons-admin-form-premium .comcons-form-grid-titulo .custom-select-trigger {
+        min-height: 38px;
+        padding: 8px 24px 8px 8px;
+        font-size: 12px;
+    }
+}
+
+/* ==============================================
+   FORMULARIO POR PASOS (Datos → Inscripción → Portada)
+   ============================================== */
+.comcons-form-paso[hidden] {
+    display: none;
+}
+
+.comcons-admin-pasos {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 9px 14px;
+    background: var(--color-bg);
+    border-bottom: 1px solid var(--color-border-soft, var(--color-gray-200));
+}
+
+.comcons-admin-paso {
+    min-width: 0;
+    border: none;
+    background: transparent;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 2px;
+    color: var(--color-text-muted);
+    font-family: 'Nunito', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.comcons-admin-paso-num {
+    flex: 0 0 20px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    background: var(--color-gray-50);
+    color: var(--color-text-muted);
+    font-size: 9px;
+    font-weight: 800;
+    line-height: 1;
+    transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.comcons-admin-paso-txt {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.comcons-admin-paso.activo {
+    color: var(--color-ink);
+    font-weight: 800;
+}
+
+.comcons-admin-paso.activo .comcons-admin-paso-num {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: var(--color-bg);
+}
+
+.comcons-admin-paso.hecho .comcons-admin-paso-num {
+    border-color: var(--color-ink);
+    color: var(--color-ink);
+    background: var(--color-bg);
+}
+
+.comcons-admin-paso-linea {
+    flex: 1;
+    min-width: 6px;
+    height: 1px;
+    background: var(--color-border-soft, var(--color-gray-200));
+}
+
+.comcons-admin-form-head {
+    scroll-margin-top: calc(64px + var(--status-bar-height, 24px) + 44px);
+}
+
+.comcons-form-grid-opciones.comcons-form-grid-opciones-dos {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+
+.comcons-admin-form-footer.comcons-admin-form-footer-pasos {
+    justify-content: space-between;
+    align-items: center;
+}
+
+.comcons-admin-form-footer-der {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+}
+
+.comcons-admin-form-footer-pasos .comcons-btn {
+    min-height: 40px;
+    padding: 8px 16px;
+    font-size: 12.5px;
+}
+
+@media (max-width: 560px) {
+    .comcons-admin-pasos {
+        padding: 8px 12px;
+    }
+    .comcons-admin-paso {
+        font-size: 9.5px;
+        gap: 4px;
+    }
+    .comcons-admin-paso-num {
+        flex-basis: 19px;
+        width: 19px;
+        height: 19px;
+        font-size: 8.5px;
+    }
+    .comcons-admin-form-footer-der {
+        gap: 6px;
+    }
+    .comcons-admin-form-footer-pasos .comcons-btn {
+        min-height: 38px;
+        padding: 7px 12px;
+        font-size: 11.5px;
+    }
+}
+
+@media (max-width: 380px) {
+    .comcons-admin-form-footer-pasos .comcons-btn {
+        flex: 0 0 auto;
+        padding: 7px 10px;
+        font-size: 11px;
+    }
+    .comcons-admin-form-footer-pasos #comcons-admin-cancelar-form {
+        padding: 7px 8px;
+    }
+}
+
+/* ==============================================
+   ASISTENTE DE CONCURSO ESTILO CHECKOUT DE PAGO
+   ============================================== */
+.comcons-admin-wizard-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 6px;
+    scroll-margin-top: calc(64px + var(--status-bar-height, 24px) + 44px);
+}
+
+.comcons-admin-wizard-paso {
+    flex: 1;
+    min-width: 0;
+    font-family: 'Nunito', sans-serif;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.comcons-admin-wizard-acciones {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.comcons-admin-wizard-btn {
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 50%;
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    background: var(--color-gray-50);
+    color: var(--color-ink);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 150ms ease, border-color 150ms ease, transform 120ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.comcons-admin-wizard-btn svg {
+    display: block;
+    margin: 0;
+    flex-shrink: 0;
+}
+
+.comcons-admin-wizard-btn:active {
+    transform: scale(0.92);
+}
+
+.comcons-admin-wizard-btn[hidden] {
+    display: inline-flex !important;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.comcons-admin-progreso {
+    height: 2px;
+    margin: 0 16px 14px;
+    border-radius: 999px;
+    background: var(--color-gray-200);
+    overflow: hidden;
+}
+
+.comcons-admin-progreso span {
+    display: block;
+    height: 100%;
+    width: 0;
+    border-radius: 999px;
+    background: var(--color-ink);
+    transition: width 350ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.comcons-form-paso {
+    padding: 2px 16px 16px;
+    gap: 12px;
+    border-bottom: none;
+}
+
+.comcons-admin-wizard-cabecera {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 2px;
+}
+
+.comcons-admin-wizard-titulo {
+    margin: 0;
+    font-family: 'Nunito', sans-serif;
+    font-size: 21px;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    color: var(--color-ink);
+}
+
+.comcons-admin-wizard-sub {
+    margin: 0;
+    font-family: 'Nunito', sans-serif;
+    font-size: 12.5px;
+    font-weight: 400;
+    line-height: 1.45;
+    color: var(--color-text-muted);
+}
+
+.comcons-admin-form-footer.comcons-admin-form-footer-wizard {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+    background: var(--color-bg);
+}
+
+.comcons-admin-form-footer-wizard .comcons-btn {
+    flex: 1;
+    width: 100%;
+    min-height: 54px;
+    padding: 0 20px;
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1.15;
+    text-align: center;
+}
+
+/* Anula estilos antiguos de la barra numerada */
+.comcons-admin-pasos {
+    display: none;
+}
+
+@media (max-width: 600px) {
+    .comcons-admin-wizard-top {
+        padding: calc(14px + env(safe-area-inset-top, 0px)) 14px 6px;
+        gap: 10px;
+    }
+    .comcons-admin-wizard-paso {
+        font-size: 10px;
+    }
+    .comcons-admin-progreso {
+        margin: 0 14px 14px;
+    }
+    .comcons-form-paso {
+        padding: 2px 14px 14px;
+    }
+    .comcons-admin-wizard-titulo {
+        font-size: 20px;
+    }
+    .comcons-admin-wizard-sub {
+        font-size: 12px;
+    }
+    .comcons-admin-form-footer.comcons-admin-form-footer-wizard {
+        padding-left: 14px;
+        padding-right: 14px;
+    }
+    .comcons-admin-form-footer-wizard .comcons-btn {
+        min-height: 52px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .comcons-admin-wizard-btn,
+    .comcons-admin-progreso span {
+        transition: none;
+    }
+}
+
+/* Título y Estado en una fila (sin campo Tipo visible) */
+.comcons-admin-form-premium .comcons-form-grid.comcons-form-grid-titulo {
+    grid-template-columns: 1.55fr 1fr;
+    gap: 8px;
+}
+
+.comcons-paso-portada {
+    grid-template-columns: minmax(0, 1fr) !important;
+}
+
+.comcons-paso-portada .comcons-opcion-tile-portada {
+    max-width: 100%;
+    height: 84px;
+}
+
+@media (max-width: 560px) {
+    .comcons-admin-form-premium .comcons-form-grid.comcons-form-grid-titulo {
+        grid-template-columns: 1.55fr 1fr;
+    }
+}
+
+/* ==============================================
+   WIZARD DE CONCURSO: pantalla completa, campos apilados y grandes
+   ============================================== */
+body.comcons-admin-en-formulario .comcons-admin-form.comcons-admin-form-premium {
+    min-height: calc(100dvh - 60px - var(--status-bar-height, 24px) - 40px);
+}
+
+@media (min-width: 769px) {
+    body.comcons-admin-en-formulario .comcons-admin-form.comcons-admin-form-premium {
+        min-height: calc(100dvh - 64px - var(--status-bar-height, 24px) - 40px);
+    }
+}
+
+.comcons-admin-form-premium .comcons-form-paso {
+    flex: 1 0 auto;
+}
+
+.comcons-admin-form-premium .comcons-admin-form-footer-wizard {
+    margin-top: auto;
+}
+
+/* Todos los campos del paso, uno debajo de otro a todo el ancho */
+.comcons-admin-form-premium .comcons-form-grid.comcons-form-grid-titulo,
+.comcons-admin-form-premium .comcons-form-grid.comcons-form-grid-fechas,
+.comcons-admin-form-premium .comcons-form-grid.comcons-form-grid-numeros,
+.comcons-admin-form-premium .comcons-form-grid.comcons-form-grid-opciones,
+.comcons-admin-form-premium .comcons-form-grid.comcons-form-grid-opciones-dos,
+.comcons-admin-form-premium .comcons-form-grid.comcons-paso-portada {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 12px;
+}
+
+.comcons-admin-form-premium .comcons-campo {
+    gap: 6px;
+    width: 100%;
+}
+
+.comcons-admin-form-premium .comcons-campo > span {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--color-text-muted);
+}
+
+/* Inputs y selects grandes, rectangulares */
+.comcons-admin-form-premium .comcons-campo input[type="text"],
+.comcons-admin-form-premium .comcons-campo input[type="number"],
+.comcons-admin-form-premium .comcons-campo select {
+    width: 100%;
+    height: 52px;
+    min-height: 52px;
+    box-sizing: border-box;
+    padding: 0 14px;
+    font-size: 14px;
+    font-weight: 400;
+    border-radius: 12px;
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    background: var(--color-gray-50);
+    text-align: left;
+}
+
+.comcons-admin-form-premium .comcons-campo textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    min-height: 150px;
+    font-size: 14px;
+    line-height: 1.5;
+    border-radius: 12px;
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    background: var(--color-gray-50);
+}
+
+.comcons-admin-form-premium .custom-select {
+    width: 100%;
+}
+
+.comcons-admin-form-premium .custom-select-trigger {
+    width: 100%;
+    height: 52px;
+    min-height: 52px;
+    padding: 0 40px 0 14px;
+    font-size: 14px;
+    font-weight: 400;
+    border-radius: 12px;
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    background: var(--color-gray-50);
+}
+
+.comcons-admin-form-premium .custom-select-trigger::after {
+    right: 16px;
+    width: 7px;
+    height: 7px;
+}
+
+/* Fechas: rectángulo alargado normal */
+.comcons-admin-fecha-btn {
+    width: 100%;
+    height: 52px;
+    min-height: 52px;
+    padding: 0 40px 0 14px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    border-radius: 12px;
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    background: var(--color-gray-50);
+    text-align: left;
+    position: relative;
+}
+
+.comcons-admin-fecha-btn.con-fecha {
+    background: var(--color-gray-50);
+}
+
+.comcons-admin-fecha-btn-textos {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 7px;
+    min-width: 0;
+}
+
+.comcons-admin-fecha-btn strong {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.comcons-admin-fecha-btn [data-fecha-hora] {
+    font-size: 12px;
+    min-height: 0;
+    color: var(--color-text-muted);
+}
+
+.comcons-admin-fecha-btn svg {
+    position: absolute;
+    top: 50%;
+    right: 14px;
+    transform: translateY(-50%);
+    width: 18px;
+    height: 18px;
+}
+
+/* Números */
+.comcons-admin-form-premium .comcons-form-grid-numeros .comcons-campo input[type="number"] {
+    height: 52px;
+    min-height: 52px;
+    padding: 0 14px;
+    font-size: 15px;
+    font-weight: 500;
+    text-align: left;
+}
+
+/* Switches: filas alargadas con estado a la izquierda y switch a la derecha */
+.comcons-opcion-tile {
+    width: 100%;
+    height: 56px;
+    min-height: 56px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 0 14px;
+    border-radius: 12px;
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    background: var(--color-gray-50);
+}
+
+.comcons-opcion-tile-estado {
+    order: 1;
+    margin-right: auto;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: left;
+}
+
+.comcons-switch {
+    order: 2;
+    width: 46px;
+    height: 26px;
+}
+
+.comcons-switch::after {
+    width: 20px;
+    height: 20px;
+}
+
+.comcons-opcion-tile input:checked + .comcons-switch::after {
+    transform: translateX(20px);
+}
+
+/* Portada: botones grandes apilados */
+.comcons-opcion-tile-portada {
+    height: auto;
+    min-height: 0;
+    max-width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 9px;
+    padding: 0;
+    border: none;
+    background: transparent;
+}
+
+.comcons-opcion-tile-portada:hover {
+    background: transparent;
+}
+
+.comcons-opcion-tile-portada .comcons-admin-file-btn,
+.comcons-opcion-tile-portada .comcons-admin-portada-preview-btn {
+    width: 100%;
+    height: 52px;
+    min-height: 52px;
+    font-size: 13.5px;
+    font-weight: 600;
+    border-radius: 12px;
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    background: var(--color-gray-50);
+}
+
+.comcons-opcion-tile-portada .comcons-admin-file-btn {
+    border-style: solid;
+}
+
+.comcons-opcion-tile-portada .comcons-admin-portada-preview-btn {
+    background: var(--color-bg);
+}
+
+/* Textareas y campos más cómodos */
+.comcons-form-paso[data-paso="2"] .comcons-campo textarea,
+.comcons-form-paso[data-paso="3"] .comcons-campo textarea,
+.comcons-form-paso[data-paso="7"] .comcons-campo textarea {
+    min-height: 220px;
+}
+
+@media (max-width: 560px) {
+    .comcons-admin-form-premium .comcons-form-grid.comcons-form-grid-titulo,
+    .comcons-admin-form-premium .comcons-form-grid.comcons-form-grid-fechas,
+    .comcons-admin-form-premium .comcons-form-grid.comcons-form-grid-numeros,
+    .comcons-admin-form-premium .comcons-form-grid.comcons-form-grid-opciones,
+    .comcons-admin-form-premium .comcons-form-grid.comcons-form-grid-opciones-dos {
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 11px;
+    }
+    .comcons-admin-form-premium .comcons-campo input[type="text"],
+    .comcons-admin-form-premium .comcons-campo input[type="number"],
+    .comcons-admin-form-premium .custom-select-trigger,
+    .comcons-admin-fecha-btn,
+    .comcons-admin-form-premium .comcons-form-grid-numeros .comcons-campo input[type="number"] {
+        height: 50px;
+        min-height: 50px;
+        font-size: 14px;
+    }
+    .comcons-admin-fecha-btn strong {
+        font-size: 13.5px;
+    }
+    .comcons-admin-fecha-btn [data-fecha-hora] {
+        font-size: 11.5px;
+    }
+    .comcons-opcion-tile-portada .comcons-admin-file-btn,
+    .comcons-opcion-tile-portada .comcons-admin-portada-preview-btn {
+        height: 50px;
+        min-height: 50px;
+        font-size: 13px;
+    }
+}
+
+/* Asegurar que en el paso Portada los botones sean rectángulos grandes apilados */
+.comcons-form-paso[data-paso="6"] .comcons-paso-portada .comcons-opcion-tile-portada,
+.comcons-form-paso[data-paso="6"] .comcons-opcion-tile-portada {
+    height: auto;
+    min-height: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 9px;
+}
+
+/* Paso 5: Precio ancho completo; % y Mínimo en una fila; switches en una fila */
+.comcons-form-paso[data-paso="5"] .comcons-form-grid.comcons-form-grid-numeros {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px 9px;
+}
+
+.comcons-form-paso[data-paso="5"] .comcons-form-grid-numeros .comcons-campo-ancho {
+    grid-column: 1 / -1;
+}
+
+.comcons-form-paso[data-paso="5"] .comcons-form-grid.comcons-form-grid-opciones-dos {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 9px;
+}
+
+.comcons-form-paso[data-paso="5"] .comcons-opcion-tile {
+    padding: 0 10px;
+    gap: 6px;
+}
+
+.comcons-form-paso[data-paso="5"] .comcons-opcion-tile-estado {
+    font-size: 12px;
+}
+
+.comcons-form-paso[data-paso="5"] .comcons-switch {
+    width: 42px;
+    height: 24px;
+}
+
+.comcons-form-paso[data-paso="5"] .comcons-switch::after {
+    width: 18px;
+    height: 18px;
+}
+
+.comcons-form-paso[data-paso="5"] .comcons-opcion-tile input:checked + .comcons-switch::after {
+    transform: translateX(18px);
+}
+
+/* Los botones ocultos del pie no deben verse nunca */
+.comcons-admin-form-footer-wizard .comcons-btn.hidden,
+.comcons-admin-form-footer-wizard .comcons-btn[hidden] {
+    display: none !important;
+}
+
+/* ==============================================
+   PORTADA: tarjeta animada tipo comprobante dentro del paso 6
+   ============================================== */
+.comcons-form-paso[data-paso="6"] .comcons-admin-portada-card {
+    width: 100%;
+    margin: 0;
+}
+
+.comcons-form-paso[data-paso="6"] .comcons-pago-archivo-acciones {
+    margin-top: 0;
+}
+
+/* Notificaciones del formulario de concurso: mismas que el checkout, arriba del pie */
+body.comcons-admin-en-formulario .notification-container {
+    position: fixed !important;
+    top: auto !important;
+    bottom: calc(150px + env(safe-area-inset-bottom, 0px)) !important;
+    right: 12px !important;
+    left: 12px !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+}
+
+body.comcons-admin-en-formulario .notification {
+    min-width: 0;
+    width: 100%;
+    max-width: none;
+    margin-left: 0;
+}
+
+@media (min-width: 769px) {
+    body.comcons-admin-en-formulario .notification-container {
+        bottom: calc(100px + env(safe-area-inset-bottom, 0px)) !important;
+        right: 20px !important;
+        left: 20px !important;
+        align-items: flex-end !important;
+    }
+    body.comcons-admin-en-formulario .notification {
+        max-width: 420px;
+        margin-left: auto;
+    }
+}
