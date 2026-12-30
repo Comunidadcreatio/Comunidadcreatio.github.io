@@ -1410,6 +1410,7 @@ function mostrarAvisoAdmin(cont, texto, tipo) {
 
 function renderAdmin() {
     document.body.classList.remove('comcons-admin-en-formulario');
+    document.body.classList.remove('comcons-admin-concursos');
     cancelarPreloaderComcons();
     pintarTabsAdmin();
     marcarModoCarruselComcons(false);
@@ -1465,9 +1466,24 @@ function iconoAdminAccion(tipo) {
     }
 }
 
-function botonAccionAdmin(icono, textoHtml, attrs, extra, titulo) {
+function botonAccionAdmin(icono, textoHtml, attrs, extra, titulo, ayuda) {
     const tituloPlano = titulo || textoHtml.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
-    return `<button type="button" class="comcons-btn comcons-btn-pequeno ${extra || ''}" ${attrs} title="${escapeHtml(tituloPlano)}"><span class="comcons-admin-accion-icono" aria-hidden="true">${iconoAdminAccion(icono)}</span><span class="comcons-admin-accion-texto">${textoHtml}</span></button>`;
+    const etiqueta = textoHtml.replace(/<[^>]*>/g, '').trim();
+    return `<div class="comcons-admin-dock-item">
+        <button type="button" class="comcons-btn comcons-btn-pequeno comcons-admin-dock-btn ${extra || ''}" ${attrs} title="${escapeHtml(tituloPlano)}" aria-label="${escapeHtml(tituloPlano)}" data-ayuda-titulo="${escapeHtml(tituloPlano)}" data-ayuda="${escapeHtml(ayuda || etiqueta)}"><span class="comcons-admin-accion-icono" aria-hidden="true">${iconoAdminAccion(icono)}</span><span class="comcons-admin-accion-texto">${textoHtml}</span></button>
+    </div>`;
+}
+
+function formatearFechaHoraCompacta(valor) {
+    if (!valor) return '—';
+    const d = new Date(valor);
+    if (isNaN(d.getTime())) return String(valor);
+    const meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+    let h = d.getHours();
+    const sufijo = h >= 12 ? 'p. m.' : 'a. m.';
+    h = h % 12 || 12;
+    const min = String(d.getMinutes()).padStart(2, '0');
+    return d.getDate() + ' ' + meses[d.getMonth()] + ' ' + String(d.getFullYear()).slice(-2) + ' · ' + h + ':' + min + ' ' + sufijo;
 }
 
 function datoInscripcionHTML(etiqueta, valor, claseExtra) {
@@ -1487,6 +1503,84 @@ function grupoInscripcion(i) {
     if (pe === 'rechazado' || es === 'rechazada') return 'rechazados';
     if (pe === 'verificado' || ['pago_confirmado', 'completa', 'finalista', 'ganadora'].includes(es)) return 'verificados';
     return 'pendientes';
+}
+
+let adminComprobanteKeyHandler = null;
+
+function cerrarVisorComprobanteAdmin() {
+    const overlay = document.getElementById('comcons-admin-comprobante-overlay');
+    if (overlay) overlay.remove();
+    if (adminComprobanteKeyHandler) {
+        document.removeEventListener('keydown', adminComprobanteKeyHandler);
+        adminComprobanteKeyHandler = null;
+    }
+}
+
+function abrirVisorComprobanteAdmin(url, titulo) {
+    if (!url) return;
+    cerrarVisorComprobanteAdmin();
+    const t = titulo || 'Comprobante de pago';
+    const overlay = document.createElement('div');
+    overlay.id = 'comcons-admin-comprobante-overlay';
+    overlay.className = 'comcons-admin-comprobante-overlay';
+    overlay.innerHTML = `
+        <div class="comcons-admin-comprobante-visor" role="dialog" aria-modal="true" aria-label="${escapeHtml(t)}">
+            <div class="comcons-admin-comprobante-head">
+                <span>${escapeHtml(t)}</span>
+                <button type="button" class="comcons-admin-comprobante-cerrar" data-comprobante-cerrar aria-label="Cerrar visor">✕</button>
+            </div>
+            <div class="comcons-admin-comprobante-img-wrap">
+                <img src="${escapeHtml(String(url))}" alt="${escapeHtml(t)}" loading="eager" decoding="async">
+            </div>
+        </div>`;
+    document.body.appendChild(overlay);
+    overlay.addEventListener('click', (ev) => {
+        if (ev.target === overlay || (ev.target instanceof Element && ev.target.closest('[data-comprobante-cerrar]'))) {
+            cerrarVisorComprobanteAdmin();
+        }
+    });
+    adminComprobanteKeyHandler = (ev) => {
+        if (ev.key === 'Escape') {
+            ev.preventDefault();
+            cerrarVisorComprobanteAdmin();
+        }
+    };
+    document.addEventListener('keydown', adminComprobanteKeyHandler);
+}
+
+function htmlComprobanteAdmin(url, titulo) {
+    if (!url) return '';
+    const t = titulo || 'Comprobante de pago';
+    return `<div class="comcons-insc-comprobante">
+        <span class="comcons-insc-seccion-titulo">${escapeHtml(t)}</span>
+        <div class="comcons-insc-comprobante-fila">
+            <button type="button" class="comcons-insc-comprobante-mini" data-admin-ver-comprobante data-url="${escapeHtml(String(url))}" data-titulo="${escapeHtml(t)}" aria-label="Ver ${escapeHtml(t.toLowerCase())} en grande">
+                <img src="${escapeHtml(imgUrl(url, 300))}" alt="${escapeHtml(t)}" loading="lazy" decoding="async">
+            </button>
+            <button type="button" class="comcons-insc-comprobante-btn" data-admin-ver-comprobante data-url="${escapeHtml(String(url))}" data-titulo="${escapeHtml(t)}" aria-label="Ver ${escapeHtml(t.toLowerCase())} en grande" title="Ver en grande">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.2-3.2"></path><path d="M11 8v6M8 11h6"></path></svg>
+            </button>
+        </div>
+    </div>`;
+}
+
+function htmlCeldaComprobanteAdmin(url, titulo, claseExtra) {
+    if (!url) return '';
+    const t = titulo || 'Comprobante';
+    const urlEsc = escapeHtml(String(url));
+    const tituloEsc = escapeHtml(t);
+    const aria = escapeHtml(t.toLowerCase());
+    return `<div class="comcons-insc-dato comcons-insc-dato-comprobante${claseExtra ? ' ' + claseExtra : ''}">
+        <div class="comcons-insc-comprobante-celda">
+            <button type="button" class="comcons-insc-comprobante-mini" data-admin-ver-comprobante data-url="${urlEsc}" data-titulo="${tituloEsc}" aria-label="Ver ${aria} en grande">
+                <img src="${escapeHtml(imgUrl(url, 300))}" alt="${escapeHtml(t)}" loading="lazy" decoding="async">
+                <span class="comcons-insc-comprobante-capa" aria-hidden="true">Comprobante</span>
+            </button>
+            <button type="button" class="comcons-insc-comprobante-zoom" data-admin-ver-comprobante data-url="${urlEsc}" data-titulo="${tituloEsc}" aria-label="Ver ${aria} en grande" title="Ver en grande">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.2-3.2"></path><path d="M11 8v6M8 11h6"></path></svg>
+            </button>
+        </div>
+    </div>`;
 }
 
 function htmlInscripcionAcordeon(i, concursoId) {
@@ -1509,33 +1603,47 @@ function htmlInscripcionAcordeon(i, concursoId) {
         datoInscripcionHTML('Ciudad', i.ciudad ? escapeHtml(i.ciudad) : '')
     ].filter(Boolean).join('');
 
-    const datosInsc = [
-        datoInscripcionHTML('Estado', escapeHtml(estadoInscripcionEtiqueta(i.estado))),
-        datoInscripcionHTML('Fecha de inscripción', i.created_at ? escapeHtml(formatearFechaHora(i.created_at)) : ''),
-        datoInscripcionHTML('Pago confirmado', i.fecha_pago_confirmado ? escapeHtml(formatearFechaHora(i.fecha_pago_confirmado)) : ''),
-        datoInscripcionHTML('Obra enviada', i.fecha_obra_enviada ? escapeHtml(formatearFechaHora(i.fecha_obra_enviada)) : '')
+    const filaInscripcion = [
+        datoInscripcionHTML('Estado', escapeHtml(estadoInscripcionEtiqueta(i.estado).split(' · ')[0])),
+        datoInscripcionHTML('Fecha de inscripción', i.created_at ? escapeHtml(formatearFechaHoraCompacta(i.created_at)) : ''),
+        datoInscripcionHTML('Pago confirmado', i.fecha_pago_confirmado ? escapeHtml(formatearFechaHoraCompacta(i.fecha_pago_confirmado)) : '')
     ].filter(Boolean).join('');
+    const datosInscResto = [
+        datoInscripcionHTML('Obra enviada', i.fecha_obra_enviada ? escapeHtml(formatearFechaHoraCompacta(i.fecha_obra_enviada)) : '')
+    ].filter(Boolean).join('');
+    const datosInsc = (filaInscripcion ? `<div class="comcons-insc-dato-par comcons-insc-dato-par-tres">${filaInscripcion}</div>` : '') + datosInscResto;
 
     const hayPago = !!(i.pago_id || i.metodo || i.pago_estado || i.referencia || i.comprobante_url);
-    const datosPago = hayPago ? [
-        datoInscripcionHTML('Estado del pago', i.pago_estado ? escapeHtml(pagoEstadoEtiqueta(i.pago_estado)) : ''),
-        datoInscripcionHTML('Método', i.metodo ? escapeHtml(metodoEtiqueta(i.metodo)) : ''),
-        datoInscripcionHTML('Referencia', i.referencia ? escapeHtml(i.referencia) : ''),
-        datoInscripcionHTML('Monto enviado', i.monto_recibido ? escapeHtml(String(i.monto_recibido) + (i.moneda ? ' ' + i.moneda : '')) : ''),
-        datoInscripcionHTML('Fecha del pago', i.fecha_pago_real ? escapeHtml(formatearFechaCorta(String(i.fecha_pago_real).slice(0, 10))) : ''),
-        datoInscripcionHTML('Tasa', i.tasa_cambio ? escapeHtml(String(i.tasa_cambio) + ' Bs/USD') : ''),
-        datoInscripcionHTML('Monto USD', i.monto_usd_centavos != null ? escapeHtml(formatearUSD(i.monto_usd_centavos)) : ''),
-        datoInscripcionHTML('Al pozo', i.parte_pozo_centavos != null ? escapeHtml(formatearUSD(i.parte_pozo_centavos)) : ''),
-        datoInscripcionHTML('A la plataforma', i.parte_plataforma_centavos != null ? escapeHtml(formatearUSD(i.parte_plataforma_centavos)) : ''),
-        datoInscripcionHTML('Banco origen', i.banco_origen ? escapeHtml(i.banco_origen) : ''),
-        datoInscripcionHTML('Teléfono origen', i.telefono_origen ? escapeHtml(i.telefono_origen) : ''),
-        datoInscripcionHTML('Cuenta origen', i.cuenta_origen ? escapeHtml(i.cuenta_origen) : ''),
-        datoInscripcionHTML('Enviado', i.pago_creado_en ? escapeHtml(formatearFechaHora(i.pago_creado_en)) : ''),
-        datoInscripcionHTML('Revisado', i.verificado_en ? escapeHtml(formatearFechaHora(i.verificado_en)) : ''),
-        datoInscripcionHTML('Reembolsado', i.reembolsado_en ? escapeHtml(formatearFechaHora(i.reembolsado_en)) : ''),
-        datoInscripcionHTML('Referencia reembolso', i.reembolso_referencia ? escapeHtml(i.reembolso_referencia) : ''),
-        datoInscripcionHTML('Monto a reembolsar', i.pago_estado === 'reembolso_pendiente' && i.monto_usd_centavos != null ? escapeHtml(formatearUSD(i.monto_usd_centavos)) : '')
-    ].filter(Boolean).join('') : '';
+    let datosPago = '';
+    if (hayPago) {
+        const filaPrincipal = [
+            datoInscripcionHTML('Estado del pago', i.pago_estado ? escapeHtml(pagoEstadoEtiqueta(i.pago_estado)) : ''),
+            datoInscripcionHTML('Método', i.metodo ? escapeHtml(metodoEtiqueta(i.metodo)) : ''),
+            datoInscripcionHTML('Referencia', i.referencia ? escapeHtml(i.referencia) : '')
+        ].filter(Boolean).join('');
+        const esReembolso = i.pago_estado === 'reembolso_pendiente' || i.pago_estado === 'reembolsado' || i.estado === 'reembolsada' || !!i.reembolsado_en;
+        const resto = [
+            datoInscripcionHTML('Monto enviado', i.monto_recibido ? escapeHtml(String(i.monto_recibido) + (i.moneda ? ' ' + i.moneda : '')) : ''),
+            datoInscripcionHTML('Fecha del pago', i.fecha_pago_real ? escapeHtml(formatearFechaCorta(String(i.fecha_pago_real).slice(0, 10))) : (i.metodo ? 'Sin fecha' : '')),
+            datoInscripcionHTML('Tasa', i.tasa_cambio ? escapeHtml(String(i.tasa_cambio) + ' Bs/USD') : ''),
+            datoInscripcionHTML('Monto USD', i.monto_usd_centavos != null ? escapeHtml(formatearUSD(i.monto_usd_centavos)) : ''),
+            datoInscripcionHTML('Al pozo', i.parte_pozo_centavos != null ? escapeHtml(formatearUSD(i.parte_pozo_centavos)) : ''),
+            datoInscripcionHTML('A la plataforma', i.parte_plataforma_centavos != null ? escapeHtml(formatearUSD(i.parte_plataforma_centavos)) : ''),
+            datoInscripcionHTML('Banco origen', i.banco_origen ? escapeHtml(i.banco_origen) : ''),
+            datoInscripcionHTML('Teléfono origen', i.telefono_origen ? escapeHtml(i.telefono_origen) : ''),
+            datoInscripcionHTML('Cuenta origen', i.cuenta_origen ? escapeHtml(i.cuenta_origen) : ''),
+            datoInscripcionHTML('Enviado', i.pago_creado_en ? escapeHtml(formatearFechaHoraCompacta(i.pago_creado_en)) : ''),
+            datoInscripcionHTML('Revisado', i.verificado_en ? escapeHtml(formatearFechaHoraCompacta(i.verificado_en)) : ''),
+            datoInscripcionHTML('Reembolsado', i.reembolsado_en ? escapeHtml(formatearFechaHoraCompacta(i.reembolsado_en)) : ''),
+            esReembolso ? datoInscripcionHTML('Referencia reembolso', i.reembolso_referencia ? escapeHtml(i.reembolso_referencia) : 'Sin referencia') : '',
+            datoInscripcionHTML('Monto a reembolsar', i.pago_estado === 'reembolso_pendiente' && i.monto_usd_centavos != null ? escapeHtml(formatearUSD(i.monto_usd_centavos)) : '')
+        ].filter(Boolean);
+        if (i.comprobante_url) {
+            const anchoCompleto = resto.length % 2 === 0;
+            resto.push(htmlCeldaComprobanteAdmin(i.comprobante_url, 'Comprobante de pago', anchoCompleto ? 'comcons-insc-dato-comprobante-ancho' : ''));
+        }
+        datosPago = `<div class="comcons-insc-dato-par comcons-insc-dato-par-tres">${filaPrincipal}</div>${resto.join('')}`;
+    }
 
     const motivo = i.motivo_rechazo || i.pago_motivo_rechazo;
     const obra = i.obra_titulo ? `<div class="comcons-insc-obra">
@@ -1545,13 +1653,6 @@ function htmlInscripcionAcordeon(i, concursoId) {
             <strong>${escapeHtml(i.obra_titulo)}</strong>
             ${i.obra_status ? `<span class="comcons-insc-obra-estado">${escapeHtml(i.obra_status)}</span>` : ''}
         </div>
-    </div>` : '';
-    const comprobante = i.comprobante_url ? `<div class="comcons-insc-comprobante">
-        <span class="comcons-insc-seccion-titulo">Comprobante de pago</span>
-        <a class="comcons-insc-comprobante-img" href="${escapeHtml(String(i.comprobante_url))}" target="_blank" rel="noopener">
-            <img src="${escapeHtml(imgUrl(i.comprobante_url, 300))}" alt="Comprobante de pago" loading="lazy">
-        </a>
-        <a class="comcons-insc-comprobante-link" href="${escapeHtml(String(i.comprobante_url))}" target="_blank" rel="noopener">Abrir comprobante</a>
     </div>` : '';
 
     const botones = [];
@@ -1588,7 +1689,6 @@ function htmlInscripcionAcordeon(i, concursoId) {
                 </div>` : ''}
                 ${motivo ? `<div class="comcons-aviso error">Motivo del rechazo: ${escapeHtml(motivo)}</div>` : ''}
                 ${obra}
-                ${comprobante}
                 ${botones.length ? `<div class="comcons-insc-acciones">${botones.join('')}</div>` : ''}
             </div>
         </div>`;
@@ -1615,10 +1715,10 @@ async function cargarInscripcionesAcordeon(concursoId, cont) {
         return;
     }
     const grupos = [
-        { id: 'verificados', titulo: 'Verificados', items: [] },
-        { id: 'pendientes', titulo: 'Por verificar', items: [] },
-        { id: 'rechazados', titulo: 'Rechazados', items: [] },
-        { id: 'reembolsos', titulo: 'Reembolsos', items: [] }
+        { id: 'verificados', titulo: 'Participantes verificados', items: [] },
+        { id: 'pendientes', titulo: 'Participantes por verificar', items: [] },
+        { id: 'rechazados', titulo: 'Participantes rechazados', items: [] },
+        { id: 'reembolsos', titulo: 'Reembolsos de participantes', items: [] }
     ];
     const porId = {};
     grupos.forEach((g) => { porId[g.id] = g; });
@@ -1746,20 +1846,16 @@ function htmlDonacionAcordeon(d, concursoId) {
         datoInscripcionHTML('Banco origen', d.banco_origen ? escapeHtml(d.banco_origen) : ''),
         datoInscripcionHTML('Teléfono origen', d.telefono_origen ? escapeHtml(d.telefono_origen) : ''),
         datoInscripcionHTML('Cuenta origen', d.cuenta_origen ? escapeHtml(d.cuenta_origen) : ''),
-        datoInscripcionHTML('Enviado', d.created_at ? escapeHtml(formatearFechaHora(d.created_at)) : ''),
-        datoInscripcionHTML('Revisado', d.verificado_en ? escapeHtml(formatearFechaHora(d.verificado_en)) : ''),
-        datoInscripcionHTML('Reembolsado', d.reembolsado_en ? escapeHtml(formatearFechaHora(d.reembolsado_en)) : ''),
-        datoInscripcionHTML('Referencia reembolso', d.reembolso_referencia ? escapeHtml(d.reembolso_referencia) : ''),
-        datoInscripcionHTML('Bases aceptadas', d.bases_version ? 'Versión ' + escapeHtml(String(d.bases_version)) + (d.bases_aceptadas_en ? ' · ' + escapeHtml(formatearFechaHora(d.bases_aceptadas_en)) : '') : '')
+        datoInscripcionHTML('Enviado', d.created_at ? escapeHtml(formatearFechaHoraCompacta(d.created_at)) : ''),
+        datoInscripcionHTML('Revisado', d.verificado_en ? escapeHtml(formatearFechaHoraCompacta(d.verificado_en)) : ''),
+        datoInscripcionHTML('Reembolsado', d.reembolsado_en ? escapeHtml(formatearFechaHoraCompacta(d.reembolsado_en)) : ''),
+        datoInscripcionHTML('Referencia reembolso', d.reembolso_referencia ? escapeHtml(d.reembolso_referencia) : '')
     ].filter(Boolean).join('');
+    const datosAporteHTML = datosAporte + (d.bases_version ? `<div class="comcons-insc-dato-par">${
+        datoInscripcionHTML('Bases aceptadas', 'v' + escapeHtml(String(d.bases_version)) + (d.bases_aceptadas_en ? ' · ' + escapeHtml(formatearFechaHoraCompacta(d.bases_aceptadas_en)) : ''))
+    }${htmlCeldaComprobanteAdmin(d.comprobante_url, 'Comprobante')}</div>` : '');
 
-    const comprobante = d.comprobante_url ? `<div class="comcons-insc-comprobante">
-        <span class="comcons-insc-seccion-titulo">Comprobante del aporte</span>
-        <a class="comcons-insc-comprobante-img" href="${escapeHtml(String(d.comprobante_url))}" target="_blank" rel="noopener">
-            <img src="${escapeHtml(imgUrl(d.comprobante_url, 300))}" alt="Comprobante de aporte" loading="lazy">
-        </a>
-        <a class="comcons-insc-comprobante-link" href="${escapeHtml(String(d.comprobante_url))}" target="_blank" rel="noopener">Abrir comprobante</a>
-    </div>` : '';
+    const comprobante = d.bases_version ? '' : htmlComprobanteAdmin(d.comprobante_url, 'Comprobante del aporte');
 
     const botones = [];
     if (d.estado === 'pendiente') {
@@ -1789,7 +1885,7 @@ function htmlDonacionAcordeon(d, concursoId) {
                 </div>
                 <div class="comcons-insc-seccion">
                     <span class="comcons-insc-seccion-titulo">Aporte al pozo</span>
-                    <div class="comcons-insc-datos">${datosAporte}</div>
+                    <div class="comcons-insc-datos">${datosAporteHTML}</div>
                 </div>
                 ${d.motivo_rechazo ? `<div class="comcons-aviso error">Motivo del rechazo: ${escapeHtml(d.motivo_rechazo)}</div>` : ''}
                 ${comprobante}
@@ -1830,7 +1926,7 @@ async function cargarDonacionesAcordeon(concursoId, cont) {
         const g = grupoDonacion(d);
         (porId[g] || porId.pendientes).items.push(d);
     });
-    let html = '<div class="comcons-admin-donaciones-titulo"><span>Aportes al pozo</span><strong>' + donaciones.length + '</strong></div>';
+    let html = '';
     grupos.forEach((g) => {
         if (!g.items.length) return;
         html += `<div class="comcons-insc-grupo grupo-${g.id}">
@@ -1914,146 +2010,94 @@ async function cargarDonacionesAcordeon(concursoId, cont) {
     });
 }
 
-function pintarAdminConcursos(cont) {
-    document.body.classList.remove('comcons-admin-en-formulario');
-    const lista = adminConcursosCache || [];
-    let html = adminAviso ? `<div class="comcons-aviso ${adminAviso.tipo || 'exito'}">${escapeHtml(adminAviso.texto)}</div>` : '';
-    adminAviso = null;
-    html += `
-        <div id="comcons-admin-form-wrap"></div>
-        <button type="button" class="comcons-admin-fab" id="comcons-admin-nuevo" aria-label="Crear concurso" title="Crear concurso">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
-        </button>`;
-    html += '<div id="comcons-admin-lista-wrap">';
-    if (!lista.length) {
-        html += '<div class="comcons-vacio">Aún no hay concursos. Crea el primero con el botón +.</div>';
-    } else {
-        html += '<div class="comcons-admin-lista">' + lista.map((c) => {
-            const acciones = [];
-            if (c.estado !== 'cancelado') {
-                acciones.push(botonAccionAdmin('editar', 'Editar', `data-admin-editar="${c.id}"`, 'comcons-btn-secundario'));
-            }
-            if (c.estado === 'borrador') acciones.push(botonAccionAdmin('publicar', 'Publicar', `data-admin-estado="${c.id}" data-estado="publicado"`, 'comcons-btn-acento'));
-            if (c.estado === 'publicado') acciones.push(botonAccionAdmin('cerrar', 'Cerrar', `data-admin-estado="${c.id}" data-estado="cerrado"`, 'comcons-btn-secundario', 'Cerrar inscripciones'));
-            if (c.estado === 'cerrado') acciones.push(botonAccionAdmin('finalizar', 'Finalizar', `data-admin-estado="${c.id}" data-estado="finalizado"`, 'comcons-btn-acento'));
-            if (c.estado !== 'cancelado' && c.estado !== 'finalizado') {
-                const cancelConReembolso = Number(c.preinscritos_count || 0) > 0;
-                acciones.push(botonAccionAdmin('cancelar', 'Cancelar', `data-admin-cancelar="${c.id}"`, 'comcons-btn-peligro', cancelConReembolso ? 'Cancelar y reembolsar' : 'Cancelar concurso'));
-            }
-            if (!c.inscripciones_total) acciones.push(botonAccionAdmin('eliminar', 'Eliminar', `data-admin-eliminar="${c.id}"`, 'comcons-btn-peligro'));
-            const min = Number(c.min_participantes || 0);
-            const abierto = Number(adminConcursoAbierto) === Number(c.id);
-            const panelId = `comcons-admin-panel-${c.id}`;
-            const headId = `comcons-admin-head-${c.id}`;
-            return `
-                <div class="comcons-admin-card comcons-admin-acordeon${abierto ? ' abierto' : ''}" data-admin-card="${c.id}">
-                    <button type="button" class="comcons-admin-acordeon-head" id="${headId}" data-admin-acordeon="${c.id}" aria-expanded="${abierto}" aria-controls="${panelId}" title="${escapeHtml(c.titulo || 'Concurso')}">
-                        ${c.portada_url
-                            ? `<span class="comcons-admin-acordeon-mini" aria-hidden="true"><img src="${escapeHtml(imgUrl(c.portada_url, 144))}" alt="" loading="lazy" decoding="async"></span>`
-                            : `<span class="comcons-admin-acordeon-mini sin-portada" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8"></path><path d="M12 17v4"></path><path d="M7 4h10v5a5 5 0 0 1-10 0z"></path><path d="M7 5H4v2a3 3 0 0 0 3 3"></path><path d="M17 5h3v2a3 3 0 0 1-3 3"></path></svg></span>`}
-                        <span class="comcons-admin-acordeon-textos">
-                            <span class="comcons-admin-acordeon-titulo">${escapeHtml(c.titulo || 'Concurso')}</span>
-                            <span class="comcons-admin-acordeon-chips">
-                                <span class="comcons-chip fase-${escapeHtml(c.fase || '')}">${escapeHtml(faseEtiqueta(c.fase))}</span>
-                                <span class="comcons-chip tipo">${c.tipo === 'fisico' ? 'Físico' : 'Digital'}</span>
-                                ${c.visible ? '' : '<span class="comcons-chip fase-borrador">Oculto</span>'}
-                            </span>
-                        </span>
-                        <span class="comcons-admin-acordeon-flecha" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                        </span>
-                    </button>
-                    <div class="comcons-admin-acordeon-panel" id="${panelId}" role="region" aria-labelledby="${headId}"${abierto ? '' : ' hidden'}>
-                        <div class="comcons-admin-datos">
-                            <div class="comcons-admin-fechas">
-                                <div class="comcons-admin-fecha">
-                                    <span class="comcons-admin-dato-etiqueta">Apertura</span>
-                                    <strong class="comcons-admin-dato-valor">${escapeHtml(formatearFechaCorta(c.fecha_apertura))}</strong>
-                                    ${formatearHoraCorta(c.fecha_apertura) ? `<span class="comcons-admin-fecha-hora">${escapeHtml(formatearHoraCorta(c.fecha_apertura))}</span>` : ''}
-                                </div>
-                                <div class="comcons-admin-fecha">
-                                    <span class="comcons-admin-dato-etiqueta">Cierre</span>
-                                    <strong class="comcons-admin-dato-valor">${escapeHtml(formatearFechaCorta(c.fecha_cierre))}</strong>
-                                    ${formatearHoraCorta(c.fecha_cierre) ? `<span class="comcons-admin-fecha-hora">${escapeHtml(formatearHoraCorta(c.fecha_cierre))}</span>` : ''}
-                                </div>
-                                <div class="comcons-admin-fecha">
-                                    <span class="comcons-admin-dato-etiqueta">Resultados</span>
-                                    <strong class="comcons-admin-dato-valor">${escapeHtml(formatearFechaCorta(c.fecha_resultados))}</strong>
-                                    ${formatearHoraCorta(c.fecha_resultados) ? `<span class="comcons-admin-fecha-hora">${escapeHtml(formatearHoraCorta(c.fecha_resultados))}</span>` : ''}
-                                </div>
-                            </div>
-                            <div class="comcons-admin-dato">
-                                <span class="comcons-admin-dato-etiqueta">Pozo de premios</span>
-                                <strong class="comcons-admin-dato-valor">${escapeHtml(formatearUSD(c.pozo_centavos))}</strong>
-                            </div>
-                            <div class="comcons-admin-dato">
-                                <span class="comcons-admin-dato-etiqueta">Participantes</span>
-                                <strong class="comcons-admin-dato-valor">${Number(c.inscripciones_total || 0)} inscritos · ${Number(c.inscripciones_count || 0)} obras</strong>
-                            </div>
-                            <div class="comcons-admin-dato">
-                                <span class="comcons-admin-dato-etiqueta">Preinscripción</span>
-                                <strong class="comcons-admin-dato-valor">${c.permite_preinscripcion ? 'Sí' : 'No'}${min > 0 ? ` · ${Number(c.preinscritos_count || 0)} / ${min}` : ''}${min > 0 && !c.minimo_alcanzado ? ` <span class="comcons-admin-dato-aviso">(faltan ${Number(c.faltan_participantes || 0)})</span>` : ''}</strong>
-                            </div>
-                            <div class="comcons-admin-dato">
-                                <span class="comcons-admin-dato-etiqueta">Pagos pendientes</span>
-                                <strong class="comcons-admin-dato-valor">${Number(c.pagos_pendientes || 0)}${Number(c.reembolsos_pendientes || 0) > 0 ? ` · ${Number(c.reembolsos_pendientes)} reembolso${Number(c.reembolsos_pendientes) === 1 ? '' : 's'}` : ''}</strong>
-                            </div>
-                        </div>
-                        <div class="comcons-admin-donaciones" data-admin-donaciones="${c.id}">${abierto ? '<div class="comcons-cargando">Cargando aportes al pozo…</div>' : ''}</div>
-                        <div class="comcons-admin-inscripciones" data-admin-inscripciones="${c.id}">${abierto ? '<div class="comcons-cargando">Cargando inscripciones…</div>' : ''}</div>
-                        <div class="comcons-admin-acciones">${acciones.join('')}</div>
+function accionesAdminConcurso(c) {
+    const acciones = [];
+    if (c.estado !== 'cancelado') {
+        acciones.push(botonAccionAdmin('editar', 'Editar', `data-admin-editar="${c.id}"`, 'comcons-btn-secundario', 'Editar concurso', 'Abre el formulario para modificar el título, descripción, premios, fechas, portada, configuración de pago y bases del concurso.'));
+    }
+    if (c.estado === 'borrador') acciones.push(botonAccionAdmin('publicar', 'Publicar', `data-admin-estado="${c.id}" data-estado="publicado"`, 'comcons-btn-acento', 'Publicar concurso', 'Hace visible el concurso en la sección pública de Comcons para que los artistas puedan verlo e inscribirse.'));
+    if (c.estado === 'publicado') acciones.push(botonAccionAdmin('cerrar', 'Cerrar', `data-admin-estado="${c.id}" data-estado="cerrado"`, 'comcons-btn-secundario', 'Cerrar inscripciones', 'Cierra las inscripciones del concurso. Los artistas ya no podrán inscribirse ni enviar nuevas obras.'));
+    if (c.estado === 'cerrado') acciones.push(botonAccionAdmin('finalizar', 'Finalizar', `data-admin-estado="${c.id}" data-estado="finalizado"`, 'comcons-btn-acento', 'Finalizar concurso', 'Marca el concurso como finalizado y deja cerrado el proceso para los participantes.'));
+    if (c.estado !== 'cancelado' && c.estado !== 'finalizado') {
+        const cancelConReembolso = Number(c.preinscritos_count || 0) > 0;
+        acciones.push(botonAccionAdmin(
+            'cancelar', 'Cancelar', `data-admin-cancelar="${c.id}"`, 'comcons-btn-peligro',
+            cancelConReembolso ? 'Cancelar y reembolsar' : 'Cancelar concurso',
+            cancelConReembolso
+                ? 'Cancela el concurso. Los pagos y aportes verificados quedarán pendientes de reembolso del 100 % y el pozo se revertirá.'
+                : 'Cancela el concurso de forma permanente. Esta acción no se puede deshacer.'
+        ));
+    }
+    if (!c.inscripciones_total) {
+        acciones.push(botonAccionAdmin('eliminar', 'Eliminar', `data-admin-eliminar="${c.id}"`, 'comcons-btn-peligro', 'Eliminar concurso', 'Elimina definitivamente el concurso. Solo está disponible porque aún no tiene inscripciones.'));
+    }
+    return acciones;
+}
+
+function htmlMiniaturaAdminConcurso(c) {
+    if (c.portada_url) {
+        return `<span class="comcons-admin-slide-mini" aria-hidden="true"><img src="${escapeHtml(imgUrl(c.portada_url, 180))}" alt="" loading="lazy" decoding="async"></span>`;
+    }
+    return `<span class="comcons-admin-slide-mini sin-portada" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8"></path><path d="M12 17v4"></path><path d="M7 4h10v5a5 5 0 0 1-10 0z"></path><path d="M7 5H4v2a3 3 0 0 0 3 3"></path><path d="M17 5h3v2a3 3 0 0 1-3 3"></path></svg></span>`;
+}
+
+function construirDetalleAdminConcurso(c, cargando) {
+    if (!c) return '';
+    const min = Number(c.min_participantes || 0);
+    const panelId = `comcons-admin-panel-${c.id}`;
+    return `
+        <div class="comcons-admin-acordeon-panel" id="${panelId}" role="region" aria-label="Gestión de ${escapeHtml(c.titulo || 'Concurso')}">
+            <div class="comcons-admin-datos">
+                <div class="comcons-admin-fechas">
+                    <div class="comcons-admin-fecha">
+                        <span class="comcons-admin-dato-etiqueta">Apertura</span>
+                        <strong class="comcons-admin-dato-valor">${escapeHtml(formatearFechaCorta(c.fecha_apertura))}</strong>
+                        ${formatearHoraCorta(c.fecha_apertura) ? `<span class="comcons-admin-fecha-hora">${escapeHtml(formatearHoraCorta(c.fecha_apertura))}</span>` : ''}
                     </div>
-                </div>`;
-        }).join('') + '</div>';
-    }
-    html += '</div>';
-    cont.innerHTML = html;
+                    <div class="comcons-admin-fecha">
+                        <span class="comcons-admin-dato-etiqueta">Cierre</span>
+                        <strong class="comcons-admin-dato-valor">${escapeHtml(formatearFechaCorta(c.fecha_cierre))}</strong>
+                        ${formatearHoraCorta(c.fecha_cierre) ? `<span class="comcons-admin-fecha-hora">${escapeHtml(formatearHoraCorta(c.fecha_cierre))}</span>` : ''}
+                    </div>
+                    <div class="comcons-admin-fecha">
+                        <span class="comcons-admin-dato-etiqueta">Resultados</span>
+                        <strong class="comcons-admin-dato-valor">${escapeHtml(formatearFechaCorta(c.fecha_resultados))}</strong>
+                        ${formatearHoraCorta(c.fecha_resultados) ? `<span class="comcons-admin-fecha-hora">${escapeHtml(formatearHoraCorta(c.fecha_resultados))}</span>` : ''}
+                    </div>
+                </div>
+                <div class="comcons-admin-dato">
+                    <span class="comcons-admin-dato-etiqueta">Pozo de premios</span>
+                    <strong class="comcons-admin-dato-valor">${escapeHtml(formatearUSD(c.pozo_centavos))}</strong>
+                </div>
+                <div class="comcons-admin-dato">
+                    <span class="comcons-admin-dato-etiqueta">Participantes</span>
+                    <strong class="comcons-admin-dato-valor">${Number(c.inscripciones_total || 0)} inscritos · ${Number(c.inscripciones_count || 0)} obras</strong>
+                </div>
+                <div class="comcons-admin-dato">
+                    <span class="comcons-admin-dato-etiqueta">Preinscripción</span>
+                    <strong class="comcons-admin-dato-valor">${c.permite_preinscripcion ? 'Sí' : 'No'}${min > 0 ? ` · ${Number(c.preinscritos_count || 0)} / ${min}` : ''}${min > 0 && !c.minimo_alcanzado ? ` <span class="comcons-admin-dato-aviso">(faltan ${Number(c.faltan_participantes || 0)})</span>` : ''}</strong>
+                </div>
+                <div class="comcons-admin-dato">
+                    <span class="comcons-admin-dato-etiqueta">Pagos pendientes</span>
+                    <strong class="comcons-admin-dato-valor">${Number(c.pagos_pendientes || 0)}${Number(c.reembolsos_pendientes || 0) > 0 ? ` · ${Number(c.reembolsos_pendientes)} reembolso${Number(c.reembolsos_pendientes) === 1 ? '' : 's'}` : ''}</strong>
+                </div>
+            </div>
+            <div class="comcons-admin-donaciones" data-admin-donaciones="${c.id}">${cargando ? '<div class="comcons-cargando">Cargando aportes al pozo…</div>' : ''}</div>
+            <div class="comcons-admin-inscripciones" data-admin-inscripciones="${c.id}">${cargando ? '<div class="comcons-cargando">Cargando inscripciones…</div>' : ''}</div>
+        </div>`;
+}
 
-    // Acordeón: solo un concurso abierto a la vez.
-    cont.querySelectorAll('[data-admin-acordeon]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-            const card = btn.closest('.comcons-admin-acordeon');
-            if (!card) return;
-            const panel = card.querySelector('.comcons-admin-acordeon-panel');
-            const id = Number(btn.getAttribute('data-admin-acordeon'));
-            const abriendo = !card.classList.contains('abierto');
-            cont.querySelectorAll('.comcons-admin-acordeon.abierto').forEach((otro) => {
-                if (otro === card) return;
-                otro.classList.remove('abierto');
-                const p = otro.querySelector('.comcons-admin-acordeon-panel');
-                if (p) p.hidden = true;
-                const b = otro.querySelector('[data-admin-acordeon]');
-                if (b) b.setAttribute('aria-expanded', 'false');
-            });
-            card.classList.toggle('abierto', abriendo);
-            if (panel) panel.hidden = !abriendo;
-            btn.setAttribute('aria-expanded', String(abriendo));
-            adminConcursoAbierto = abriendo ? id : null;
-            if (abriendo) {
-                cargarDonacionesAcordeon(id, cont);
-                cargarInscripcionesAcordeon(id, cont);
-            }
-        });
-    });
-
-    if (adminConcursoAbierto) {
-        const idAbierto = Number(adminConcursoAbierto);
-        if ((adminConcursosCache || []).some((c) => Number(c.id) === idAbierto)) {
-            cargarDonacionesAcordeon(idAbierto, cont);
-            cargarInscripcionesAcordeon(idAbierto, cont);
-        }
-    }
-
-    const btnNuevo = cont.querySelector('#comcons-admin-nuevo');
-    if (btnNuevo) btnNuevo.addEventListener('click', () => pintarFormularioConcurso(cont, null));
-    cont.querySelectorAll('[data-admin-editar]').forEach((btn) => {
+function enlazarAccionesDetalleAdmin(cont) {
+    const detalle = cont && cont.querySelector('#comcons-admin-acciones-flotantes');
+    if (!detalle) return;
+    detalle.querySelectorAll('[data-admin-editar]').forEach((btn) => {
         btn.addEventListener('click', () => {
             const id = Number(btn.getAttribute('data-admin-editar'));
             const c = (adminConcursosCache || []).find((x) => Number(x.id) === id);
             pintarFormularioConcurso(cont, c || null);
         });
     });
-    cont.querySelectorAll('[data-admin-estado]').forEach((btn) => {
+    detalle.querySelectorAll('[data-admin-estado]').forEach((btn) => {
         btn.addEventListener('click', async () => {
             const id = Number(btn.getAttribute('data-admin-estado'));
             const estado = btn.getAttribute('data-estado');
@@ -2070,7 +2114,7 @@ function pintarAdminConcursos(cont) {
             }
         });
     });
-    cont.querySelectorAll('[data-admin-eliminar]').forEach((btn) => {
+    detalle.querySelectorAll('[data-admin-eliminar]').forEach((btn) => {
         btn.addEventListener('click', async () => {
             const id = Number(btn.getAttribute('data-admin-eliminar'));
             if (!window.confirm('¿Eliminar este concurso? Esta acción no se puede deshacer.')) return;
@@ -2085,7 +2129,7 @@ function pintarAdminConcursos(cont) {
             }
         });
     });
-    cont.querySelectorAll('[data-admin-cancelar]').forEach((btn) => {
+    detalle.querySelectorAll('[data-admin-cancelar]').forEach((btn) => {
         btn.addEventListener('click', async () => {
             const id = Number(btn.getAttribute('data-admin-cancelar'));
             const c = (adminConcursosCache || []).find((x) => Number(x.id) === id);
@@ -2105,6 +2149,159 @@ function pintarAdminConcursos(cont) {
             }
         });
     });
+}
+
+function pintarAdminConcursos(cont) {
+    document.body.classList.remove('comcons-admin-en-formulario');
+    document.body.classList.add('comcons-admin-concursos');
+    const lista = adminConcursosCache || [];
+    let html = adminAviso ? `<div class="comcons-aviso ${adminAviso.tipo || 'exito'}">${escapeHtml(adminAviso.texto)}</div>` : '';
+    adminAviso = null;
+    const fabDockHtml = `<div class="comcons-admin-dock-item comcons-admin-dock-item-crear">
+        <button type="button" class="comcons-admin-fab comcons-admin-dock-btn" id="comcons-admin-nuevo" aria-label="Crear concurso" title="Crear concurso" data-ayuda-titulo="Crear concurso" data-ayuda="Abre el asistente paso a paso para crear un nuevo concurso.">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
+        </button>
+    </div>`;
+    html += '<div id="comcons-admin-form-wrap"></div>';
+    html += '<div id="comcons-admin-lista-wrap">';
+    if (!lista.length) {
+        adminConcursoAbierto = null;
+        html += '<div class="comcons-vacio">Aún no hay concursos. Crea el primero con el botón +.</div>';
+        html += `<div class="comcons-admin-dock" id="comcons-admin-dock"><div class="comcons-admin-acciones-flotantes" id="comcons-admin-acciones-flotantes"></div>${fabDockHtml}</div>`;
+    } else {
+        let activeIndex = lista.findIndex((c) => Number(c.id) === Number(adminConcursoAbierto));
+        if (activeIndex < 0) activeIndex = 0;
+        adminConcursoAbierto = lista[activeIndex].id;
+        const slides = lista.map((c, idx) => `
+            <article class="comcons-admin-slide${idx === activeIndex ? ' activo' : ''}" data-admin-slide="${c.id}" data-slide-index="${idx}">
+                <button type="button" class="comcons-admin-slide-btn" data-admin-slide-btn="${idx}" aria-label="Ver concurso ${escapeHtml(c.titulo || 'Concurso')}" aria-current="${idx === activeIndex ? 'true' : 'false'}">
+                    ${htmlMiniaturaAdminConcurso(c)}
+                    <span class="comcons-admin-slide-textos">
+                        <span class="comcons-admin-acordeon-titulo">${escapeHtml(c.titulo || 'Concurso')}</span>
+                        <span class="comcons-admin-slide-chips">
+                            <span class="comcons-chip fase-${escapeHtml(c.fase || '')}">${escapeHtml(faseEtiqueta(c.fase))}</span>
+                            <span class="comcons-chip tipo">${c.tipo === 'fisico' ? 'Físico' : 'Digital'}</span>
+                            ${c.visible ? '' : '<span class="comcons-chip fase-borrador">Oculto</span>'}
+                        </span>
+                    </span>
+                    <span class="comcons-admin-slide-num" aria-hidden="true">${String(idx + 1).padStart(2, '0')}/${String(lista.length).padStart(2, '0')}</span>
+                </button>
+            </article>`).join('');
+        const puntos = lista.map((c, idx) => `<button type="button" class="comcons-admin-carrusel-punto${idx === activeIndex ? ' activo' : ''}" data-admin-carrusel-ir="${idx}" aria-label="Ir al concurso ${idx + 1}: ${escapeHtml(c.titulo || '')}" aria-current="${idx === activeIndex ? 'true' : 'false'}"></button>`).join('');
+        html += `
+            <div class="comcons-admin-carrusel-wrap">
+                <div class="comcons-admin-carrusel" id="comcons-admin-carrusel" tabindex="0" aria-label="Concursos creados. Desliza para cambiar de concurso.">
+                    <div class="comcons-admin-carrusel-track">${slides}</div>
+                </div>
+                <div class="comcons-admin-carrusel-controles">
+                    <div class="comcons-admin-carrusel-puntos" role="group" aria-label="Seleccionar concurso">${puntos}</div>
+                    <span class="comcons-admin-carrusel-contador" id="comcons-admin-carrusel-contador">${activeIndex + 1} de ${lista.length}</span>
+                </div>
+            </div>
+            <div class="comcons-admin-detalle-activo" id="comcons-admin-detalle-activo">
+                ${construirDetalleAdminConcurso(lista[activeIndex], true)}
+            </div>
+            <div class="comcons-admin-dock" id="comcons-admin-dock">
+                <div class="comcons-admin-acciones-flotantes" id="comcons-admin-acciones-flotantes">
+                    ${accionesAdminConcurso(lista[activeIndex]).join('')}
+                </div>
+                ${fabDockHtml}
+            </div>`;
+        html += '</div>';
+        cont.innerHTML = html;
+
+        const carrusel = cont.querySelector('#comcons-admin-carrusel');
+        const detalleActivo = cont.querySelector('#comcons-admin-detalle-activo');
+        const accionesFlotantes = cont.querySelector('#comcons-admin-acciones-flotantes');
+        let currentIndex = activeIndex;
+        let scrollTimer = null;
+
+        const actualizarControles = (idx) => {
+            cont.querySelectorAll('[data-admin-slide]').forEach((slide) => {
+                const activo = Number(slide.getAttribute('data-slide-index')) === idx;
+                slide.classList.toggle('activo', activo);
+                const b = slide.querySelector('[data-admin-slide-btn]');
+                if (b) b.setAttribute('aria-current', activo ? 'true' : 'false');
+            });
+            cont.querySelectorAll('[data-admin-carrusel-ir]').forEach((p) => {
+                const activo = Number(p.getAttribute('data-admin-carrusel-ir')) === idx;
+                p.classList.toggle('activo', activo);
+                p.setAttribute('aria-current', activo ? 'true' : 'false');
+            });
+            const contador = cont.querySelector('#comcons-admin-carrusel-contador');
+            if (contador) contador.textContent = (idx + 1) + ' de ' + lista.length;
+        };
+
+        const cargarDetalleActivo = (idx) => {
+            const concurso = lista[idx];
+            if (!concurso || !detalleActivo) return;
+            currentIndex = idx;
+            adminConcursoAbierto = concurso.id;
+            actualizarControles(idx);
+            detalleActivo.innerHTML = construirDetalleAdminConcurso(concurso, true);
+            if (accionesFlotantes) accionesFlotantes.innerHTML = accionesAdminConcurso(concurso).join('');
+            enlazarAccionesDetalleAdmin(cont);
+            cargarDonacionesAcordeon(concurso.id, cont);
+            cargarInscripcionesAcordeon(concurso.id, cont);
+        };
+
+        const irASlide = (idx, suave) => {
+            const destino = Math.max(0, Math.min(lista.length - 1, idx));
+            if (!carrusel) return;
+            const left = destino * carrusel.clientWidth;
+            if (suave && typeof carrusel.scrollTo === 'function') carrusel.scrollTo({ left, behavior: 'smooth' });
+            else carrusel.scrollLeft = left;
+            if (destino !== currentIndex) cargarDetalleActivo(destino);
+            else actualizarControles(destino);
+        };
+
+        if (carrusel) {
+            carrusel.scrollLeft = activeIndex * carrusel.clientWidth;
+            carrusel.addEventListener('scroll', () => {
+                if (scrollTimer) clearTimeout(scrollTimer);
+                scrollTimer = setTimeout(() => {
+                    scrollTimer = null;
+                    const ancho = carrusel.clientWidth || 1;
+                    const idx = Math.max(0, Math.min(lista.length - 1, Math.round(carrusel.scrollLeft / ancho)));
+                    if (idx !== currentIndex) cargarDetalleActivo(idx);
+                    else actualizarControles(idx);
+                }, 90);
+            }, { passive: true });
+        }
+        actualizarControles(activeIndex);
+        enlazarAccionesDetalleAdmin(cont);
+        cargarDonacionesAcordeon(lista[activeIndex].id, cont);
+        cargarInscripcionesAcordeon(lista[activeIndex].id, cont);
+
+        cont.querySelectorAll('[data-admin-slide-btn]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const idx = Number(btn.getAttribute('data-admin-slide-btn'));
+                if (Number.isFinite(idx)) irASlide(idx, true);
+            });
+        });
+        cont.querySelectorAll('[data-admin-carrusel-ir]').forEach((p) => {
+            p.addEventListener('click', () => {
+                const idx = Number(p.getAttribute('data-admin-carrusel-ir'));
+                if (Number.isFinite(idx)) irASlide(idx, true);
+            });
+        });
+        if (window.ResizeObserver && carrusel) {
+            const ro = new ResizeObserver(() => {
+                if (!carrusel.isConnected) { ro.disconnect(); return; }
+                carrusel.scrollLeft = currentIndex * carrusel.clientWidth;
+            });
+            ro.observe(carrusel);
+        }
+    }
+    if (!lista.length) html += '</div>';
+    if (lista.length) {
+        // html ya fue insertado en el bloque anterior; aquí solo queda pendiente el listener del botón nuevo.
+    } else {
+        cont.innerHTML = html;
+    }
+
+    const btnNuevo = cont.querySelector('#comcons-admin-nuevo');
+    if (btnNuevo) btnNuevo.addEventListener('click', () => pintarFormularioConcurso(cont, null));
 }
 
 let fechaPickerAdmin = null;
@@ -2889,6 +3086,7 @@ function pintarFormularioConcurso(cont, concurso) {
 }
 
 async function cargarAdminConfig() {
+    document.body.classList.remove('comcons-admin-concursos');
     const cont = document.getElementById('comcons-admin-contenido');
     if (!cont) return;
     cont.innerHTML = '<div class="comcons-cargando">Cargando configuración…</div>';
@@ -4108,29 +4306,52 @@ function htmlDonaPasoMontoInicial() {
     const valor = st.montoUSD || '5.00';
     const valorNum = Number(String(valor).replace(',', '.'));
     const montos = [1, 5, 10, 20, 50, 100];
+    const montoInicial = Number.isFinite(valorNum) && valorNum > 0 ? valorNum : 0;
     return `
-        <div class="dona-monto-hero">
-            <span class="dona-monto-chip">Aporte al pozo</span>
-            <h3 id="comcons-dona-titulo" class="comcons-pago-titulo dona-monto-titulo">¿Cuánto quieres aportar?</h3>
-            <p class="comcons-pago-sub dona-monto-sub">Elige el monto en USD. Tu aporte se suma al 100 % al pozo de premios de <strong>${escapeHtml((st.comcon && st.comcon.titulo) || 'este concurso')}</strong>.</p>
-        </div>
-        <form id="dona-form-monto-inicial" class="comcons-form comcons-pago-form dona-monto-form" novalidate>
-            <div class="dona-monto-caja-grande" id="dona-monto-caja-grande">
-                <span class="dona-monto-simbolo" aria-hidden="true">$</span>
-                <input type="text" id="comcons-dona-monto" name="monto_usd" inputmode="decimal" autocomplete="off" maxlength="10" value="${escapeHtml(valor)}" aria-label="Monto del aporte en dólares">
-                <span class="dona-monto-sufijo" aria-hidden="true">USD</span>
+        <div class="dona-monto-card">
+            <div class="dona-monto-hero">
+                <span class="dona-monto-icono" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7-4.35-9.33-8.1C.9 9.9 2.17 5.6 5.9 4.74c2.02-.46 4 .31 5.26 1.86l.84 1.03.84-1.03c1.26-1.55 3.24-2.32 5.26-1.86 3.73.86 5 5.16 3.23 8.16C19 16.65 12 21 12 21Z"></path></svg>
+                </span>
+                <span class="dona-monto-chip">Aporte al pozo</span>
+                <h3 id="comcons-dona-titulo" class="comcons-pago-titulo dona-monto-titulo">¿Cuánto quieres aportar?</h3>
+                <p class="comcons-pago-sub dona-monto-sub">Elige el monto en USD. Se suma al 100 % al pozo de premios de <strong>${escapeHtml((st.comcon && st.comcon.titulo) || 'este concurso')}</strong>.</p>
             </div>
-            <div class="dona-rapidos-grid" role="group" aria-label="Montos sugeridos">
-                ${montos.map((m, i) => `<button type="button" class="dona-rapido-chip${valorNum === m ? ' activo' : ''}" style="--dona-chip-i:${i}" data-dona-monto-rapido="${m}" aria-pressed="${valorNum === m ? 'true' : 'false'}">$${m}</button>`).join('')}
-            </div>
-            <div class="comcons-form-msg" role="alert" aria-live="polite"></div>
-            <div class="comcons-pago-footer dona-monto-footer">
-                <button type="submit" class="comcons-btn comcons-btn-primario comcons-pago-btn dona-monto-continuar">
-                    <span>Continuar</span>
-                    <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>
-                </button>
-            </div>
-        </form>`;
+            <form id="dona-form-monto-inicial" class="comcons-form comcons-pago-form dona-monto-form" novalidate>
+                <div class="dona-monto-caja-grande" id="dona-monto-caja-grande">
+                    <span class="dona-monto-simbolo" aria-hidden="true">$</span>
+                    <input type="text" id="comcons-dona-monto" name="monto_usd" inputmode="decimal" autocomplete="off" maxlength="10" value="${escapeHtml(valor)}" aria-label="Monto del aporte en dólares">
+                    <span class="dona-monto-sufijo" aria-hidden="true">USD</span>
+                </div>
+                <p class="dona-monto-resumen" id="dona-monto-resumen" aria-live="polite">
+                    ${montoInicial > 0 ? `Aportarás <strong>${escapeHtml(formatearUSD(Math.round(montoInicial * 100)))}</strong> al pozo de premios` : 'Elige un monto para continuar'}
+                </p>
+                <div class="dona-rapidos-grid" role="group" aria-label="Montos sugeridos">
+                    ${montos.map((m, i) => `<button type="button" class="dona-rapido-chip${valorNum === m ? ' activo' : ''}" style="--dona-chip-i:${i}" data-dona-monto-rapido="${m}" aria-pressed="${valorNum === m ? 'true' : 'false'}"><span class="dona-rapido-cifra">$${m}</span></button>`).join('')}
+                </div>
+                <div class="comcons-form-msg" role="alert" aria-live="polite"></div>
+                <div class="comcons-pago-footer dona-monto-footer">
+                    <button type="submit" class="comcons-btn comcons-btn-primario comcons-pago-btn dona-monto-continuar">
+                        <span>Continuar</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>
+                    </button>
+                </div>
+            </form>
+        </div>`;
+}
+
+function actualizarResumenMontoDonacion(overlay) {
+    const st = donacionState;
+    if (!st || !overlay) return;
+    const input = overlay.querySelector('#comcons-dona-monto');
+    const resumen = overlay.querySelector('#dona-monto-resumen');
+    if (!input || !resumen) return;
+    const numero = Number(String(input.value || '').replace(',', '.'));
+    if (Number.isFinite(numero) && numero >= 1) {
+        resumen.innerHTML = 'Aportarás <strong>' + escapeHtml(formatearUSD(Math.round(numero * 100))) + '</strong> al pozo de premios';
+    } else {
+        resumen.textContent = 'Elige un monto para continuar';
+    }
 }
 
 function htmlDonaPasoMetodo() {
@@ -4794,6 +5015,7 @@ async function abrirModalAporteConcurso(id) {
                 b.classList.toggle('activo', activo);
                 b.setAttribute('aria-pressed', activo ? 'true' : 'false');
             });
+            actualizarResumenMontoDonacion(overlay);
             const caja = overlay.querySelector('#dona-monto-caja-grande');
             if (caja && typeof caja.animate === 'function') {
                 try {
@@ -4977,6 +5199,7 @@ async function abrirModalAporteConcurso(id) {
                 b.classList.toggle('activo', activo);
                 b.setAttribute('aria-pressed', activo ? 'true' : 'false');
             });
+            actualizarResumenMontoDonacion(overlay);
             return;
         }
         const campo = t.closest ? t.closest('.comcons-pago-campo, .comcons-pago-telefono-campo') : null;
@@ -6342,10 +6565,100 @@ function procesarComconDesdeUrl() {
     } catch (e) { /* noop */ }
 }
 
+let adminAyudaLarga = null;
+let adminAyudaOcultarTimer = null;
+let adminAyudaSuprimirClick = false;
+
+function cerrarAyudaAdminFlotante() {
+    if (adminAyudaOcultarTimer) { clearTimeout(adminAyudaOcultarTimer); adminAyudaOcultarTimer = null; }
+    const el = document.getElementById('comcons-admin-ayuda-flotante');
+    if (el) el.remove();
+}
+
+function mostrarAyudaAdminFlotante(btn) {
+    if (!btn) return;
+    cerrarAyudaAdminFlotante();
+    const titulo = btn.getAttribute('data-ayuda-titulo') || btn.getAttribute('title') || btn.getAttribute('aria-label') || 'Acción';
+    const descripcion = btn.getAttribute('data-ayuda') || '';
+    const iconoSvg = btn.querySelector('svg');
+    const el = document.createElement('div');
+    el.id = 'comcons-admin-ayuda-flotante';
+    el.className = 'comcons-admin-ayuda-flotante';
+    el.setAttribute('role', 'tooltip');
+    el.innerHTML = `
+        <span class="comcons-admin-ayuda-icono" aria-hidden="true">${iconoSvg ? iconoSvg.outerHTML : ''}</span>
+        <div class="comcons-admin-ayuda-texto">
+            <strong>${escapeHtml(titulo)}</strong>
+            <p>${escapeHtml(descripcion)}</p>
+        </div>`;
+    document.body.appendChild(el);
+}
+
+function conectarAyudaLargaAdmin() {
+    document.addEventListener('click', (ev) => {
+        if (!adminAyudaSuprimirClick) return;
+        adminAyudaSuprimirClick = false;
+        ev.preventDefault();
+        ev.stopPropagation();
+        ev.stopImmediatePropagation();
+    }, true);
+
+    document.addEventListener('pointerdown', (ev) => {
+        const t = ev.target instanceof Element ? ev.target.closest('[data-ayuda]') : null;
+        if (!t) {
+            cerrarAyudaAdminFlotante();
+            return;
+        }
+        if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+        cerrarAyudaAdminFlotante();
+        if (adminAyudaLarga) clearTimeout(adminAyudaLarga.timer);
+        const estado = { boton: t, x: ev.clientX, y: ev.clientY, largo: false, timer: null };
+        adminAyudaLarga = estado;
+        estado.timer = setTimeout(() => {
+            if (adminAyudaLarga !== estado) return;
+            estado.largo = true;
+            adminAyudaSuprimirClick = true;
+            mostrarAyudaAdminFlotante(t);
+            try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) { /* noop */ }
+        }, 480);
+    }, { passive: true });
+
+    document.addEventListener('pointermove', (ev) => {
+        if (!adminAyudaLarga) return;
+        if (Math.abs(ev.clientX - adminAyudaLarga.x) > 10 || Math.abs(ev.clientY - adminAyudaLarga.y) > 10) {
+            clearTimeout(adminAyudaLarga.timer);
+            adminAyudaLarga = null;
+        }
+    }, { passive: true });
+
+    const terminarPulsacion = () => {
+        if (!adminAyudaLarga) return;
+        clearTimeout(adminAyudaLarga.timer);
+        const fueLargo = adminAyudaLarga.largo;
+        adminAyudaLarga = null;
+        if (fueLargo) {
+            if (adminAyudaOcultarTimer) clearTimeout(adminAyudaOcultarTimer);
+            adminAyudaOcultarTimer = setTimeout(() => {
+                adminAyudaOcultarTimer = null;
+                cerrarAyudaAdminFlotante();
+            }, 4500);
+            setTimeout(() => { adminAyudaSuprimirClick = false; }, 550);
+        }
+    };
+    document.addEventListener('pointerup', terminarPulsacion, { passive: true });
+    document.addEventListener('pointercancel', terminarPulsacion, { passive: true });
+
+    document.addEventListener('contextmenu', (ev) => {
+        const t = ev.target instanceof Element ? ev.target.closest('[data-ayuda]') : null;
+        if (t) ev.preventDefault();
+    });
+}
+
 export function setupComcons() {
     if (inicializado) return;
     inicializado = true;
     adminEs = !!(artistaActual && artistaActual.es_admin);
+    conectarAyudaLargaAdmin();
 
     // El icono del header solo debe existir para admins; si se navega fuera
     // de Comcons estando en el panel, se cierra el estado de admin para que
@@ -6433,6 +6746,15 @@ export function setupComcons() {
                 concursoActualId = id;
                 renderDetalle(id, { enfoque: 'descripcion' });
             }
+            return;
+        }
+        const verComprobanteAdmin = target.closest('[data-admin-ver-comprobante]');
+        if (verComprobanteAdmin) {
+            ev.preventDefault();
+            abrirVisorComprobanteAdmin(
+                verComprobanteAdmin.getAttribute('data-url') || '',
+                verComprobanteAdmin.getAttribute('data-titulo') || 'Comprobante de pago'
+            );
             return;
         }
         const bases = target.closest('[data-comcons-bases]');
