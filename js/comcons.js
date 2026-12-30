@@ -1303,6 +1303,7 @@ async function renderDetalle(id, opciones = {}) {
                 </div>
                 ${htmlProgresoMinimo(comcon)}
                 ${comcon.descripcion ? `<div class="comcons-bloque" id="comcons-descripcion"><h3>Descripción</h3><p class="comcons-texto-largo">${textoConSaltos(comcon.descripcion)}</p></div>` : ''}
+                ${htmlCondicionesObrasPublico(comcon.condiciones_obras)}
                 ${comcon.premios ? `<div class="comcons-bloque"><h3>Premios</h3><p class="comcons-texto-largo">${textoConSaltos(comcon.premios)}</p></div>` : ''}
                 ${(Array.isArray(comcon.donantes) && comcon.donantes.length) || Number(comcon.donantes_count || 0) > 0 ? `<div class="comcons-bloque" id="comcons-agradecimientos">
                     <h3>Agradecimientos</h3>
@@ -3103,6 +3104,147 @@ function abrirGeneradorDescripcionConcurso(form) {
     generar();
 }
 
+const CONDICIONES_OPCIONES = {
+    generos: ['Retrato', 'Paisaje / paisajismo', 'Figura humana', 'Naturaleza muerta', 'Escena costumbrista', 'Abstracción', 'Arte digital', 'Otra'],
+    tecnicas: ['Óleo', 'Acrílico', 'Acuarela', 'Gouache', 'Pastel / tiza pastel', 'Lápiz grafito', 'Carboncillo', 'Dibujo a claroscuro', 'Crayón', 'Collage', 'Técnica mixta', 'Fotografía', 'Escultura', 'Cerámica', 'Otra'],
+    soportes: ['Lienzo', 'Papel', 'Madera', 'Cartón', 'Metal', 'Muro', 'Otro'],
+    formatos: ['Bidimensional (2D)', 'Tridimensional (3D)', 'Digital', 'Fotografía', 'Instalación'],
+    presentacion: ['Obra original', 'Autoría propia', 'Obra firmada', 'Sin firma', 'Con marco', 'Sin marco', 'Dípticos / trípticos permitidos']
+};
+
+function normalizarCondicionesObrasForm(raw) {
+    let obj = raw;
+    if (typeof obj === 'string') {
+        try { obj = JSON.parse(obj); } catch (e) { obj = null; }
+    }
+    const base = {
+        generos: [], genero_libre: false, genero_otra: '',
+        tecnicas: [], tecnica_libre: false, tecnica_otra: '',
+        soportes: [], soporte_libre: false, soporte_otro: '',
+        formatos: [], formato_libre: false,
+        medidas: { min_ancho_cm: null, max_ancho_cm: null, min_alto_cm: null, max_alto_cm: null, profundidad_max_cm: null, peso_max_kg: null },
+        presentacion: [], max_obras: null, requisitos_digitales: '', notas: ''
+    };
+    if (!obj || typeof obj !== 'object') return base;
+    const arr = (v) => Array.isArray(v) ? v.map((x) => String(x || '').trim()).filter(Boolean) : [];
+    base.generos = arr(obj.generos);
+    base.genero_libre = !!obj.genero_libre;
+    base.genero_otra = String(obj.genero_otra || '');
+    base.tecnicas = arr(obj.tecnicas);
+    base.tecnica_libre = !!obj.tecnica_libre;
+    base.tecnica_otra = String(obj.tecnica_otra || '');
+    base.soportes = arr(obj.soportes);
+    base.soporte_libre = !!obj.soporte_libre;
+    base.soporte_otro = String(obj.soporte_otro || '');
+    base.formatos = arr(obj.formatos);
+    base.formato_libre = !!obj.formato_libre;
+    const m = obj.medidas && typeof obj.medidas === 'object' ? obj.medidas : {};
+    Object.keys(base.medidas).forEach((k) => {
+        const val = m[k];
+        base.medidas[k] = (val === null || val === undefined || val === '' || !Number.isFinite(Number(val))) ? null : Number(val);
+    });
+    base.presentacion = arr(obj.presentacion);
+    base.max_obras = (obj.max_obras != null && Number.isFinite(Number(obj.max_obras))) ? Number(obj.max_obras) : null;
+    base.requisitos_digitales = String(obj.requisitos_digitales || '');
+    base.notas = String(obj.notas || '');
+    return base;
+}
+
+function htmlChipsCondicion(grupo, opciones, seleccionados, libre, textoLibre) {
+    const sel = new Set(seleccionados || []);
+    const chips = opciones.map((op) => {
+        const activo = sel.has(op);
+        return `<button type="button" class="comcons-cond-chip${activo ? ' activo' : ''}" data-cond-grupo="${grupo}" data-cond-valor="${escapeHtml(op)}" aria-pressed="${activo ? 'true' : 'false'}">${escapeHtml(op)}</button>`;
+    }).join('');
+    const chipLibre = textoLibre ? `<button type="button" class="comcons-cond-chip comcons-cond-chip-libre${libre ? ' activo' : ''}" data-cond-grupo="${grupo}" data-cond-libre="1" data-cond-valor="__libre__" aria-pressed="${libre ? 'true' : 'false'}">${escapeHtml(textoLibre)}</button>` : '';
+    return chipLibre + chips;
+}
+
+function leerCondicionesObrasForm(form) {
+    if (!form) return null;
+    const grupo = (nombre) => Array.from(form.querySelectorAll(`.comcons-cond-chip.activo[data-cond-grupo="${nombre}"]`))
+        .filter((b) => b.getAttribute('data-cond-libre') !== '1')
+        .map((b) => b.getAttribute('data-cond-valor') || '').filter(Boolean);
+    const libre = (nombre) => !!form.querySelector(`.comcons-cond-chip.activo[data-cond-grupo="${nombre}"][data-cond-libre="1"]`);
+    const val = (name) => {
+        const el = form.querySelector(`[name="${name}"]`);
+        return el ? String(el.value || '').trim() : '';
+    };
+    const num = (name) => {
+        const raw = val(name);
+        if (raw === '') return null;
+        const n = Number(raw);
+        return Number.isFinite(n) && n >= 0 ? n : null;
+    };
+    const entero = (name) => {
+        const raw = val(name);
+        if (raw === '') return null;
+        const n = parseInt(raw, 10);
+        return Number.isInteger(n) && n > 0 ? n : null;
+    };
+    return {
+        generos: grupo('generos'), genero_libre: libre('generos'), genero_otra: val('cond_genero_otra'),
+        tecnicas: grupo('tecnicas'), tecnica_libre: libre('tecnicas'), tecnica_otra: val('cond_tecnica_otra'),
+        soportes: grupo('soportes'), soporte_libre: libre('soportes'), soporte_otro: val('cond_soporte_otro'),
+        formatos: grupo('formatos'), formato_libre: libre('formatos'),
+        medidas: {
+            min_ancho_cm: num('cond_min_ancho'), max_ancho_cm: num('cond_max_ancho'),
+            min_alto_cm: num('cond_min_alto'), max_alto_cm: num('cond_max_alto'),
+            profundidad_max_cm: num('cond_profundidad_max'), peso_max_kg: num('cond_peso_max')
+        },
+        presentacion: grupo('presentacion'),
+        max_obras: entero('cond_max_obras'),
+        requisitos_digitales: val('cond_requisitos_digitales'),
+        notas: val('cond_notas')
+    };
+}
+
+function htmlCondicionesObrasPublico(raw) {
+    if (!raw) return '';
+    const c = normalizarCondicionesObrasForm(raw);
+    const filas = [];
+    const unir = (arr) => (arr || []).filter(Boolean).join(', ');
+    const conLibre = (libre, arr, otra) => {
+        const partes = [];
+        if (libre) partes.push('Libre');
+        const lista = unir(arr);
+        if (lista) partes.push(lista);
+        if (otra) partes.push(otra);
+        return partes.join(' · ');
+    };
+    const g = conLibre(c.genero_libre, c.generos, c.genero_otra);
+    if (g) filas.push(['Género', g]);
+    const t = conLibre(c.tecnica_libre, c.tecnicas, c.tecnica_otra);
+    if (t) filas.push(['Técnica', t]);
+    const s = conLibre(c.soporte_libre, c.soportes, c.soporte_otro);
+    if (s) filas.push(['Soporte', s]);
+    const f = conLibre(c.formato_libre, c.formatos, '');
+    if (f) filas.push(['Formato', f]);
+    const m = c.medidas || {};
+    const medidas = [];
+    if (m.min_ancho_cm != null && m.max_ancho_cm != null) medidas.push('Ancho: ' + m.min_ancho_cm + '–' + m.max_ancho_cm + ' cm');
+    else if (m.min_ancho_cm != null) medidas.push('Ancho mínimo: ' + m.min_ancho_cm + ' cm');
+    else if (m.max_ancho_cm != null) medidas.push('Ancho máximo: ' + m.max_ancho_cm + ' cm');
+    if (m.min_alto_cm != null && m.max_alto_cm != null) medidas.push('Alto: ' + m.min_alto_cm + '–' + m.max_alto_cm + ' cm');
+    else if (m.min_alto_cm != null) medidas.push('Alto mínimo: ' + m.min_alto_cm + ' cm');
+    else if (m.max_alto_cm != null) medidas.push('Alto máximo: ' + m.max_alto_cm + ' cm');
+    if (m.profundidad_max_cm != null) medidas.push('Profundidad máxima: ' + m.profundidad_max_cm + ' cm');
+    if (m.peso_max_kg != null) medidas.push('Peso máximo: ' + m.peso_max_kg + ' kg');
+    if (medidas.length) filas.push(['Medidas', medidas.join(' · ')]);
+    const pres = unir(c.presentacion);
+    if (pres) filas.push(['Presentación', pres]);
+    if (c.max_obras) filas.push(['Obras por participante', 'Máximo ' + c.max_obras]);
+    if (c.requisitos_digitales) filas.push(['Requisitos digitales', c.requisitos_digitales]);
+    if (c.notas) filas.push(['Notas', c.notas]);
+    if (!filas.length) return '';
+    return `<div class="comcons-bloque comcons-condiciones-obras" id="comcons-condiciones-obras">
+        <h3>Condiciones de las obras</h3>
+        <div class="comcons-cond-publico">
+            ${filas.map(([etiqueta, valor]) => `<div class="comcons-cond-publico-fila"><span>${escapeHtml(etiqueta)}</span><strong>${textoConSaltos(String(valor))}</strong></div>`).join('')}
+        </div>
+    </div>`;
+}
+
 function pintarFormularioConcurso(cont, concurso) {
     const wrap = cont.querySelector('#comcons-admin-form-wrap');
     if (!wrap) return;
@@ -3169,13 +3311,63 @@ function pintarFormularioConcurso(cont, concurso) {
 
             <section class="comcons-form-seccion comcons-form-paso" data-paso="3" hidden>
                 <div class="comcons-admin-wizard-cabecera">
+                    <h3 class="comcons-admin-wizard-titulo">Condiciones de las obras</h3>
+                    <p class="comcons-admin-wizard-sub">Indica qué técnicas, géneros, formatos y medidas se aceptan. Puedes dejar todo vacío si el concurso es de técnica y formato libres.</p>
+                </div>
+                ${(() => {
+                    const cond = normalizarCondicionesObrasForm(c.condiciones_obras);
+                    return `
+                <div class="comcons-cond-bloque">
+                    <span class="comcons-cond-etiqueta">Género / temática</span>
+                    <div class="comcons-cond-chips">${htmlChipsCondicion('generos', CONDICIONES_OPCIONES.generos, cond.generos, cond.genero_libre, 'Cualquier género')}</div>
+                    <label class="comcons-campo comcons-cond-otro"><span>Otro género (si aplica)</span><input name="cond_genero_otra" type="text" maxlength="120" value="${v(cond.genero_otra)}" placeholder="Ej.: Arte textiles, performance..."></label>
+                </div>
+                <div class="comcons-cond-bloque">
+                    <span class="comcons-cond-etiqueta">Técnica / medio</span>
+                    <div class="comcons-cond-chips">${htmlChipsCondicion('tecnicas', CONDICIONES_OPCIONES.tecnicas, cond.tecnicas, cond.tecnica_libre, 'Técnica libre')}</div>
+                    <label class="comcons-campo comcons-cond-otro"><span>Otra técnica (si aplica)</span><input name="cond_tecnica_otra" type="text" maxlength="120" value="${v(cond.tecnica_otra)}" placeholder="Ej.: Serigrafía, xilografía..."></label>
+                </div>
+                <div class="comcons-cond-bloque">
+                    <span class="comcons-cond-etiqueta">Soporte</span>
+                    <div class="comcons-cond-chips">${htmlChipsCondicion('soportes', CONDICIONES_OPCIONES.soportes, cond.soportes, cond.soporte_libre, 'Soporte libre')}</div>
+                    <label class="comcons-campo comcons-cond-otro"><span>Otro soporte (si aplica)</span><input name="cond_soporte_otro" type="text" maxlength="120" value="${v(cond.soporte_otro)}" placeholder="Ej.: Vidrio, tela..."></label>
+                </div>
+                <div class="comcons-cond-bloque">
+                    <span class="comcons-cond-etiqueta">Formato</span>
+                    <div class="comcons-cond-chips">${htmlChipsCondicion('formatos', CONDICIONES_OPCIONES.formatos, cond.formatos, cond.formato_libre, 'Formato libre')}</div>
+                </div>
+                <div class="comcons-cond-bloque">
+                    <span class="comcons-cond-etiqueta">Medidas permitidas (opcional)</span>
+                    <div class="comcons-form-grid comcons-cond-medidas">
+                        <label class="comcons-campo"><span>Ancho mínimo (cm)</span><input name="cond_min_ancho" type="number" min="0" step="0.1" value="${cond.medidas.min_ancho_cm != null ? v(cond.medidas.min_ancho_cm) : ''}" placeholder="Opcional"></label>
+                        <label class="comcons-campo"><span>Ancho máximo (cm)</span><input name="cond_max_ancho" type="number" min="0" step="0.1" value="${cond.medidas.max_ancho_cm != null ? v(cond.medidas.max_ancho_cm) : ''}" placeholder="Opcional"></label>
+                        <label class="comcons-campo"><span>Alto mínimo (cm)</span><input name="cond_min_alto" type="number" min="0" step="0.1" value="${cond.medidas.min_alto_cm != null ? v(cond.medidas.min_alto_cm) : ''}" placeholder="Opcional"></label>
+                        <label class="comcons-campo"><span>Alto máximo (cm)</span><input name="cond_max_alto" type="number" min="0" step="0.1" value="${cond.medidas.max_alto_cm != null ? v(cond.medidas.max_alto_cm) : ''}" placeholder="Opcional"></label>
+                        <label class="comcons-campo"><span>Profundidad máxima (cm)</span><input name="cond_profundidad_max" type="number" min="0" step="0.1" value="${cond.medidas.profundidad_max_cm != null ? v(cond.medidas.profundidad_max_cm) : ''}" placeholder="Opcional"></label>
+                        <label class="comcons-campo"><span>Peso máximo (kg)</span><input name="cond_peso_max" type="number" min="0" step="0.1" value="${cond.medidas.peso_max_kg != null ? v(cond.medidas.peso_max_kg) : ''}" placeholder="Opcional"></label>
+                    </div>
+                </div>
+                <div class="comcons-cond-bloque">
+                    <span class="comcons-cond-etiqueta">Presentación</span>
+                    <div class="comcons-cond-chips">${htmlChipsCondicion('presentacion', CONDICIONES_OPCIONES.presentacion, cond.presentacion, false, '')}</div>
+                    <div class="comcons-form-grid comcons-form-grid-numeros comcons-cond-extra">
+                        <label class="comcons-campo"><span>Máximo de obras por participante</span><input name="cond_max_obras" type="number" min="1" max="100" step="1" value="${cond.max_obras != null ? v(cond.max_obras) : ''}" placeholder="Opcional"></label>
+                    </div>
+                </div>
+                <label class="comcons-campo"><span>Requisitos para obras digitales (opcional)</span><textarea name="cond_requisitos_digitales" rows="2" maxlength="2000" placeholder="Ej.: JPG o PNG, 300 dpi, máximo 10 MB, hasta 5 imágenes...">${v(cond.requisitos_digitales)}</textarea></label>
+                <label class="comcons-campo"><span>Notas adicionales (opcional)</span><textarea name="cond_notas" rows="2" maxlength="3000" placeholder="Ej.: entrega, embalaje, montaje, marco...">${v(cond.notas)}</textarea></label>`;
+                })()}
+            </section>
+
+            <section class="comcons-form-seccion comcons-form-paso" data-paso="4" hidden>
+                <div class="comcons-admin-wizard-cabecera">
                     <h3 class="comcons-admin-wizard-titulo">Premios</h3>
                     <p class="comcons-admin-wizard-sub">Detalla los premios y reconocimientos del concurso.</p>
                 </div>
                 <label class="comcons-campo"><span>Premios del concurso</span><textarea name="premios" rows="7" maxlength="5000" placeholder="Ej. 1er lugar, 2do lugar...">${v(c.premios)}</textarea></label>
             </section>
 
-            <section class="comcons-form-seccion comcons-form-paso" data-paso="4" hidden>
+            <section class="comcons-form-seccion comcons-form-paso" data-paso="5" hidden>
                 <div class="comcons-admin-wizard-cabecera">
                     <h3 class="comcons-admin-wizard-titulo">Fechas</h3>
                     <p class="comcons-admin-wizard-sub">Define la apertura, el cierre y la fecha de resultados.</p>
@@ -3187,7 +3379,7 @@ function pintarFormularioConcurso(cont, concurso) {
                 </div>
             </section>
 
-            <section class="comcons-form-seccion comcons-form-paso" data-paso="5" hidden>
+            <section class="comcons-form-seccion comcons-form-paso" data-paso="6" hidden>
                 <div class="comcons-admin-wizard-cabecera">
                     <h3 class="comcons-admin-wizard-titulo">Inscripción</h3>
                     <p class="comcons-admin-wizard-sub">Configura el precio, el pozo de premios y las opciones de participación.</p>
@@ -3218,7 +3410,7 @@ function pintarFormularioConcurso(cont, concurso) {
                 <p class="comcons-ayuda">El ${Number(c.porcentaje_pozo || 0)} % se suma al pozo al verificarse el pago; la obra se sube al abrir el concurso.</p>
             </section>
 
-            <section class="comcons-form-seccion comcons-form-paso" data-paso="6" hidden>
+            <section class="comcons-form-seccion comcons-form-paso" data-paso="7" hidden>
                 <div class="comcons-admin-wizard-cabecera">
                     <h3 class="comcons-admin-wizard-titulo">Portada</h3>
                     <p class="comcons-admin-wizard-sub">Elige la imagen que representará el concurso.</p>
@@ -3246,7 +3438,7 @@ function pintarFormularioConcurso(cont, concurso) {
                 </p>
             </section>
 
-            <section class="comcons-form-seccion comcons-form-paso" data-paso="7" hidden>
+            <section class="comcons-form-seccion comcons-form-paso" data-paso="8" hidden>
                 <div class="comcons-admin-wizard-cabecera">
                     <h3 class="comcons-admin-wizard-titulo">Bases del concurso</h3>
                     <p class="comcons-admin-wizard-sub">Estas son las bases universales de Creatio que verán los participantes.</p>
@@ -3277,6 +3469,33 @@ function pintarFormularioConcurso(cont, concurso) {
     if (!form) return;
     const btnGenerarDesc = form.querySelector('#comcons-btn-generar-descripcion');
     if (btnGenerarDesc) btnGenerarDesc.addEventListener('click', () => abrirGeneradorDescripcionConcurso(form));
+    form.querySelectorAll('.comcons-cond-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+            const grupo = chip.getAttribute('data-cond-grupo') || '';
+            const esLibre = chip.getAttribute('data-cond-libre') === '1';
+            const activar = !chip.classList.contains('activo');
+            if (esLibre) {
+                form.querySelectorAll(`.comcons-cond-chip[data-cond-grupo="${grupo}"]`).forEach((otro) => {
+                    if (otro !== chip) {
+                        otro.classList.remove('activo');
+                        otro.setAttribute('aria-pressed', 'false');
+                    }
+                });
+                chip.classList.toggle('activo', activar);
+                chip.setAttribute('aria-pressed', activar ? 'true' : 'false');
+            } else {
+                if (activar) {
+                    const libreBtn = form.querySelector(`.comcons-cond-chip[data-cond-grupo="${grupo}"][data-cond-libre="1"]`);
+                    if (libreBtn) {
+                        libreBtn.classList.remove('activo');
+                        libreBtn.setAttribute('aria-pressed', 'false');
+                    }
+                }
+                chip.classList.toggle('activo', activar);
+                chip.setAttribute('aria-pressed', activar ? 'true' : 'false');
+            }
+        });
+    });
 
     // Desplegables con el estilo de la página (no el <select> nativo de Android).
     initCustomSelect(form.querySelector('#comcons-admin-tipo'), 'Selecciona tipo');
@@ -3361,8 +3580,8 @@ function pintarFormularioConcurso(cont, concurso) {
     const indicadorPaso = form.querySelector('#comcons-admin-paso-indicador');
     const barraProgreso = form.querySelector('#comcons-admin-progreso-barra');
     const msgForm = form.querySelector('.comcons-form-msg');
-    const PASOS_TITULO = { 1: 'Datos', 2: 'Descripción', 3: 'Premios', 4: 'Fechas', 5: 'Inscripción', 6: 'Portada', 7: 'Bases' };
-    const TOTAL_PASOS = 7;
+    const PASOS_TITULO = { 1: 'Datos', 2: 'Descripción', 3: 'Condiciones de las obras', 4: 'Premios', 5: 'Fechas', 6: 'Inscripción', 7: 'Portada', 8: 'Bases' };
+    const TOTAL_PASOS = 8;
     let pasoActualForm = 1;
 
     function enfocarPasoForm() {
@@ -3387,7 +3606,7 @@ function pintarFormularioConcurso(cont, concurso) {
             btnGuardar.classList.toggle('hidden', paso !== TOTAL_PASOS);
         }
         if (!conservarMensaje) setMsg(msgForm, '', '');
-        if (paso === 7) pintarPreviewBasesFormulario(form, c);
+        if (paso === 8) pintarPreviewBasesFormulario(form, c);
     }
 
     function validarPasoDatos() {
@@ -3424,8 +3643,8 @@ function pintarFormularioConcurso(cont, concurso) {
     if (btnPasoNext) {
         btnPasoNext.addEventListener('click', () => {
             if (pasoActualForm === 1 && !validarPasoDatos()) return;
-            if (pasoActualForm === 4 && !validarPasoFechas()) return;
-            if (pasoActualForm === 5 && !validarPasoInscripcion()) return;
+            if (pasoActualForm === 5 && !validarPasoFechas()) return;
+            if (pasoActualForm === 6 && !validarPasoInscripcion()) return;
             mostrarPasoFormulario(pasoActualForm + 1);
             enfocarPasoForm();
         });
@@ -3443,8 +3662,8 @@ function pintarFormularioConcurso(cont, concurso) {
         const msg = form.querySelector('.comcons-form-msg');
         const btn = btnGuardar || form.querySelector('button[type="submit"]');
         if (!validarPasoDatos()) { mostrarPasoFormulario(1, true); return; }
-        if (!validarPasoFechas()) { mostrarPasoFormulario(4, true); return; }
-        if (!validarPasoInscripcion()) { mostrarPasoFormulario(5, true); return; }
+        if (!validarPasoFechas()) { mostrarPasoFormulario(5, true); return; }
+        if (!validarPasoInscripcion()) { mostrarPasoFormulario(6, true); return; }
         const titulo = form.querySelector('[name="titulo"]').value.trim();
         const precio = Number(form.querySelector('[name="precio"]').value);
         const porcentaje = Number(form.querySelector('[name="porcentaje"]').value);
@@ -3470,6 +3689,7 @@ function pintarFormularioConcurso(cont, concurso) {
                 tipo: form.querySelector('[name="tipo"]').value,
                 estado: form.querySelector('[name="estado"]').value,
                 descripcion: form.querySelector('[name="descripcion"]').value,
+                condiciones_obras: leerCondicionesObrasForm(form),
                 premios: form.querySelector('[name="premios"]').value,
                 lugar: form.querySelector('[name="lugar"]') ? form.querySelector('[name="lugar"]').value : (c.lugar || ''),
                 portada_url: portadaUrl,
