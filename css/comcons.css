@@ -18415,3 +18415,16 @@ body.comcons-admin-concursos .comcons-admin-acordeon-panel .comcons-admin-datos 
     flex-direction: column;
     align-items: center;
 }
+
+.comcons-jurado-avisos {
+    display: inline-block;
+    margin-top: 1px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 8.5px;
+    font-weight: 800;
+    line-height: 1.25;
+    color: var(--color-warning, #d97706);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
