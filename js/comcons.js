@@ -3395,7 +3395,7 @@ async function cargarAdminConfig() {
         if (!resumenJurados) return;
         const j = Number(juradosHabilitados || 0);
         const t = Number(juradosTotal || 0);
-        resumenJurados.textContent = j + (j === 1 ? ' jurado habilitado' : ' jurados habilitados') + ' · ' + t + (t === 1 ? ' usuario registrado' : ' usuarios registrados');
+        resumenJurados.textContent = j + (j === 1 ? ' jurado habilitado' : ' jurados habilitados') + ' · ' + t + (t === 1 ? ' usuario verificado' : ' usuarios verificados');
     };
 
     const pintarUsuariosJurado = (usuarios) => {
@@ -3414,18 +3414,11 @@ async function cargarAdminConfig() {
             const avatarHtml = u.foto_perfil
                 ? `<img src="${escapeHtml(imgUrl(u.foto_perfil, 80))}" alt="" loading="lazy" decoding="async">`
                 : `<span>${escapeHtml(inicial)}</span>`;
-            const ciudad = String(u.ciudad || '').trim();
-            const faltantes = [];
-            if (!u.verificado) faltantes.push('Sin verificar');
-            if (!ciudad) faltantes.push('Sin ciudad');
-            const lineaEmail = escapeHtml(u.email || '') + (ciudad ? ' · ' + escapeHtml(ciudad) : '');
-            const avisosHtml = faltantes.length ? `<span class="comcons-jurado-avisos">${escapeHtml(faltantes.join(' · '))}</span>` : '';
             fila.innerHTML = `
                 <span class="comcons-jurado-avatar">${avatarHtml}</span>
                 <span class="comcons-jurado-info">
                     <strong>${escapeHtml(nombre)}</strong>
-                    <span>${lineaEmail}</span>
-                    ${avisosHtml}
+                    <span>${escapeHtml(u.email || '')}</span>
                 </span>
                 <span class="comcons-jurado-control">
                     <span class="comcons-jurado-estado">${u.es_jurado ? 'Habilitado' : 'Deshabilitado'}</span>
