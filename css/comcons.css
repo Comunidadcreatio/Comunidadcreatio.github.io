@@ -16675,3 +16675,334 @@ body.comcons-admin-concursos .comcons-admin-dock .comcons-admin-dock-btn {
         animation: none;
     }
 }
+
+/* ==============================================
+   ADMIN: filtros de concursos e historial compacto
+   ============================================== */
+body.comcons-admin-concursos .comcons-admin-filtros {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    padding: 8px 12px;
+    box-sizing: border-box;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    background: var(--color-bg);
+    border-bottom: 1px solid var(--color-border-soft, var(--color-gray-200));
+}
+
+body.comcons-admin-concursos .comcons-admin-filtros::-webkit-scrollbar {
+    display: none;
+}
+
+body.comcons-admin-concursos .comcons-admin-filtro {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 28px;
+    padding: 0 10px;
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    border-radius: 999px;
+    background: var(--color-gray-50);
+    color: var(--color-text-muted);
+    font-family: 'Nunito', sans-serif;
+    font-size: 9.5px;
+    font-weight: 800;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+body.comcons-admin-concursos .comcons-admin-filtro:active {
+    transform: scale(0.97);
+}
+
+body.comcons-admin-concursos .comcons-admin-filtro.activo {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: var(--color-bg);
+}
+
+body.comcons-admin-concursos .comcons-admin-filtro-count {
+    font-size: 8.5px;
+    font-weight: 800;
+    opacity: 0.72;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Buscador del historial */
+body.comcons-admin-concursos .comcons-admin-historial-buscar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    background: var(--color-bg);
+    border-bottom: 1px solid var(--color-border-soft, var(--color-gray-200));
+}
+
+body.comcons-admin-concursos .comcons-admin-historial-buscar-wrap svg {
+    flex: 0 0 15px;
+    width: 15px;
+    height: 15px;
+    color: var(--color-text-muted);
+    display: block;
+}
+
+body.comcons-admin-concursos .comcons-admin-historial-buscar {
+    flex: 1;
+    min-width: 0;
+    height: 26px;
+    padding: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--color-ink);
+    font-family: 'Nunito', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+body.comcons-admin-concursos .comcons-admin-historial-buscar::placeholder {
+    color: var(--color-text-muted);
+    opacity: 0.7;
+    font-weight: 400;
+}
+
+/* Lista compacta de concursos del historial */
+body.comcons-admin-concursos .comcons-admin-historial-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    width: 100%;
+    background: var(--color-bg);
+}
+
+body.comcons-admin-concursos .comcons-admin-hist-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 10px 14px;
+    box-sizing: border-box;
+    border: 0;
+    border-bottom: 1px solid var(--color-border-soft, var(--color-gray-200));
+    border-radius: 0;
+    background: var(--color-bg);
+    color: inherit;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 150ms ease;
+}
+
+body.comcons-admin-concursos .comcons-admin-hist-item:hover {
+    background: var(--color-gray-50);
+}
+
+body.comcons-admin-concursos .comcons-admin-hist-item:active {
+    background: var(--color-gray-100);
+}
+
+body.comcons-admin-concursos .comcons-admin-hist-item.hidden {
+    display: none !important;
+}
+
+body.comcons-admin-concursos .comcons-admin-hist-item .comcons-admin-slide-mini {
+    flex: 0 0 50px;
+    width: 50px;
+    height: 50px;
+    border-radius: 0;
+}
+
+body.comcons-admin-concursos .comcons-admin-hist-textos {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+body.comcons-admin-concursos .comcons-admin-hist-textos strong {
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.25;
+    color: var(--color-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+body.comcons-admin-concursos .comcons-admin-hist-textos span {
+    font-family: 'Nunito', sans-serif;
+    font-size: 10px;
+    font-weight: 400;
+    line-height: 1.3;
+    color: var(--color-text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+body.comcons-admin-concursos .comcons-admin-hist-flecha {
+    flex: 0 0 18px;
+    width: 18px;
+    height: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-text-muted);
+}
+
+body.comcons-admin-concursos .comcons-admin-hist-flecha svg {
+    width: 16px;
+    height: 16px;
+    display: block;
+}
+
+/* Cabecera del detalle dentro del historial */
+body.comcons-admin-concursos .comcons-admin-historial-cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 12px;
+    background: color-mix(in srgb, var(--color-gray-50) 45%, var(--color-bg));
+    border-bottom: 1px solid var(--color-border-soft, var(--color-gray-200));
+}
+
+body.comcons-admin-concursos .comcons-admin-historial-volver {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin: 0;
+    padding: 4px 2px;
+    border: none;
+    background: transparent;
+    color: var(--color-ink);
+    font-family: 'Nunito', sans-serif;
+    font-size: 10.5px;
+    font-weight: 800;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body.comcons-admin-concursos .comcons-admin-historial-volver svg {
+    width: 15px;
+    height: 15px;
+    display: block;
+}
+
+body.comcons-admin-concursos .comcons-admin-historial-volver:active {
+    transform: scale(0.96);
+}
+
+body.comcons-admin-concursos .comcons-admin-historial-contador {
+    font-family: 'Nunito', sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--color-text-muted);
+    white-space: nowrap;
+}
+
+body.comcons-admin-concursos .comcons-admin-historial-vacio {
+    padding: 20px 14px;
+    text-align: center;
+    font-family: 'Nunito', sans-serif;
+    font-size: 11.5px;
+    color: var(--color-text-muted);
+    background: var(--color-bg);
+}
+
+body.comcons-admin-concursos .comcons-admin-historial-vacio.hidden {
+    display: none !important;
+}
+
+/* ==============================================
+   ADMIN: pestañas de filtro rectangulares (sin píldoras)
+   ============================================== */
+body.comcons-admin-concursos .comcons-admin-filtros {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    width: 100%;
+    padding: 0;
+    box-sizing: border-box;
+    overflow-x: hidden;
+    background: var(--color-bg);
+    border-bottom: 1px solid var(--color-border-soft, var(--color-gray-200));
+}
+
+body.comcons-admin-concursos .comcons-admin-filtro {
+    flex: 1 1 0;
+    min-width: 0;
+    height: auto;
+    padding: 11px 4px;
+    border: none;
+    border-right: 1px solid var(--color-border-soft, var(--color-gray-200));
+    border-radius: 0;
+    background: transparent;
+    color: var(--color-text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color 150ms ease, background 150ms ease;
+}
+
+body.comcons-admin-concursos .comcons-admin-filtro:last-child {
+    border-right: none;
+}
+
+body.comcons-admin-concursos .comcons-admin-filtro:hover {
+    color: var(--color-ink);
+    background: transparent;
+}
+
+body.comcons-admin-concursos .comcons-admin-filtro.activo {
+    background: transparent;
+    border-color: var(--color-border-soft, var(--color-gray-200));
+    color: var(--color-ink);
+    font-weight: 800;
+    box-shadow: inset 0 -2px 0 var(--color-ink);
+}
+
+body.comcons-admin-concursos .comcons-admin-filtro:active {
+    transform: none;
+}
+
+body.comcons-admin-concursos .comcons-admin-filtro-count {
+    font-size: 8.5px;
+    font-weight: 700;
+    opacity: 0.58;
+    font-variant-numeric: tabular-nums;
+}
+
+body.comcons-admin-concursos .comcons-admin-filtro.activo .comcons-admin-filtro-count {
+    opacity: 0.75;
+}
+
+@media (max-width: 380px) {
+    body.comcons-admin-concursos .comcons-admin-filtro {
+        font-size: 9px;
+        padding: 10px 2px;
+        gap: 3px;
+    }
+    body.comcons-admin-concursos .comcons-admin-filtro-count {
+        font-size: 8px;
+    }
+}

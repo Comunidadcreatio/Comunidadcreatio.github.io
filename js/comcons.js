@@ -25,6 +25,8 @@ let concursoActualId = null;
 let filtroFase = 'todos';
 let adminPestana = 'concursos'; // 'concursos' | 'config'
 let adminConcursoAbierto = null;
+let adminFiltroConcursos = 'en_curso';
+let adminHistorialBusqueda = '';
 let adminConcursosCache = null;
 let adminAviso = null;
 let adminChequeado = false;
@@ -1461,6 +1463,10 @@ function iconoAdminAccion(tipo) {
             return svg('<circle cx="12" cy="12" r="9"></circle><path d="m9 9 6 6"></path><path d="m15 9-6 6"></path>');
         case 'eliminar':
             return svg('<path d="M4 7h16"></path><path d="M9 7V4h6v3"></path><path d="M6 7l1 13h10l1-13"></path><path d="M10 11v6M14 11v6"></path>');
+        case 'archivar':
+            return svg('<rect x="3" y="4" width="18" height="4" rx="1"></rect><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8"></path><path d="M10 12h4"></path>');
+        case 'desarchivar':
+            return svg('<rect x="3" y="4" width="18" height="4" rx="1"></rect><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8"></path><path d="M12 17v-5"></path><path d="m9.5 14.5 2.5-2.5 2.5 2.5"></path>');
         default:
             return '';
     }
@@ -2028,8 +2034,15 @@ function accionesAdminConcurso(c) {
                 : 'Cancela el concurso de forma permanente. Esta acción no se puede deshacer.'
         ));
     }
+    if (c.estado === 'finalizado' || c.estado === 'cancelado') {
+        if (Number(c.archivado)) {
+            acciones.push(botonAccionAdmin('desarchivar', 'Desarchivar', `data-admin-archivar="${c.id}" data-archivar="0"`, 'comcons-btn-secundario', 'Desarchivar concurso', 'Devuelve el concurso a su sección de historial para que vuelva a estar visible en el panel.'));
+        } else {
+            acciones.push(botonAccionAdmin('archivar', 'Archivar', `data-admin-archivar="${c.id}" data-archivar="1"`, 'comcons-btn-secundario', 'Archivar concurso', 'Guarda el concurso en la sección Archivados sin eliminar inscripciones, pagos, aportes ni comprobantes.'));
+        }
+    }
     if (!c.inscripciones_total) {
-        acciones.push(botonAccionAdmin('eliminar', 'Eliminar', `data-admin-eliminar="${c.id}"`, 'comcons-btn-peligro', 'Eliminar concurso', 'Elimina definitivamente el concurso. Solo está disponible porque aún no tiene inscripciones.'));
+        acciones.push(botonAccionAdmin('eliminar', 'Eliminar', `data-admin-eliminar="${c.id}"`, 'comcons-btn-peligro', 'Eliminar concurso', 'Elimina definitivamente el concurso. Solo está disponible cuando aún no tiene inscripciones, pagos ni aportes.'));
     }
     return acciones;
 }
@@ -2114,6 +2127,29 @@ function enlazarAccionesDetalleAdmin(cont) {
             }
         });
     });
+    detalle.querySelectorAll('[data-admin-archivar]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+            const id = Number(btn.getAttribute('data-admin-archivar'));
+            const archivar = btn.getAttribute('data-archivar') !== '0';
+            const aviso = archivar
+                ? '¿Archivar este concurso? Se moverá a la sección Archivados y conservará todo su historial.'
+                : '¿Restaurar este concurso? Volverá a aparecer en su sección de historial.';
+            if (!window.confirm(aviso)) return;
+            btn.disabled = true;
+            try {
+                const res = await apiRequest(`/api/admin/comcons/${id}/archivar`, {
+                    method: 'PUT',
+                    body: JSON.stringify({ archivado: archivar })
+                });
+                adminConcursoAbierto = null;
+                adminAviso = { texto: (res && res.message) || (archivar ? 'Concurso archivado.' : 'Concurso restaurado.'), tipo: 'exito' };
+                await cargarAdminConcursos();
+            } catch (e) {
+                adminAviso = { texto: mensajeError(e, 'No se pudo archivar el concurso.'), tipo: 'error' };
+                await cargarAdminConcursos();
+            }
+        });
+    });
     detalle.querySelectorAll('[data-admin-eliminar]').forEach((btn) => {
         btn.addEventListener('click', async () => {
             const id = Number(btn.getAttribute('data-admin-eliminar'));
@@ -2121,6 +2157,7 @@ function enlazarAccionesDetalleAdmin(cont) {
             btn.disabled = true;
             try {
                 await apiRequest(`/api/admin/comcons/${id}`, { method: 'DELETE' });
+                adminConcursoAbierto = null;
                 adminAviso = { texto: 'Concurso eliminado.', tipo: 'exito' };
                 await cargarAdminConcursos();
             } catch (e) {
@@ -2151,10 +2188,38 @@ function enlazarAccionesDetalleAdmin(cont) {
     });
 }
 
+const ADMIN_FILTROS_CONCURSOS = [
+    { id: 'en_curso', titulo: 'En curso' },
+    { id: 'finalizados', titulo: 'Finalizados' },
+    { id: 'cancelados', titulo: 'Cancelados' },
+    { id: 'archivados', titulo: 'Archivados' }
+];
+
+function categoriaAdminConcurso(c) {
+    if (!c) return 'en_curso';
+    if (Number(c.archivado)) return 'archivados';
+    if (c.estado === 'finalizado') return 'finalizados';
+    if (c.estado === 'cancelado') return 'cancelados';
+    return 'en_curso';
+}
+
+function htmlFiltrosConcursosAdmin(counts) {
+    return `<div class="comcons-admin-filtros" role="tablist" aria-label="Clasificación de concursos">
+        ${ADMIN_FILTROS_CONCURSOS.map((f) => `<button type="button" role="tab" class="comcons-admin-filtro${adminFiltroConcursos === f.id ? ' activo' : ''}" data-admin-filtro-concurso="${f.id}" aria-selected="${adminFiltroConcursos === f.id ? 'true' : 'false'}">
+            <span>${f.titulo}</span>
+            <span class="comcons-admin-filtro-count">${Number(counts[f.id] || 0)}</span>
+        </button>`).join('')}
+    </div>`;
+}
+
 function pintarAdminConcursos(cont) {
     document.body.classList.remove('comcons-admin-en-formulario');
     document.body.classList.add('comcons-admin-concursos');
     const lista = adminConcursosCache || [];
+    if (!ADMIN_FILTROS_CONCURSOS.some((f) => f.id === adminFiltroConcursos)) adminFiltroConcursos = 'en_curso';
+    const conteos = { en_curso: 0, finalizados: 0, cancelados: 0, archivados: 0 };
+    lista.forEach((c) => { conteos[categoriaAdminConcurso(c)] = (conteos[categoriaAdminConcurso(c)] || 0) + 1; });
+
     let html = adminAviso ? `<div class="comcons-aviso ${adminAviso.tipo || 'exito'}">${escapeHtml(adminAviso.texto)}</div>` : '';
     adminAviso = null;
     const fabDockHtml = `<div class="comcons-admin-dock-item comcons-admin-dock-item-crear">
@@ -2162,17 +2227,44 @@ function pintarAdminConcursos(cont) {
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
         </button>
     </div>`;
+
     html += '<div id="comcons-admin-form-wrap"></div>';
     html += '<div id="comcons-admin-lista-wrap">';
-    if (!lista.length) {
-        adminConcursoAbierto = null;
-        html += '<div class="comcons-vacio">Aún no hay concursos. Crea el primero con el botón +.</div>';
-        html += `<div class="comcons-admin-dock" id="comcons-admin-dock"><div class="comcons-admin-acciones-flotantes" id="comcons-admin-acciones-flotantes"></div>${fabDockHtml}</div>`;
-    } else {
-        let activeIndex = lista.findIndex((c) => Number(c.id) === Number(adminConcursoAbierto));
+    html += htmlFiltrosConcursosAdmin(conteos);
+
+    const enlazarFiltros = () => {
+        cont.querySelectorAll('[data-admin-filtro-concurso]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const filtro = btn.getAttribute('data-admin-filtro-concurso');
+                if (!filtro || filtro === adminFiltroConcursos) return;
+                adminFiltroConcursos = filtro;
+                adminConcursoAbierto = null;
+                adminHistorialBusqueda = '';
+                pintarAdminConcursos(cont);
+            });
+        });
+    };
+    const enlazarNuevo = () => {
+        const btnNuevo = cont.querySelector('#comcons-admin-nuevo');
+        if (btnNuevo) btnNuevo.addEventListener('click', () => pintarFormularioConcurso(cont, null));
+    };
+
+    if (adminFiltroConcursos === 'en_curso') {
+        const activos = lista.filter((c) => categoriaAdminConcurso(c) === 'en_curso');
+        if (!activos.length) {
+            adminConcursoAbierto = null;
+            html += '<div class="comcons-vacio">No hay concursos en curso. Crea uno nuevo con el botón +.</div>';
+            html += `<div class="comcons-admin-dock" id="comcons-admin-dock"><div class="comcons-admin-acciones-flotantes" id="comcons-admin-acciones-flotantes"></div>${fabDockHtml}</div>`;
+            html += '</div>';
+            cont.innerHTML = html;
+            enlazarFiltros();
+            enlazarNuevo();
+            return;
+        }
+        let activeIndex = activos.findIndex((c) => Number(c.id) === Number(adminConcursoAbierto));
         if (activeIndex < 0) activeIndex = 0;
-        adminConcursoAbierto = lista[activeIndex].id;
-        const slides = lista.map((c, idx) => `
+        adminConcursoAbierto = activos[activeIndex].id;
+        const slides = activos.map((c, idx) => `
             <article class="comcons-admin-slide${idx === activeIndex ? ' activo' : ''}" data-admin-slide="${c.id}" data-slide-index="${idx}">
                 <button type="button" class="comcons-admin-slide-btn" data-admin-slide-btn="${idx}" aria-label="Ver concurso ${escapeHtml(c.titulo || 'Concurso')}" aria-current="${idx === activeIndex ? 'true' : 'false'}">
                     ${htmlMiniaturaAdminConcurso(c)}
@@ -2184,31 +2276,33 @@ function pintarAdminConcursos(cont) {
                             ${c.visible ? '' : '<span class="comcons-chip fase-borrador">Oculto</span>'}
                         </span>
                     </span>
-                    <span class="comcons-admin-slide-num" aria-hidden="true">${String(idx + 1).padStart(2, '0')}/${String(lista.length).padStart(2, '0')}</span>
+                    <span class="comcons-admin-slide-num" aria-hidden="true">${String(idx + 1).padStart(2, '0')}/${String(activos.length).padStart(2, '0')}</span>
                 </button>
             </article>`).join('');
-        const puntos = lista.map((c, idx) => `<button type="button" class="comcons-admin-carrusel-punto${idx === activeIndex ? ' activo' : ''}" data-admin-carrusel-ir="${idx}" aria-label="Ir al concurso ${idx + 1}: ${escapeHtml(c.titulo || '')}" aria-current="${idx === activeIndex ? 'true' : 'false'}"></button>`).join('');
+        const puntos = activos.map((c, idx) => `<button type="button" class="comcons-admin-carrusel-punto${idx === activeIndex ? ' activo' : ''}" data-admin-carrusel-ir="${idx}" aria-label="Ir al concurso ${idx + 1}: ${escapeHtml(c.titulo || '')}" aria-current="${idx === activeIndex ? 'true' : 'false'}"></button>`).join('');
         html += `
             <div class="comcons-admin-carrusel-wrap">
-                <div class="comcons-admin-carrusel" id="comcons-admin-carrusel" tabindex="0" aria-label="Concursos creados. Desliza para cambiar de concurso.">
+                <div class="comcons-admin-carrusel" id="comcons-admin-carrusel" tabindex="0" aria-label="Concursos en curso. Desliza para cambiar de concurso.">
                     <div class="comcons-admin-carrusel-track">${slides}</div>
                 </div>
                 <div class="comcons-admin-carrusel-controles">
                     <div class="comcons-admin-carrusel-puntos" role="group" aria-label="Seleccionar concurso">${puntos}</div>
-                    <span class="comcons-admin-carrusel-contador" id="comcons-admin-carrusel-contador">${activeIndex + 1} de ${lista.length}</span>
+                    <span class="comcons-admin-carrusel-contador" id="comcons-admin-carrusel-contador">${activeIndex + 1} de ${activos.length}</span>
                 </div>
             </div>
             <div class="comcons-admin-detalle-activo" id="comcons-admin-detalle-activo">
-                ${construirDetalleAdminConcurso(lista[activeIndex], true)}
+                ${construirDetalleAdminConcurso(activos[activeIndex], true)}
             </div>
             <div class="comcons-admin-dock" id="comcons-admin-dock">
                 <div class="comcons-admin-acciones-flotantes" id="comcons-admin-acciones-flotantes">
-                    ${accionesAdminConcurso(lista[activeIndex]).join('')}
+                    ${accionesAdminConcurso(activos[activeIndex]).join('')}
                 </div>
                 ${fabDockHtml}
             </div>`;
         html += '</div>';
         cont.innerHTML = html;
+        enlazarFiltros();
+        enlazarNuevo();
 
         const carrusel = cont.querySelector('#comcons-admin-carrusel');
         const detalleActivo = cont.querySelector('#comcons-admin-detalle-activo');
@@ -2229,11 +2323,11 @@ function pintarAdminConcursos(cont) {
                 p.setAttribute('aria-current', activo ? 'true' : 'false');
             });
             const contador = cont.querySelector('#comcons-admin-carrusel-contador');
-            if (contador) contador.textContent = (idx + 1) + ' de ' + lista.length;
+            if (contador) contador.textContent = (idx + 1) + ' de ' + activos.length;
         };
 
         const cargarDetalleActivo = (idx) => {
-            const concurso = lista[idx];
+            const concurso = activos[idx];
             if (!concurso || !detalleActivo) return;
             currentIndex = idx;
             adminConcursoAbierto = concurso.id;
@@ -2246,7 +2340,7 @@ function pintarAdminConcursos(cont) {
         };
 
         const irASlide = (idx, suave) => {
-            const destino = Math.max(0, Math.min(lista.length - 1, idx));
+            const destino = Math.max(0, Math.min(activos.length - 1, idx));
             if (!carrusel) return;
             const left = destino * carrusel.clientWidth;
             if (suave && typeof carrusel.scrollTo === 'function') carrusel.scrollTo({ left, behavior: 'smooth' });
@@ -2262,7 +2356,7 @@ function pintarAdminConcursos(cont) {
                 scrollTimer = setTimeout(() => {
                     scrollTimer = null;
                     const ancho = carrusel.clientWidth || 1;
-                    const idx = Math.max(0, Math.min(lista.length - 1, Math.round(carrusel.scrollLeft / ancho)));
+                    const idx = Math.max(0, Math.min(activos.length - 1, Math.round(carrusel.scrollLeft / ancho)));
                     if (idx !== currentIndex) cargarDetalleActivo(idx);
                     else actualizarControles(idx);
                 }, 90);
@@ -2270,8 +2364,8 @@ function pintarAdminConcursos(cont) {
         }
         actualizarControles(activeIndex);
         enlazarAccionesDetalleAdmin(cont);
-        cargarDonacionesAcordeon(lista[activeIndex].id, cont);
-        cargarInscripcionesAcordeon(lista[activeIndex].id, cont);
+        cargarDonacionesAcordeon(activos[activeIndex].id, cont);
+        cargarInscripcionesAcordeon(activos[activeIndex].id, cont);
 
         cont.querySelectorAll('[data-admin-slide-btn]').forEach((btn) => {
             btn.addEventListener('click', () => {
@@ -2292,16 +2386,114 @@ function pintarAdminConcursos(cont) {
             });
             ro.observe(carrusel);
         }
-    }
-    if (!lista.length) html += '</div>';
-    if (lista.length) {
-        // html ya fue insertado en el bloque anterior; aquí solo queda pendiente el listener del botón nuevo.
-    } else {
-        cont.innerHTML = html;
+        return;
     }
 
-    const btnNuevo = cont.querySelector('#comcons-admin-nuevo');
-    if (btnNuevo) btnNuevo.addEventListener('click', () => pintarFormularioConcurso(cont, null));
+    // ==========================================
+    // HISTORIAL: Finalizados / Cancelados / Archivados
+    // ==========================================
+    const filtroActual = ADMIN_FILTROS_CONCURSOS.find((f) => f.id === adminFiltroConcursos) || ADMIN_FILTROS_CONCURSOS[0];
+    const historial = lista.filter((c) => categoriaAdminConcurso(c) === adminFiltroConcursos);
+    const seleccionado = historial.find((c) => Number(c.id) === Number(adminConcursoAbierto)) || null;
+    if (!seleccionado) adminConcursoAbierto = null;
+
+    if (seleccionado) {
+        const idxSel = historial.findIndex((c) => Number(c.id) === Number(seleccionado.id));
+        html += `<div class="comcons-admin-historial-cabecera">
+            <button type="button" class="comcons-admin-historial-volver" data-admin-hist-volver>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"></path><path d="m12 19-7-7 7-7"></path></svg>
+                <span>Volver a ${escapeHtml(filtroActual.titulo)}</span>
+            </button>
+            <span class="comcons-admin-historial-contador">${idxSel + 1} de ${historial.length}</span>
+        </div>`;
+        html += `<div class="comcons-admin-detalle-activo" id="comcons-admin-detalle-activo">${construirDetalleAdminConcurso(seleccionado, true)}</div>`;
+        html += `<div class="comcons-admin-dock" id="comcons-admin-dock">
+            <div class="comcons-admin-acciones-flotantes" id="comcons-admin-acciones-flotantes">${accionesAdminConcurso(seleccionado).join('')}</div>
+            ${fabDockHtml}
+        </div>`;
+        html += '</div>';
+        cont.innerHTML = html;
+        enlazarFiltros();
+        enlazarNuevo();
+        enlazarAccionesDetalleAdmin(cont);
+        cargarDonacionesAcordeon(seleccionado.id, cont);
+        cargarInscripcionesAcordeon(seleccionado.id, cont);
+        const btnVolver = cont.querySelector('[data-admin-hist-volver]');
+        if (btnVolver) {
+            btnVolver.addEventListener('click', () => {
+                adminConcursoAbierto = null;
+                pintarAdminConcursos(cont);
+            });
+        }
+        return;
+    }
+
+    const busqueda = String(adminHistorialBusqueda || '');
+    html += `<div class="comcons-admin-historial-buscar-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.2-3.2"></path></svg>
+        <input type="search" id="comcons-admin-historial-buscar" class="comcons-admin-historial-buscar" maxlength="80" placeholder="Buscar concurso en ${escapeHtml(filtroActual.titulo.toLowerCase())}…" value="${escapeHtml(busqueda)}" aria-label="Buscar concurso" autocomplete="off">
+    </div>`;
+    if (!historial.length) {
+        html += `<div class="comcons-vacio">No hay concursos en ${escapeHtml(filtroActual.titulo.toLowerCase())}.</div>`;
+    } else {
+        const filas = historial.map((c) => {
+            const estadoTexto = c.estado === 'cancelado' ? 'Cancelado' : 'Finalizado';
+            const pend = Number(c.reembolsos_pendientes || 0) + Number(c.reembolsos_donaciones_pendientes || 0);
+            const fecha = c.fecha_resultados ? 'Resultados ' + formatearFechaCorta(c.fecha_resultados) : '';
+            const sub = [
+                estadoTexto,
+                Number(c.inscripciones_total || 0) + ' inscritos',
+                fecha,
+                pend > 0 ? pend + ' reembolso' + (pend === 1 ? '' : 's') + ' pendiente' + (pend === 1 ? '' : 's') : ''
+            ].filter(Boolean).join(' · ');
+            const textoBusqueda = [c.titulo || '', estadoTexto, String(c.id), fecha].join(' ').toLowerCase();
+            return `<button type="button" class="comcons-admin-hist-item" data-admin-hist-item="${c.id}" data-search="${escapeHtml(textoBusqueda)}">
+                ${htmlMiniaturaAdminConcurso(c)}
+                <span class="comcons-admin-hist-textos">
+                    <strong>${escapeHtml(c.titulo || 'Concurso')}</strong>
+                    <span>${escapeHtml(sub)}</span>
+                </span>
+                <span class="comcons-admin-hist-flecha" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                </span>
+            </button>`;
+        }).join('');
+        html += `<div class="comcons-admin-historial-lista" id="comcons-admin-historial-lista">${filas}</div>`;
+        html += '<div class="comcons-admin-historial-vacio hidden" id="comcons-admin-historial-vacio">No se encontraron concursos con esa búsqueda.</div>';
+    }
+    html += `<div class="comcons-admin-dock" id="comcons-admin-dock"><div class="comcons-admin-acciones-flotantes" id="comcons-admin-acciones-flotantes"></div>${fabDockHtml}</div>`;
+    html += '</div>';
+    cont.innerHTML = html;
+    enlazarFiltros();
+    enlazarNuevo();
+
+    const inputBuscar = cont.querySelector('#comcons-admin-historial-buscar');
+    const aplicarBusqueda = () => {
+        const q = String(adminHistorialBusqueda || '').trim().toLowerCase();
+        let visibles = 0;
+        cont.querySelectorAll('[data-admin-hist-item]').forEach((b) => {
+            const coincide = !q || (b.getAttribute('data-search') || '').includes(q);
+            b.classList.toggle('hidden', !coincide);
+            if (coincide) visibles++;
+        });
+        const vacio = cont.querySelector('#comcons-admin-historial-vacio');
+        if (vacio) vacio.classList.toggle('hidden', visibles > 0 || !historial.length);
+    };
+    if (inputBuscar) {
+        inputBuscar.addEventListener('input', () => {
+            adminHistorialBusqueda = inputBuscar.value || '';
+            aplicarBusqueda();
+        });
+        aplicarBusqueda();
+    }
+    cont.querySelectorAll('[data-admin-hist-item]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const id = Number(btn.getAttribute('data-admin-hist-item'));
+            if (!Number.isFinite(id)) return;
+            adminConcursoAbierto = id;
+            pintarAdminConcursos(cont);
+        });
+    });
 }
 
 let fechaPickerAdmin = null;
