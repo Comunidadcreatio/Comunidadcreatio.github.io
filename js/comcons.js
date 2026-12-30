@@ -2942,38 +2942,6 @@ function cerrarFormularioAdmin() {
 }
 
 let generadorDescripcionKeyHandler = null;
-let fichasMunicipiosCache = null;
-let fichasMunicipiosCargando = null;
-
-const GENERADOR_ENFOQUES = [
-    ['auto', 'Automático'],
-    ['personaje', 'Personaje'],
-    ['oficio', 'Oficio'],
-    ['historia', 'Historia'],
-    ['lugar', 'Lugar'],
-    ['fiesta', 'Fiesta'],
-    ['tradicion', 'Tradición']
-];
-
-const GENERADOR_TONOS = [
-    ['cultural', 'Cultural'],
-    ['narrativo', 'Narrativo'],
-    ['juvenil', 'Juvenil'],
-    ['formal', 'Formal']
-];
-
-async function cargarCatalogoFichasMunicipios() {
-    if (fichasMunicipiosCache) return fichasMunicipiosCache;
-    if (fichasMunicipiosCargando) return fichasMunicipiosCargando;
-    fichasMunicipiosCargando = apiRequest('/api/admin/comcons/fichas-municipios')
-        .then((res) => {
-            if (!res || !res.success) throw new Error((res && res.error) || 'No se pudieron cargar las fichas culturales.');
-            fichasMunicipiosCache = Array.isArray(res.municipios) ? res.municipios : [];
-            return fichasMunicipiosCache;
-        })
-        .finally(() => { fichasMunicipiosCargando = null; });
-    return fichasMunicipiosCargando;
-}
 
 function cerrarGeneradorDescripcion() {
     const overlay = document.getElementById('comcons-gen-desc-overlay');
@@ -2990,11 +2958,6 @@ function abrirGeneradorDescripcionConcurso(form) {
     const inputTitulo = form.querySelector('[name="titulo"]');
     const textarea = form.querySelector('[name="descripcion"]');
     const tituloActual = String((inputTitulo && inputTitulo.value) || '').trim();
-    let municipios = [];
-    let municipioSeleccionado = 'todos';
-    let tipoSeleccionado = 'auto';
-    let fichaSeleccionada = '';
-    let tonoSeleccionado = 'cultural';
 
     const overlay = document.createElement('div');
     overlay.id = 'comcons-gen-desc-overlay';
@@ -3003,64 +2966,27 @@ function abrirGeneradorDescripcionConcurso(form) {
         <div class="comcons-gen-desc-modal" role="dialog" aria-modal="true" aria-labelledby="comcons-gen-desc-titulo">
             <div class="comcons-gen-desc-cabecera">
                 <div class="comcons-gen-desc-titulos">
-                    <span class="comcons-gen-desc-etiqueta">Asistente cultural · Táchira</span>
+                    <span class="comcons-gen-desc-etiqueta">Generación con IA · Táchira</span>
                     <h3 id="comcons-gen-desc-titulo">Generar descripción</h3>
-                    <p class="comcons-gen-desc-sub">${tituloActual ? 'Para: <strong>' + escapeHtml(tituloActual) + '</strong>' : 'Escribe primero el título del concurso para ajustar mejor la propuesta.'}</p>
+                    <p class="comcons-gen-desc-sub">${tituloActual ? 'Para: <strong>' + escapeHtml(tituloActual) + '</strong>' : 'Escribe primero el título del concurso.'}</p>
                 </div>
                 <button type="button" class="comcons-gen-desc-cerrar" aria-label="Cerrar generador">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
                 </button>
             </div>
             <div class="comcons-gen-desc-cuerpo">
-                <div class="comcons-gen-desc-grupo">
-                    <span class="comcons-gen-desc-label">Región / municipio</span>
-                    <div class="comcons-gen-desc-select-wrap" id="comcons-gen-municipio-wrap">
-                        <button type="button" class="comcons-gen-desc-select" id="comcons-gen-municipio-btn" aria-haspopup="listbox" aria-expanded="false">
-                            <span id="comcons-gen-municipio-texto">Toda la región (detectar por título)</span>
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                        </button>
-                        <div class="comcons-gen-desc-menu" id="comcons-gen-municipio-menu" hidden>
-                            <input type="search" class="comcons-gen-desc-menu-buscar" id="comcons-gen-municipio-buscar" placeholder="Buscar municipio o capital…" autocomplete="off" aria-label="Buscar municipio">
-                            <div class="comcons-gen-desc-menu-lista" id="comcons-gen-municipio-lista" role="listbox" aria-label="Municipios del Táchira"></div>
-                        </div>
-                    </div>
-                </div>
-                <div class="comcons-gen-desc-grupo">
-                    <span class="comcons-gen-desc-label">Enfoque cultural</span>
-                    <div class="comcons-gen-desc-chips" data-gen-enfoques>
-                        ${GENERADOR_ENFOQUES.map(([id, label]) => `<button type="button" class="comcons-gen-desc-chip${id === 'auto' ? ' activo' : ''}" data-gen-enfoque="${id}" aria-pressed="${id === 'auto' ? 'true' : 'false'}">${escapeHtml(label)}</button>`).join('')}
-                    </div>
-                </div>
-                <div class="comcons-gen-desc-grupo" id="comcons-gen-ficha-wrap">
-                    <span class="comcons-gen-desc-label">Ficha específica</span>
-                    <div class="comcons-gen-desc-chips" id="comcons-gen-ficha-lista"></div>
-                </div>
-                <div class="comcons-gen-desc-grupo">
-                    <span class="comcons-gen-desc-label">Tono</span>
-                    <div class="comcons-gen-desc-chips" data-gen-tonos>
-                        ${GENERADOR_TONOS.map(([id, label]) => `<button type="button" class="comcons-gen-desc-chip${id === 'cultural' ? ' activo' : ''}" data-gen-tono="${id}" aria-pressed="${id === 'cultural' ? 'true' : 'false'}">${escapeHtml(label)}</button>`).join('')}
-                    </div>
-                </div>
+                <p class="comcons-gen-desc-ia-nota">La IA buscará en la base cultural del Táchira la ficha más relacionada con el nombre del concurso y redactará dos propuestas. Revísalas y edítalas antes de guardar.</p>
                 <div class="comcons-gen-desc-estado" id="comcons-gen-desc-estado" role="status" aria-live="polite"></div>
                 <div class="comcons-gen-desc-resultados" id="comcons-gen-desc-resultados"></div>
                 <div class="comcons-gen-desc-acciones">
                     <button type="button" class="comcons-btn comcons-btn-primario comcons-gen-desc-generar" id="comcons-gen-desc-generar">Generar propuestas</button>
-                    <button type="button" class="comcons-gen-desc-ia" id="comcons-gen-desc-generar-ia">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.9L18.7 9.7l-4.9 1.8L12 16.4l-1.8-4.9L5.3 9.7l4.9-1.8L12 3Z"></path><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"></path></svg>
-                        <span>Generar con IA</span>
-                    </button>
                 </div>
             </div>
         </div>`;
     document.body.appendChild(overlay);
     overlay.addEventListener('click', (ev) => { if (ev.target === overlay) cerrarGeneradorDescripcion(); });
     generadorDescripcionKeyHandler = (ev) => {
-        if (ev.key === 'Escape') {
-            ev.preventDefault();
-            const menu = overlay.querySelector('#comcons-gen-municipio-menu');
-            if (menu && !menu.hidden) { menu.hidden = true; overlay.querySelector('#comcons-gen-municipio-btn').setAttribute('aria-expanded', 'false'); return; }
-            cerrarGeneradorDescripcion();
-        }
+        if (ev.key === 'Escape') { ev.preventDefault(); cerrarGeneradorDescripcion(); }
     };
     document.addEventListener('keydown', generadorDescripcionKeyHandler);
     overlay.querySelector('.comcons-gen-desc-cerrar').addEventListener('click', cerrarGeneradorDescripcion);
@@ -3068,14 +2994,7 @@ function abrirGeneradorDescripcionConcurso(form) {
     const estado = overlay.querySelector('#comcons-gen-desc-estado');
     const resultados = overlay.querySelector('#comcons-gen-desc-resultados');
     const btnGenerar = overlay.querySelector('#comcons-gen-desc-generar');
-    const btnIA = overlay.querySelector('#comcons-gen-desc-generar-ia');
-    let generandoPropuestas = false;
-    const selectBtn = overlay.querySelector('#comcons-gen-municipio-btn');
-    const selectTexto = overlay.querySelector('#comcons-gen-municipio-texto');
-    const selectMenu = overlay.querySelector('#comcons-gen-municipio-menu');
-    const selectBuscar = overlay.querySelector('#comcons-gen-municipio-buscar');
-    const selectLista = overlay.querySelector('#comcons-gen-municipio-lista');
-    const fichaLista = overlay.querySelector('#comcons-gen-ficha-lista');
+    let generando = false;
 
     const pintarResultados = (propuestas) => {
         if (!propuestas || !propuestas.length) {
@@ -3105,155 +3024,45 @@ function abrirGeneradorDescripcionConcurso(form) {
         });
     };
 
-    const pintarListaMunicipios = (filtro) => {
-        const q = String(filtro || '').trim().toLowerCase();
-        const opciones = [{ id: 'todos', nombre: 'Toda la región', capital: 'Detectar por título o usar tema general' }]
-            .concat((municipios || []).map((m) => ({ id: m.id, nombre: m.nombre, capital: m.capital })));
-        const filtradas = opciones.filter((m) => !q || (m.nombre + ' ' + m.capital).toLowerCase().includes(q));
-        selectLista.innerHTML = filtradas.length
-            ? filtradas.map((m) => `<button type="button" class="comcons-gen-desc-menu-opcion${m.id === municipioSeleccionado ? ' activo' : ''}" data-gen-municipio="${escapeHtml(m.id)}" role="option" aria-selected="${m.id === municipioSeleccionado ? 'true' : 'false'}"><strong>${escapeHtml(m.nombre)}</strong><span>${escapeHtml(m.capital)}</span></button>`).join('')
-            : '<div class="comcons-gen-desc-menu-vacio">No se encontraron municipios.</div>';
-        selectLista.querySelectorAll('[data-gen-municipio]').forEach((btn) => {
-            btn.addEventListener('click', () => {
-                municipioSeleccionado = btn.getAttribute('data-gen-municipio') || 'todos';
-                const mun = municipios.find((m) => m.id === municipioSeleccionado);
-                selectTexto.textContent = mun ? mun.nombre + ' · ' + mun.capital : 'Toda la región (detectar por título)';
-                selectMenu.hidden = true;
-                selectBtn.setAttribute('aria-expanded', 'false');
-                actualizarFichas();
-            });
-        });
-    };
-
-    const actualizarFichas = () => {
-        fichaSeleccionada = '';
-        const mun = municipios.find((m) => m.id === municipioSeleccionado);
-        if (!mun) {
-            fichaLista.innerHTML = '<div class="comcons-gen-desc-ficha-hint">Elige un municipio para filtrar por ficha específica. Si dejas “Toda la región”, se detectará el tema por el título o se usará una propuesta general.</div>';
+    const generar = async () => {
+        if (generando) return;
+        const titulo = String((inputTitulo && inputTitulo.value) || '').trim();
+        if (!titulo) {
+            estado.textContent = 'Escribe primero el título del concurso para poder generar la descripción.';
+            estado.className = 'comcons-gen-desc-estado error';
             return;
         }
-        let fichas = Array.isArray(mun.fichas) ? mun.fichas.slice() : [];
-        if (tipoSeleccionado !== 'auto') fichas = fichas.filter((f) => f.tipo === tipoSeleccionado);
-        if (!fichas.length) {
-            fichaLista.innerHTML = '<div class="comcons-gen-desc-ficha-hint">No hay fichas de ese enfoque para este municipio. Prueba con otro enfoque.</div>';
-            return;
-        }
-        const chips = [`<button type="button" class="comcons-gen-desc-chip activo" data-gen-ficha="" aria-pressed="true">Automática (${escapeHtml(fichas[0].titulo)})</button>`]
-            .concat(fichas.map((f) => `<button type="button" class="comcons-gen-desc-chip" data-gen-ficha="${escapeHtml(f.id)}" aria-pressed="false">${escapeHtml(f.tipo_etiqueta)} · ${escapeHtml(f.titulo)}</button>`));
-        fichaLista.innerHTML = chips.join('');
-        fichaLista.querySelectorAll('[data-gen-ficha]').forEach((btn) => {
-            btn.addEventListener('click', () => {
-                fichaSeleccionada = btn.getAttribute('data-gen-ficha') || '';
-                fichaLista.querySelectorAll('[data-gen-ficha]').forEach((b) => {
-                    const activo = b === btn;
-                    b.classList.toggle('activo', activo);
-                    b.setAttribute('aria-pressed', activo ? 'true' : 'false');
-                });
-            });
-        });
-    };
-
-    const ejecutarGeneracion = async (conIA) => {
-        if (generandoPropuestas) return;
-        generandoPropuestas = true;
+        generando = true;
         btnGenerar.disabled = true;
-        if (btnIA) btnIA.disabled = true;
-        btnGenerar.textContent = conIA ? 'Generar propuestas' : 'Generando…';
-        if (btnIA) btnIA.textContent = conIA ? 'Generando con IA…' : 'Generar con IA';
-        estado.textContent = conIA
-            ? 'Redactando con IA usando la ficha del Táchira como contexto…'
-            : 'Redactando propuestas con la base cultural del Táchira…';
+        btnGenerar.textContent = 'Generando con IA…';
+        estado.textContent = 'La IA está buscando en la base cultural del Táchira y redactando las propuestas…';
         estado.className = 'comcons-gen-desc-estado';
         try {
-            const titulo = String((inputTitulo && inputTitulo.value) || '').trim() || 'Concurso de arte del Táchira';
-            const endpoint = conIA
-                ? '/api/admin/comcons/generar-descripcion-ia'
-                : '/api/admin/comcons/generar-descripcion';
-            const res = await apiRequest(endpoint, {
+            const res = await apiRequest('/api/admin/comcons/generar-descripcion-ia', {
                 method: 'POST',
-                body: JSON.stringify({
-                    titulo,
-                    tema: 'auto',
-                    tono: tonoSeleccionado,
-                    municipio: municipioSeleccionado,
-                    tipo: tipoSeleccionado,
-                    ficha_id: fichaSeleccionada || undefined
-                })
+                body: JSON.stringify({ titulo })
             });
-            if (!res || !res.success) throw new Error((res && res.error) || 'No se pudo generar la descripción.');
+            if (!res || !res.success) throw new Error((res && res.error) || 'No se pudo generar la descripción con IA.');
             estado.textContent = '';
             pintarResultados(res.propuestas || []);
         } catch (e) {
-            estado.textContent = mensajeError(e, 'No se pudo generar la descripción.');
+            estado.textContent = mensajeError(e, 'No se pudo generar la descripción con IA.');
             estado.className = 'comcons-gen-desc-estado error';
-            showError(mensajeError(e, 'No se pudo generar la descripción.'));
+            showError(mensajeError(e, 'No se pudo generar la descripción con IA.'));
         } finally {
-            generandoPropuestas = false;
+            generando = false;
             btnGenerar.disabled = false;
-            if (btnIA) btnIA.disabled = false;
             btnGenerar.textContent = 'Generar otras propuestas';
-            if (btnIA) btnIA.textContent = 'Generar con IA';
         }
     };
 
-    selectBtn.addEventListener('click', (ev) => {
-        ev.stopPropagation();
-        const abrir = selectMenu.hidden;
-        selectMenu.hidden = !abrir;
-        selectBtn.setAttribute('aria-expanded', abrir ? 'true' : 'false');
-        if (abrir) {
-            pintarListaMunicipios('');
-            if (selectBuscar) { selectBuscar.value = ''; }
-        }
-    });
-    if (selectBuscar) {
-        selectBuscar.addEventListener('input', () => pintarListaMunicipios(selectBuscar.value || ''));
+    btnGenerar.addEventListener('click', generar);
+    if (tituloActual) {
+        generar();
+    } else {
+        estado.textContent = 'Escribe primero el título del concurso para poder generar la descripción.';
+        estado.className = 'comcons-gen-desc-estado error';
     }
-    overlay.addEventListener('click', (ev) => {
-        const wrap = overlay.querySelector('#comcons-gen-municipio-wrap');
-        if (wrap && !wrap.contains(ev.target)) {
-            selectMenu.hidden = true;
-            selectBtn.setAttribute('aria-expanded', 'false');
-        }
-    });
-    overlay.querySelectorAll('[data-gen-enfoque]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-            tipoSeleccionado = btn.getAttribute('data-gen-enfoque') || 'auto';
-            overlay.querySelectorAll('[data-gen-enfoque]').forEach((b) => {
-                const activo = b === btn;
-                b.classList.toggle('activo', activo);
-                b.setAttribute('aria-pressed', activo ? 'true' : 'false');
-            });
-            actualizarFichas();
-        });
-    });
-    overlay.querySelectorAll('[data-gen-tono]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-            tonoSeleccionado = btn.getAttribute('data-gen-tono') || 'cultural';
-            overlay.querySelectorAll('[data-gen-tono]').forEach((b) => {
-                const activo = b === btn;
-                b.classList.toggle('activo', activo);
-                b.setAttribute('aria-pressed', activo ? 'true' : 'false');
-            });
-        });
-    });
-    btnGenerar.addEventListener('click', () => ejecutarGeneracion(false));
-    if (btnIA) btnIA.addEventListener('click', () => ejecutarGeneracion(true));
-
-    // Cargar catálogo de fichas y generar las primeras propuestas.
-    (async () => {
-        estado.textContent = 'Cargando fichas culturales de los 29 municipios…';
-        try {
-            municipios = await cargarCatalogoFichasMunicipios();
-        } catch (e) {
-            municipios = [];
-            estado.textContent = '';
-            showWarning('No se pudieron cargar las fichas municipales; se usarán las propuestas generales.');
-        }
-        pintarListaMunicipios('');
-        actualizarFichas();
-        await ejecutarGeneracion(false);
-    })();
 }
 
 const CONDICIONES_OPCIONES = {
