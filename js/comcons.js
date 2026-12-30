@@ -5,7 +5,7 @@ import { apiRequest, API_BASE_URL, getAuthToken, cerrarSesionLocal } from './con
 import { artistaActual, esArtista } from './auth.js?v=00ee6a34fb';
 import { debugLog, escapeHtml, cloudinaryUrl, safeImgUrl } from './utils.js?v=6fc6bda81b';
 import { cambiarSeccion, encontrarSeccionActual, actualizarVisibilidadIconosHeader } from './galeria-ui.js?v=9c9e7cc80b';
-import { showWarning, showError } from './notificaciones.js?v=a2dfb905a6';
+import { showWarning, showError, showSuccess } from './notificaciones.js?v=a2dfb905a6';
 import { initCustomSelect } from './custom-select.js?v=bdd3bf5b51';
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -26,7 +26,6 @@ let filtroFase = 'todos';
 let adminPestana = 'concursos'; // 'concursos' | 'config'
 let adminConcursoAbierto = null;
 let adminFiltroConcursos = 'en_curso';
-let adminHistorialBusqueda = '';
 let adminConcursosCache = null;
 let adminAviso = null;
 let adminChequeado = false;
@@ -2239,7 +2238,6 @@ function pintarAdminConcursos(cont) {
                 if (!filtro || filtro === adminFiltroConcursos) return;
                 adminFiltroConcursos = filtro;
                 adminConcursoAbierto = null;
-                adminHistorialBusqueda = '';
                 pintarAdminConcursos(cont);
             });
         });
@@ -2428,11 +2426,6 @@ function pintarAdminConcursos(cont) {
         return;
     }
 
-    const busqueda = String(adminHistorialBusqueda || '');
-    html += `<div class="comcons-admin-historial-buscar-wrap">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.2-3.2"></path></svg>
-        <input type="search" id="comcons-admin-historial-buscar" class="comcons-admin-historial-buscar" maxlength="80" placeholder="Buscar concurso en ${escapeHtml(filtroActual.titulo.toLowerCase())}…" value="${escapeHtml(busqueda)}" aria-label="Buscar concurso" autocomplete="off">
-    </div>`;
     if (!historial.length) {
         html += `<div class="comcons-vacio">No hay concursos en ${escapeHtml(filtroActual.titulo.toLowerCase())}.</div>`;
     } else {
@@ -2446,8 +2439,7 @@ function pintarAdminConcursos(cont) {
                 fecha,
                 pend > 0 ? pend + ' reembolso' + (pend === 1 ? '' : 's') + ' pendiente' + (pend === 1 ? '' : 's') : ''
             ].filter(Boolean).join(' · ');
-            const textoBusqueda = [c.titulo || '', estadoTexto, String(c.id), fecha].join(' ').toLowerCase();
-            return `<button type="button" class="comcons-admin-hist-item" data-admin-hist-item="${c.id}" data-search="${escapeHtml(textoBusqueda)}">
+            return `<button type="button" class="comcons-admin-hist-item" data-admin-hist-item="${c.id}">
                 ${htmlMiniaturaAdminConcurso(c)}
                 <span class="comcons-admin-hist-textos">
                     <strong>${escapeHtml(c.titulo || 'Concurso')}</strong>
@@ -2459,7 +2451,6 @@ function pintarAdminConcursos(cont) {
             </button>`;
         }).join('');
         html += `<div class="comcons-admin-historial-lista" id="comcons-admin-historial-lista">${filas}</div>`;
-        html += '<div class="comcons-admin-historial-vacio hidden" id="comcons-admin-historial-vacio">No se encontraron concursos con esa búsqueda.</div>';
     }
     html += `<div class="comcons-admin-dock" id="comcons-admin-dock"><div class="comcons-admin-acciones-flotantes" id="comcons-admin-acciones-flotantes"></div>${fabDockHtml}</div>`;
     html += '</div>';
@@ -2467,25 +2458,6 @@ function pintarAdminConcursos(cont) {
     enlazarFiltros();
     enlazarNuevo();
 
-    const inputBuscar = cont.querySelector('#comcons-admin-historial-buscar');
-    const aplicarBusqueda = () => {
-        const q = String(adminHistorialBusqueda || '').trim().toLowerCase();
-        let visibles = 0;
-        cont.querySelectorAll('[data-admin-hist-item]').forEach((b) => {
-            const coincide = !q || (b.getAttribute('data-search') || '').includes(q);
-            b.classList.toggle('hidden', !coincide);
-            if (coincide) visibles++;
-        });
-        const vacio = cont.querySelector('#comcons-admin-historial-vacio');
-        if (vacio) vacio.classList.toggle('hidden', visibles > 0 || !historial.length);
-    };
-    if (inputBuscar) {
-        inputBuscar.addEventListener('input', () => {
-            adminHistorialBusqueda = inputBuscar.value || '';
-            aplicarBusqueda();
-        });
-        aplicarBusqueda();
-    }
     cont.querySelectorAll('[data-admin-hist-item]').forEach((btn) => {
         btn.addEventListener('click', () => {
             const id = Number(btn.getAttribute('data-admin-hist-item'));
@@ -3291,64 +3263,562 @@ async function cargarAdminConfig() {
         return;
     }
     const v = (x) => escapeHtml(String(x == null ? '' : x));
+    const variablesBases = [
+        ['{{titulo}}', 'Título del concurso'],
+        ['{{precio}}', 'Precio de inscripción'],
+        ['{{porcentaje_pozo}}', 'Porcentaje del pozo'],
+        ['{{min_participantes}}', 'Mínimo de participantes'],
+        ['{{max_participantes}}', 'Máximo de participantes'],
+        ['{{fecha_apertura}}', 'Fecha de apertura'],
+        ['{{fecha_cierre}}', 'Fecha de cierre'],
+        ['{{fecha_resultados}}', 'Fecha de resultados'],
+        ['{{reparto_premios}}', 'Reparto de premios'],
+        ['{{version_bases}}', 'Versión de las bases'],
+        ['{{fecha_actualizacion}}', 'Fecha de actualización'],
+        ['{{seccion_agradecimientos}}', 'Sección de agradecimientos automática']
+    ];
     cont.innerHTML = `
-        <form id="comcons-admin-config" class="comcons-form comcons-admin-form">
-            <h4>Datos para recibir pagos</h4>
-            <p class="comcons-ayuda">Estos datos se muestran a los artistas al inscribirse. La tasa BCV se consulta en vivo; la tasa manual solo se usa como respaldo si BCV no responde.</p>
-            <div class="comcons-form-grid">
-                <label class="comcons-campo"><span>Pago Móvil · Banco</span><input name="pago_movil_banco" type="text" maxlength="100" value="${v(config.pago_movil_banco)}"></label>
-                <label class="comcons-campo"><span>Pago Móvil · Teléfono</span><input name="pago_movil_telefono" type="text" maxlength="30" value="${v(config.pago_movil_telefono)}"></label>
-                <label class="comcons-campo"><span>Pago Móvil · RIF</span><input name="pago_movil_rif" type="text" maxlength="30" value="${v(config.pago_movil_rif)}"></label>
-                <label class="comcons-campo"><span>Pago Móvil · Titular</span><input name="pago_movil_titular" type="text" maxlength="150" value="${v(config.pago_movil_titular)}"></label>
-                <label class="comcons-campo"><span>Binance ID / usuario</span><input name="binance_id" type="text" maxlength="100" value="${v(config.binance_id)}"></label>
-                <label class="comcons-campo"><span>Binance · Red USDT</span><input name="binance_usdt_red" type="text" maxlength="50" value="${v(config.binance_usdt_red)}"></label>
-                <label class="comcons-campo"><span>Transferencia · Banco</span><input name="transferencia_banco" type="text" maxlength="100" value="${v(config.transferencia_banco)}"></label>
-                <label class="comcons-campo"><span>Transferencia · Cuenta</span><input name="transferencia_cuenta" type="text" maxlength="60" value="${v(config.transferencia_cuenta)}"></label>
-                <label class="comcons-campo"><span>Transferencia · Titular</span><input name="transferencia_titular" type="text" maxlength="150" value="${v(config.transferencia_titular)}"></label>
-                <label class="comcons-campo"><span>Transferencia · RIF</span><input name="transferencia_rif" type="text" maxlength="30" value="${v(config.transferencia_rif)}"></label>
-                <label class="comcons-campo"><span>PayPal · Correo</span><input name="paypal_correo" type="email" maxlength="150" value="${v(config.paypal_correo)}"></label>
-                <label class="comcons-campo"><span>PayPal · Enlace de pago (opcional)</span><input name="paypal_enlace" type="url" maxlength="500" value="${v(config.paypal_enlace)}"></label>
-                <label class="comcons-campo"><span>Tasa Bs por USD (respaldo manual)</span><input name="tasa_ves_por_usd" type="number" min="0" step="0.01" value="${v(config.tasa_ves_por_usd)}"></label>
+        <div id="comcons-admin-config" class="comcons-form comcons-admin-form comcons-admin-config">
+            <div class="comcons-config-acordeon">
+                <button type="button" class="comcons-config-acordeon-head" data-config-acordeon="cobro" aria-expanded="false" aria-controls="comcons-config-body-cobro">
+                    <span class="comcons-config-acordeon-titulo">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"></rect><path d="M2.5 10h19"></path></svg>
+                        <span>Métodos de cobro</span>
+                    </span>
+                    <svg class="comcons-config-acordeon-flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </button>
+                <div class="comcons-config-acordeon-body" id="comcons-config-body-cobro" hidden>
+                    <p class="comcons-ayuda">Configura los métodos con los que recibirás inscripciones y aportes, igual que en tu perfil. La tasa BCV se consulta en vivo; la tasa manual solo se usa como respaldo si BCV no responde.</p>
+                    <div class="comcons-cobro-bloque">
+                        <div class="comcons-cobro-selector" id="comcons-cobro-selector">
+                            <button type="button" class="comcons-cobro-trigger" id="comcons-cobro-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="comcons-cobro-dropdown">Elegir método de cobro</button>
+                            <div class="comcons-cobro-dropdown" id="comcons-cobro-dropdown" role="listbox" aria-label="Método de cobro"></div>
+                        </div>
+                        <div class="comcons-cobro-panel" id="comcons-cobro-panel" hidden></div>
+                        <div class="comcons-cobro-lista" id="comcons-cobro-lista"></div>
+                    </div>
+                    <div class="comcons-form-grid">
+                        <label class="comcons-campo"><span>Tasa Bs por USD (respaldo manual)</span><input name="tasa_ves_por_usd" type="number" min="0" step="0.01" value="${v(config.tasa_ves_por_usd)}"></label>
+                    </div>
+                    <div class="comcons-form-acciones comcons-config-acciones">
+                        <button type="button" class="comcons-btn comcons-btn-primario comcons-config-guardar" data-guardar-config="metodos">Guardar cambios</button>
+                    </div>
+                </div>
             </div>
-            <label class="comcons-campo"><span>Instrucciones adicionales</span><textarea name="instrucciones" rows="4" maxlength="5000">${v(config.instrucciones)}</textarea></label>
 
-            <div class="comcons-admin-config-bloque">
-                <h4>Bases universales de los concursos</h4>
-                <p class="comcons-ayuda">Estas bases se aplican a todos los concursos. Puedes usar variables como <code>{{titulo}}</code>, <code>{{precio}}</code>, <code>{{porcentaje_pozo}}</code>, <code>{{min_participantes}}</code>, <code>{{max_participantes}}</code>, <code>{{fecha_apertura}}</code>, <code>{{fecha_cierre}}</code>, <code>{{fecha_resultados}}</code>, <code>{{reparto_premios}}</code>, <code>{{version_bases}}</code>, <code>{{fecha_actualizacion}}</code> y <code>{{seccion_agradecimientos}}</code> (esta última inserta automáticamente la sección de Agradecimientos cuando hay aportes verificados). Versión actual: <strong>${v(config.bases_version || '1.0')}</strong>. Si dejas el texto vacío, se usan las bases por defecto.</p>
-                <label class="comcons-campo"><span>Texto de las bases</span><textarea name="bases_concurso" rows="20" maxlength="50000">${v(config.bases_concurso)}</textarea></label>
+            <div class="comcons-config-acordeon">
+                <button type="button" class="comcons-config-acordeon-head" data-config-acordeon="bases" aria-expanded="false" aria-controls="comcons-config-body-bases">
+                    <span class="comcons-config-acordeon-titulo">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h8l4 4v14H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"></path><path d="M15 3v4h4"></path><path d="M9 12h6M9 16h6"></path></svg>
+                        <span>Bases universales del concurso</span>
+                    </span>
+                    <svg class="comcons-config-acordeon-flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </button>
+                <div class="comcons-config-acordeon-body" id="comcons-config-body-bases" hidden>
+                    <p class="comcons-bases-resumen">Estas bases se aplican a todos los concursos. <span>Versión actual: <strong>${v(config.bases_version || '1.0')}</strong>.</span> <span>Si dejas el texto vacío, se usan las bases por defecto.</span></p>
+                    <button type="button" class="comcons-bases-vars-toggle" data-bases-vars-toggle aria-expanded="false" aria-controls="comcons-bases-vars">
+                        <span class="comcons-bases-vars-toggle-izq">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H7a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2 2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h1"></path><path d="M16 3h1a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2 2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-1"></path></svg>
+                            <span>Variables disponibles</span>
+                            <span class="comcons-bases-vars-count">${variablesBases.length}</span>
+                        </span>
+                        <svg class="comcons-bases-vars-flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </button>
+                    <div class="comcons-bases-vars" id="comcons-bases-vars" hidden>
+                        <div class="comcons-bases-vars-lista">
+                            ${variablesBases.map(([codigo, desc]) => `<div class="comcons-bases-var">
+                                <code>${v(codigo)}</code>
+                                <span>${v(desc)}</span>
+                            </div>`).join('')}
+                        </div>
+                        <p class="comcons-bases-vars-nota">Al generar las bases, cada variable se sustituye por el dato correspondiente del concurso. <strong>{{seccion_agradecimientos}}</strong> inserta automáticamente la sección de Agradecimientos cuando existen aportes verificados.</p>
+                    </div>
+                    <label class="comcons-campo"><span>Texto de las bases</span><textarea name="bases_concurso" rows="20" maxlength="50000">${v(config.bases_concurso)}</textarea></label>
+                    <div class="comcons-form-acciones comcons-config-acciones">
+                        <button type="button" class="comcons-btn comcons-btn-primario comcons-config-guardar" data-guardar-config="bases">Guardar cambios</button>
+                    </div>
+                </div>
             </div>
 
-            <div class="comcons-form-msg" role="alert" aria-live="polite"></div>
-            <div class="comcons-form-acciones">
-                <button type="submit" class="comcons-btn comcons-btn-primario">Guardar configuración</button>
+            <div class="comcons-config-acordeon">
+                <button type="button" class="comcons-config-acordeon-head" data-config-acordeon="jurado" aria-expanded="false" aria-controls="comcons-config-body-jurado">
+                    <span class="comcons-config-acordeon-titulo">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                        <span>Seleccionador de jurado</span>
+                    </span>
+                    <svg class="comcons-config-acordeon-flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </button>
+                <div class="comcons-config-acordeon-body" id="comcons-config-body-jurado" hidden>
+                    <p class="comcons-ayuda">Habilita o deshabilita usuarios registrados para que puedan formar parte del jurado de los concursos. Los cambios se guardan al instante.</p>
+                    <div class="comcons-jurados-resumen" id="comcons-jurados-resumen">Cargando usuarios…</div>
+                    <div class="comcons-jurados-buscar-wrap">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.2-3.2"></path></svg>
+                        <input type="search" id="comcons-jurados-buscar" class="comcons-jurados-buscar" maxlength="100" placeholder="Buscar usuario por nombre o correo…" autocomplete="off" aria-label="Buscar usuario">
+                    </div>
+                    <div class="comcons-jurados-lista" id="comcons-jurados-lista">
+                        <div class="comcons-jurados-vacio">Cargando usuarios…</div>
+                    </div>
+                </div>
             </div>
-        </form>`;
+        </div>`;
     const form = cont.querySelector('#comcons-admin-config');
     if (!form) return;
-    form.addEventListener('submit', async (ev) => {
-        ev.preventDefault();
-        const msg = form.querySelector('.comcons-form-msg');
-        const btn = form.querySelector('button[type="submit"]');
-        const payload = {};
-        ['pago_movil_banco', 'pago_movil_telefono', 'pago_movil_rif', 'pago_movil_titular', 'binance_id', 'binance_usdt_red', 'transferencia_banco', 'transferencia_cuenta', 'transferencia_titular', 'transferencia_rif', 'paypal_correo', 'paypal_enlace', 'instrucciones', 'bases_concurso'].forEach((campo) => {
-            payload[campo] = form.querySelector(`[name="${campo}"]`).value;
+
+    let juradosIniciados = false;
+    let juradosCargadosOk = false;
+    let juradosCargando = false;
+    form.querySelectorAll('[data-config-acordeon]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const abrir = btn.getAttribute('aria-expanded') !== 'true';
+            btn.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+            const body = document.getElementById(btn.getAttribute('aria-controls') || '');
+            if (body) body.hidden = !abrir;
+            if (abrir && btn.getAttribute('data-config-acordeon') === 'jurado' && (!juradosIniciados || (!juradosCargadosOk && !juradosCargando))) {
+                juradosIniciados = true;
+                cargarUsuariosJurado(inputBuscarJurado ? inputBuscarJurado.value : '');
+            }
         });
-        const tasaVal = form.querySelector('[name="tasa_ves_por_usd"]').value.trim();
-        payload.tasa_ves_por_usd = tasaVal === '' ? null : Number(tasaVal);
-        if (payload.tasa_ves_por_usd !== null && (!Number.isFinite(payload.tasa_ves_por_usd) || payload.tasa_ves_por_usd <= 0)) {
-            setMsg(msg, 'error', 'Tasa de cambio inválida.');
+    });
+
+    // ============================================
+    // SELECCIONADOR DE JURADO
+    // ============================================
+    const inputBuscarJurado = form.querySelector('#comcons-jurados-buscar');
+    const listaJurados = form.querySelector('#comcons-jurados-lista');
+    const resumenJurados = form.querySelector('#comcons-jurados-resumen');
+    let juradosSeq = 0;
+    let juradosTimer = null;
+    let juradosTotal = 0;
+    let juradosHabilitados = 0;
+
+    const actualizarResumenJurados = () => {
+        if (!resumenJurados) return;
+        const j = Number(juradosHabilitados || 0);
+        const t = Number(juradosTotal || 0);
+        resumenJurados.textContent = j + (j === 1 ? ' jurado habilitado' : ' jurados habilitados') + ' · ' + t + (t === 1 ? ' usuario registrado' : ' usuarios registrados');
+    };
+
+    const pintarUsuariosJurado = (usuarios) => {
+        if (!listaJurados) return;
+        if (!usuarios || !usuarios.length) {
+            listaJurados.innerHTML = '<div class="comcons-jurados-vacio">No se encontraron usuarios con esa búsqueda.</div>';
             return;
         }
+        listaJurados.innerHTML = '';
+        usuarios.forEach((u) => {
+            const nombre = u.nombre_artista || u.nombre_real || 'Usuario';
+            const inicial = String(nombre).trim().charAt(0).toUpperCase() || 'U';
+            const fila = document.createElement('div');
+            fila.className = 'comcons-jurado-item';
+            fila.dataset.usuarioId = String(u.id);
+            const avatarHtml = u.foto_perfil
+                ? `<img src="${escapeHtml(imgUrl(u.foto_perfil, 80))}" alt="" loading="lazy" decoding="async">`
+                : `<span>${escapeHtml(inicial)}</span>`;
+            fila.innerHTML = `
+                <span class="comcons-jurado-avatar">${avatarHtml}</span>
+                <span class="comcons-jurado-info">
+                    <strong>${escapeHtml(nombre)}</strong>
+                    <span>${escapeHtml(u.email || '')}</span>
+                </span>
+                <span class="comcons-jurado-control">
+                    <span class="comcons-jurado-estado">${u.es_jurado ? 'Habilitado' : 'Deshabilitado'}</span>
+                    <button type="button" class="comcons-jurado-switch" role="switch" aria-checked="${u.es_jurado ? 'true' : 'false'}" aria-label="Habilitar como jurado a ${escapeHtml(nombre)}"><span class="comcons-jurado-switch-knob"></span></button>
+                </span>`;
+            const boton = fila.querySelector('.comcons-jurado-switch');
+            const estadoTexto = fila.querySelector('.comcons-jurado-estado');
+            boton.addEventListener('click', async () => {
+                const actual = boton.getAttribute('aria-checked') === 'true';
+                const nuevo = !actual;
+                boton.disabled = true;
+                try {
+                    const res = await apiRequest(`/api/admin/jurados/${u.id}`, {
+                        method: 'PUT',
+                        body: JSON.stringify({ es_jurado: nuevo })
+                    });
+                    boton.setAttribute('aria-checked', nuevo ? 'true' : 'false');
+                    estadoTexto.textContent = nuevo ? 'Habilitado' : 'Deshabilitado';
+                    if (nuevo !== actual) {
+                        juradosHabilitados = Math.max(0, juradosHabilitados + (nuevo ? 1 : -1));
+                        actualizarResumenJurados();
+                    }
+                    showSuccess((res && res.message) || (nuevo ? 'Usuario habilitado como jurado.' : 'Usuario deshabilitado como jurado.'));
+                } catch (e) {
+                    showError(mensajeError(e, 'No se pudo actualizar el jurado.'));
+                } finally {
+                    boton.disabled = false;
+                }
+            });
+            listaJurados.appendChild(fila);
+        });
+    };
+
+    const cargarUsuariosJurado = async (buscar) => {
+        const seq = ++juradosSeq;
+        juradosCargando = true;
+        if (listaJurados) listaJurados.innerHTML = '<div class="comcons-jurados-vacio">Cargando usuarios…</div>';
+        try {
+            const q = String(buscar || '').trim();
+            const res = await apiRequest('/api/admin/jurados' + (q ? '?buscar=' + encodeURIComponent(q) : ''));
+            if (seq !== juradosSeq) return;
+            if (!res || res.success === false) {
+                throw new Error(((res && res.error) || 'No se pudo cargar la lista de usuarios.') + (res && res.detalle ? ' (' + res.detalle + ')' : ''));
+            }
+            juradosCargando = false;
+            juradosCargadosOk = true;
+            juradosTotal = Number(res && res.total) || 0;
+            juradosHabilitados = Number(res && res.jurados) || 0;
+            actualizarResumenJurados();
+            pintarUsuariosJurado((res && res.usuarios) || []);
+        } catch (e) {
+            if (seq !== juradosSeq) return;
+            juradosCargando = false;
+            juradosCargadosOk = false;
+            if (resumenJurados) resumenJurados.textContent = 'No se pudo cargar la lista de usuarios.';
+            if (listaJurados) {
+                listaJurados.innerHTML = `<div class="comcons-jurados-vacio">${escapeHtml(mensajeError(e, 'No se pudieron cargar los usuarios.'))}<button type="button" class="comcons-jurados-reintentar">Reintentar</button></div>`;
+                const btnReintentar = listaJurados.querySelector('.comcons-jurados-reintentar');
+                if (btnReintentar) {
+                    btnReintentar.addEventListener('click', () => cargarUsuariosJurado(inputBuscarJurado ? inputBuscarJurado.value : ''));
+                }
+            }
+        }
+    };
+    const btnVarsBases = form.querySelector('[data-bases-vars-toggle]');
+    if (btnVarsBases) {
+        btnVarsBases.addEventListener('click', () => {
+            const abrir = btnVarsBases.getAttribute('aria-expanded') !== 'true';
+            btnVarsBases.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+            const panelVars = form.querySelector('#comcons-bases-vars');
+            if (panelVars) panelVars.hidden = !abrir;
+        });
+    }
+
+    // ============================================
+    // MÉTODOS DE COBRO (mismo flujo que Monetización del perfil)
+    // ============================================
+    const bancosCobro = BANCOS_VE.filter((b) => !!b.codigo);
+    const simplesCobro = [
+        { id: 'binance', nombre: 'Binance', corto: 'BNB', color: '#b58c00' },
+        { id: 'paypal', nombre: 'PayPal', corto: 'PP', color: '#003087' }
+    ];
+    const metodosCobro = [];
+    if (config.pago_movil_banco || config.pago_movil_telefono || config.pago_movil_rif || config.pago_movil_titular) {
+        metodosCobro.push({
+            tipo: 'pago_movil', banco: config.pago_movil_banco || '', telefono: config.pago_movil_telefono || '',
+            rif: config.pago_movil_rif || '', titular: config.pago_movil_titular || ''
+        });
+    }
+    if (config.transferencia_banco || config.transferencia_cuenta || config.transferencia_titular || config.transferencia_rif) {
+        metodosCobro.push({
+            tipo: 'transferencia', banco: config.transferencia_banco || '', cuenta: config.transferencia_cuenta || '',
+            titular: config.transferencia_titular || '', rif: config.transferencia_rif || ''
+        });
+    }
+    if (config.binance_id || config.binance_usdt_red) {
+        metodosCobro.push({ tipo: 'binance', id: config.binance_id || '', red: config.binance_usdt_red || '' });
+    }
+    if (config.paypal_correo || config.paypal_enlace) {
+        metodosCobro.push({ tipo: 'paypal', correo: config.paypal_correo || '', enlace: config.paypal_enlace || '' });
+    }
+
+    const selectTrigger = form.querySelector('#comcons-cobro-trigger');
+    const selectDropdown = form.querySelector('#comcons-cobro-dropdown');
+    const panel = form.querySelector('#comcons-cobro-panel');
+    const lista = form.querySelector('#comcons-cobro-lista');
+
+    const buscarBanco = (nombre) => bancosCobro.find((b) => b.nombre === nombre) ||
+        BANCOS_VE.find((b) => b.nombre === nombre) || null;
+    const tituloCobro = (m) => {
+        if (m.tipo === 'pago_movil') return (m.banco || 'Banco') + ' · Pago Móvil';
+        if (m.tipo === 'transferencia') return (m.banco || 'Banco') + ' · Transferencia';
+        if (m.tipo === 'binance') return 'Binance';
+        return 'PayPal';
+    };
+    const resumenCobro = (m) => {
+        const partes = [];
+        if (m.tipo === 'pago_movil') {
+            if (m.telefono) partes.push(m.telefono);
+            if (m.rif) partes.push(m.rif);
+            if (m.titular) partes.push(m.titular);
+        } else if (m.tipo === 'transferencia') {
+            if (m.cuenta) partes.push(m.cuenta);
+            if (m.titular) partes.push(m.titular);
+            if (m.rif) partes.push(m.rif);
+        } else if (m.tipo === 'binance') {
+            if (m.id) partes.push(m.id);
+            if (m.red) partes.push(m.red);
+        } else {
+            if (m.correo) partes.push(m.correo);
+            if (m.enlace) partes.push(m.enlace);
+        }
+        return partes.join(' · ');
+    };
+    const badgeCobro = (m) => {
+        if (m.tipo === 'pago_movil' || m.tipo === 'transferencia') {
+            const b = buscarBanco(m.banco);
+            return b ? { corto: b.corto, color: b.color, logo: b.codigo } : { corto: '?', color: '#777', logo: '' };
+        }
+        if (m.tipo === 'binance') return { corto: 'BNB', color: '#b58c00', logo: 'binance' };
+        return { corto: 'PP', color: '#003087', logo: 'paypal' };
+    };
+    const pintarLogo = (caja, def) => {
+        caja.textContent = def.corto;
+        if (!def.logo) return;
+        const img = document.createElement('img');
+        img.className = 'comcons-cobro-logo';
+        img.alt = '';
+        img.addEventListener('load', () => {
+            caja.textContent = '';
+            caja.classList.add('con-logo');
+            caja.appendChild(img);
+        });
+        img.addEventListener('error', () => {
+            caja.classList.remove('con-logo');
+            caja.textContent = def.corto;
+        });
+        img.src = 'iconos/pagos/' + def.logo + '.png';
+    };
+    const cerrarPanel = () => {
+        if (!panel) return;
+        panel.hidden = true;
+        panel.innerHTML = '';
+    };
+    const cerrarDropdown = () => {
+        if (selectDropdown) selectDropdown.classList.remove('open');
+        if (selectTrigger) selectTrigger.setAttribute('aria-expanded', 'false');
+    };
+    const pintarListaCobro = () => {
+        if (!lista) return;
+        lista.innerHTML = '';
+        if (!metodosCobro.length) {
+            lista.innerHTML = '<div class="comcons-cobro-vacio">Aún no has añadido métodos de cobro.</div>';
+            return;
+        }
+        metodosCobro.forEach((m, idx) => {
+            const def = badgeCobro(m);
+            const item = document.createElement('div');
+            item.className = 'comcons-cobro-item';
+            item.innerHTML = `
+                <span class="comcons-cobro-badge" style="--cobro-color:${def.color}"><span class="comcons-cobro-siglas"></span></span>
+                <span class="comcons-cobro-info"><strong>${escapeHtml(tituloCobro(m))}</strong><span>${escapeHtml(resumenCobro(m))}</span></span>
+                <button type="button" class="comcons-cobro-quitar" aria-label="Quitar ${escapeHtml(tituloCobro(m))}">×</button>`;
+            const caja = item.querySelector('.comcons-cobro-badge');
+            pintarLogo(caja, def);
+            item.querySelector('.comcons-cobro-quitar').addEventListener('click', () => {
+                metodosCobro.splice(idx, 1);
+                pintarListaCobro();
+            });
+            lista.appendChild(item);
+        });
+    };
+    const yaTieneTipo = (tipo) => metodosCobro.some((m) => m.tipo === tipo);
+    const abrirFormularioCobro = (def, tipo) => {
+        if (!panel) return;
+        const nombreBanco = def.nombre;
+        let campos = [];
+        if (tipo === 'pago_movil') {
+            campos = [
+                { clave: 'telefono', etiqueta: 'Teléfono', placeholder: '0412 123 4567', max: 30 },
+                { clave: 'rif', etiqueta: 'RIF / Cédula', placeholder: 'J-12345678 / V-12345678', max: 30 },
+                { clave: 'titular', etiqueta: 'Titular', placeholder: 'Nombre y apellido', max: 150 }
+            ];
+        } else if (tipo === 'transferencia') {
+            campos = [
+                { clave: 'cuenta', etiqueta: 'Número de cuenta', placeholder: '0102 0000 0000 0000 0000', max: 60 },
+                { clave: 'titular', etiqueta: 'Titular', placeholder: 'Nombre y apellido', max: 150 },
+                { clave: 'rif', etiqueta: 'RIF / Cédula (opcional)', placeholder: 'J-12345678', max: 30 }
+            ];
+        } else if (def.id === 'binance') {
+            campos = [
+                { clave: 'id', etiqueta: 'Correo o ID de Binance', placeholder: 'correo@ejemplo.com', max: 100 },
+                { clave: 'red', etiqueta: 'Red USDT', placeholder: 'TRC20 / BEP20', max: 50 }
+            ];
+        } else {
+            campos = [
+                { clave: 'correo', etiqueta: 'Correo de PayPal', placeholder: 'correo@ejemplo.com', max: 150 },
+                { clave: 'enlace', etiqueta: 'Enlace de pago (opcional)', placeholder: 'https://paypal.me/...', max: 500 }
+            ];
+        }
+        const claveTipo = tipo || def.id;
+        if (yaTieneTipo(claveTipo)) {
+            const nombres = { pago_movil: 'Pago Móvil', transferencia: 'Transferencia', binance: 'Binance', paypal: 'PayPal' };
+            panel.hidden = false;
+            panel.innerHTML = `<p class="comcons-cobro-pregunta">Ya tienes configurado <strong>${nombres[claveTipo] || claveTipo}</strong>.</p>
+                <div class="comcons-cobro-acciones"><button type="button" class="comcons-cobro-cancelar">Entendido</button></div>`;
+            panel.querySelector('.comcons-cobro-cancelar').addEventListener('click', cerrarPanel);
+            return;
+        }
+        const titulo = tipo === 'pago_movil' ? nombreBanco + ' · Pago Móvil'
+            : tipo === 'transferencia' ? nombreBanco + ' · Transferencia bancaria' : def.nombre;
+        panel.hidden = false;
+        panel.innerHTML = `<p class="comcons-cobro-pregunta">${escapeHtml(titulo)}</p>
+            <div class="comcons-cobro-formulario">
+                ${campos.map((c) => `<label>${escapeHtml(c.etiqueta)}<input type="text" data-campo="${escapeHtml(c.clave)}" placeholder="${escapeHtml(c.placeholder)}" maxlength="${Number(c.max)}"></label>`).join('')}
+            </div>
+            <div class="comcons-cobro-acciones"><button type="button" class="comcons-cobro-add">Añadir</button><button type="button" class="comcons-cobro-cancelar">Cancelar</button></div>`;
+        panel.querySelector('.comcons-cobro-cancelar').addEventListener('click', cerrarPanel);
+        panel.querySelector('.comcons-cobro-add').addEventListener('click', () => {
+            const datos = {};
+            panel.querySelectorAll('input[data-campo]').forEach((el) => {
+                const input = /** @type {HTMLInputElement} */ (el);
+                const valor = input.value.trim();
+                if (valor) datos[input.dataset.campo || ''] = valor;
+            });
+            const tipoEntrada = tipo || def.id;
+            if (tipoEntrada === 'pago_movil') {
+                if (!datos.telefono) { alertaValidacionPago('Ingresa el teléfono de Pago Móvil.', 'error'); return; }
+                metodosCobro.push({ tipo: 'pago_movil', banco: nombreBanco, telefono: datos.telefono, rif: datos.rif || '', titular: datos.titular || '' });
+            } else if (tipoEntrada === 'transferencia') {
+                if (!datos.cuenta) { alertaValidacionPago('Ingresa el número de cuenta.', 'error'); return; }
+                metodosCobro.push({ tipo: 'transferencia', banco: nombreBanco, cuenta: datos.cuenta, titular: datos.titular || '', rif: datos.rif || '' });
+            } else if (tipoEntrada === 'binance') {
+                if (!datos.id) { alertaValidacionPago('Ingresa el correo o ID de Binance.', 'error'); return; }
+                metodosCobro.push({ tipo: 'binance', id: datos.id, red: datos.red || '' });
+            } else if (tipoEntrada === 'paypal') {
+                if (!datos.correo || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(datos.correo)) { alertaValidacionPago('Ingresa un correo de PayPal válido.', 'error'); return; }
+                metodosCobro.push({ tipo: 'paypal', correo: datos.correo, enlace: datos.enlace || '' });
+            }
+            pintarListaCobro();
+            cerrarPanel();
+        });
+    };
+    const preguntarTipoBancoCobro = (banco) => {
+        if (!panel) return;
+        panel.hidden = false;
+        panel.innerHTML = `<p class="comcons-cobro-pregunta">¿Cómo quieres cobrar por <strong>${escapeHtml(banco.nombre)}</strong>?</p>
+            <div class="comcons-cobro-acciones">
+                <button type="button" class="comcons-cobro-opcion" data-tipo="pago_movil">Pago Móvil</button>
+                <button type="button" class="comcons-cobro-opcion" data-tipo="transferencia">Transferencia bancaria</button>
+                <button type="button" class="comcons-cobro-cancelar">Cancelar</button>
+            </div>`;
+        panel.querySelectorAll('.comcons-cobro-opcion').forEach((b) => {
+            b.addEventListener('click', () => abrirFormularioCobro(banco, b.getAttribute('data-tipo') || ''));
+        });
+        panel.querySelector('.comcons-cobro-cancelar').addEventListener('click', cerrarPanel);
+    };
+    const pintarSelectCobro = () => {
+        if (!selectDropdown) return;
+        selectDropdown.innerHTML = '';
+        const opciones = [
+            ...bancosCobro.map((b) => ({ ...b, id: b.codigo, familia: 'banco' })),
+            ...simplesCobro.map((s) => ({ ...s, familia: 'simple' }))
+        ];
+        opciones.forEach((m) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'comcons-cobro-opcion-select';
+            b.setAttribute('role', 'option');
+            const icono = document.createElement('span');
+            icono.className = 'comcons-cobro-badge opcion';
+            icono.style.setProperty('--cobro-color', m.color);
+            pintarLogo(icono, { corto: m.corto, color: m.color, logo: m.codigo || m.id });
+            const nombre = document.createElement('span');
+            nombre.className = 'comcons-cobro-opcion-nombre';
+            nombre.textContent = m.nombre;
+            b.appendChild(icono);
+            b.appendChild(nombre);
+            b.addEventListener('click', () => {
+                cerrarDropdown();
+                if (m.familia === 'banco') preguntarTipoBancoCobro(m);
+                else abrirFormularioCobro(m, '');
+            });
+            selectDropdown.appendChild(b);
+        });
+    };
+    if (selectTrigger && selectDropdown) {
+        selectTrigger.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            const abrir = !selectDropdown.classList.contains('open');
+            if (abrir) cerrarPanel();
+            selectDropdown.classList.toggle('open', abrir);
+            selectTrigger.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+        });
+    }
+    if (cont._cobroAbort) cont._cobroAbort.abort();
+    const ac = new AbortController();
+    cont._cobroAbort = ac;
+    document.addEventListener('click', (ev) => {
+        const t = ev.target;
+        if (!selectDropdown || !selectTrigger) return;
+        if (!selectDropdown.contains(t) && !selectTrigger.contains(t)) cerrarDropdown();
+    }, { signal: ac.signal });
+    pintarSelectCobro();
+    pintarListaCobro();
+    if (inputBuscarJurado) {
+        inputBuscarJurado.addEventListener('input', () => {
+            if (juradosTimer) clearTimeout(juradosTimer);
+            juradosTimer = setTimeout(() => {
+                juradosTimer = null;
+                juradosIniciados = true;
+                cargarUsuariosJurado(inputBuscarJurado.value || '');
+            }, 280);
+        });
+    }
+    juradosIniciados = true;
+    cargarUsuariosJurado('');
+
+    // ============================================
+    // GUARDADO POR SECCIÓN
+    // ============================================
+    const guardarConfigSeccion = async (seccion, btn) => {
+        const payload = {};
+        if (seccion === 'bases') {
+            payload.bases_concurso = form.querySelector('[name="bases_concurso"]').value;
+        } else {
+            payload.pago_movil_banco = '';
+            payload.pago_movil_telefono = '';
+            payload.pago_movil_rif = '';
+            payload.pago_movil_titular = '';
+            payload.transferencia_banco = '';
+            payload.transferencia_cuenta = '';
+            payload.transferencia_titular = '';
+            payload.transferencia_rif = '';
+            payload.binance_id = '';
+            payload.binance_usdt_red = '';
+            payload.paypal_correo = '';
+            payload.paypal_enlace = '';
+            metodosCobro.forEach((m) => {
+                if (m.tipo === 'pago_movil') {
+                    payload.pago_movil_banco = m.banco || '';
+                    payload.pago_movil_telefono = m.telefono || '';
+                    payload.pago_movil_rif = m.rif || '';
+                    payload.pago_movil_titular = m.titular || '';
+                } else if (m.tipo === 'transferencia') {
+                    payload.transferencia_banco = m.banco || '';
+                    payload.transferencia_cuenta = m.cuenta || '';
+                    payload.transferencia_titular = m.titular || '';
+                    payload.transferencia_rif = m.rif || '';
+                } else if (m.tipo === 'binance') {
+                    payload.binance_id = m.id || '';
+                    payload.binance_usdt_red = m.red || '';
+                } else if (m.tipo === 'paypal') {
+                    payload.paypal_correo = m.correo || '';
+                    payload.paypal_enlace = m.enlace || '';
+                }
+            });
+            const tasaVal = form.querySelector('[name="tasa_ves_por_usd"]').value.trim();
+            payload.tasa_ves_por_usd = tasaVal === '' ? null : Number(tasaVal);
+            if (payload.tasa_ves_por_usd !== null && (!Number.isFinite(payload.tasa_ves_por_usd) || payload.tasa_ves_por_usd <= 0)) {
+                alertaValidacionPago('Tasa de cambio inválida.', 'error');
+                return;
+            }
+        }
+        const textoBoton = btn.textContent;
         btn.disabled = true;
-        setMsg(msg, 'info', 'Guardando…');
+        btn.textContent = 'Guardando…';
         try {
             await apiRequest('/api/admin/configuracion-pagos', { method: 'PUT', body: JSON.stringify(payload) });
-            setMsg(msg, 'exito', 'Configuración guardada.');
             btn.disabled = false;
+            btn.textContent = textoBoton;
+            showSuccess(seccion === 'bases' ? 'Bases universales guardadas.' : 'Métodos de cobro guardados.');
         } catch (e) {
-            setMsg(msg, 'error', mensajeError(e, 'No se pudo guardar la configuración.'));
             btn.disabled = false;
+            btn.textContent = textoBoton;
+            showError(mensajeError(e, 'No se pudo guardar la configuración.'));
         }
+    };
+    form.querySelectorAll('[data-guardar-config]').forEach((btn) => {
+        btn.addEventListener('click', () => guardarConfigSeccion(btn.getAttribute('data-guardar-config') || 'metodos', btn));
     });
 }
 
