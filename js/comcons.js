@@ -2975,7 +2975,7 @@ function abrirGeneradorDescripcionConcurso(form) {
                 </button>
             </div>
             <div class="comcons-gen-desc-cuerpo">
-                <p class="comcons-gen-desc-ia-nota">La IA buscará en la base cultural del Táchira la ficha más relacionada con el nombre del concurso y redactará dos propuestas. Revísalas y edítalas antes de guardar.</p>
+                <p class="comcons-gen-desc-ia-nota">La IA buscará información en internet sobre el nombre del concurso, siempre relacionada con el Táchira, y redactará dos propuestas con sus fuentes. Revísalas y edítalas antes de guardar.</p>
                 <div class="comcons-gen-desc-estado" id="comcons-gen-desc-estado" role="status" aria-live="polite"></div>
                 <div class="comcons-gen-desc-resultados" id="comcons-gen-desc-resultados"></div>
                 <div class="comcons-gen-desc-acciones">
@@ -2996,11 +2996,15 @@ function abrirGeneradorDescripcionConcurso(form) {
     const btnGenerar = overlay.querySelector('#comcons-gen-desc-generar');
     let generando = false;
 
-    const pintarResultados = (propuestas) => {
+    const pintarResultados = (propuestas, fuentes) => {
         if (!propuestas || !propuestas.length) {
             resultados.innerHTML = '<div class="comcons-gen-desc-vacio">No se generaron propuestas. Intenta de nuevo.</div>';
             return;
         }
+        const fuentesValidas = (Array.isArray(fuentes) ? fuentes : []).filter((f) => f && /^https?:\/\//i.test(String(f.url || '')));
+        const fuentesHtml = fuentesValidas.length
+            ? `<div class="comcons-gen-desc-fuentes"><span>Fuentes consultadas</span>${fuentesValidas.map((f) => `<a href="${escapeHtml(f.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(f.titulo || f.url)}</a>`).join('')}</div>`
+            : '';
         resultados.innerHTML = propuestas.map((p, idx) => `
             <article class="comcons-gen-desc-propuesta">
                 <div class="comcons-gen-desc-propuesta-cab">
@@ -3009,7 +3013,7 @@ function abrirGeneradorDescripcionConcurso(form) {
                 </div>
                 <p>${escapeHtml(p.descripcion || '')}</p>
                 <button type="button" class="comcons-gen-desc-usar" data-gen-usar="${idx}">Usar esta descripción</button>
-            </article>`).join('');
+            </article>`).join('') + fuentesHtml;
         resultados.querySelectorAll('[data-gen-usar]').forEach((btn) => {
             btn.addEventListener('click', () => {
                 const idx = Number(btn.getAttribute('data-gen-usar'));
@@ -3035,7 +3039,7 @@ function abrirGeneradorDescripcionConcurso(form) {
         generando = true;
         btnGenerar.disabled = true;
         btnGenerar.textContent = 'Generando con IA…';
-        estado.textContent = 'La IA está buscando en la base cultural del Táchira y redactando las propuestas…';
+        estado.textContent = 'La IA está buscando información en internet sobre el Táchira y redactando las propuestas…';
         estado.className = 'comcons-gen-desc-estado';
         try {
             const res = await apiRequest('/api/admin/comcons/generar-descripcion-ia', {
@@ -3044,7 +3048,7 @@ function abrirGeneradorDescripcionConcurso(form) {
             });
             if (!res || !res.success) throw new Error((res && res.error) || 'No se pudo generar la descripción con IA.');
             estado.textContent = '';
-            pintarResultados(res.propuestas || []);
+            pintarResultados(res.propuestas || [], res.fuentes || []);
         } catch (e) {
             estado.textContent = mensajeError(e, 'No se pudo generar la descripción con IA.');
             estado.className = 'comcons-gen-desc-estado error';
