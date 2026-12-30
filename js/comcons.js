@@ -3045,6 +3045,10 @@ function abrirGeneradorDescripcionConcurso(form) {
                 <div class="comcons-gen-desc-resultados" id="comcons-gen-desc-resultados"></div>
                 <div class="comcons-gen-desc-acciones">
                     <button type="button" class="comcons-btn comcons-btn-primario comcons-gen-desc-generar" id="comcons-gen-desc-generar">Generar propuestas</button>
+                    <button type="button" class="comcons-gen-desc-ia" id="comcons-gen-desc-generar-ia">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.9L18.7 9.7l-4.9 1.8L12 16.4l-1.8-4.9L5.3 9.7l4.9-1.8L12 3Z"></path><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"></path></svg>
+                        <span>Generar con IA</span>
+                    </button>
                 </div>
             </div>
         </div>`;
@@ -3064,6 +3068,8 @@ function abrirGeneradorDescripcionConcurso(form) {
     const estado = overlay.querySelector('#comcons-gen-desc-estado');
     const resultados = overlay.querySelector('#comcons-gen-desc-resultados');
     const btnGenerar = overlay.querySelector('#comcons-gen-desc-generar');
+    const btnIA = overlay.querySelector('#comcons-gen-desc-generar-ia');
+    let generandoPropuestas = false;
     const selectBtn = overlay.querySelector('#comcons-gen-municipio-btn');
     const selectTexto = overlay.querySelector('#comcons-gen-municipio-texto');
     const selectMenu = overlay.querySelector('#comcons-gen-municipio-menu');
@@ -3147,14 +3153,23 @@ function abrirGeneradorDescripcionConcurso(form) {
         });
     };
 
-    const generar = async () => {
+    const ejecutarGeneracion = async (conIA) => {
+        if (generandoPropuestas) return;
+        generandoPropuestas = true;
         btnGenerar.disabled = true;
-        btnGenerar.textContent = 'Generando…';
-        estado.textContent = 'Redactando propuestas con la base cultural del Táchira…';
+        if (btnIA) btnIA.disabled = true;
+        btnGenerar.textContent = conIA ? 'Generar propuestas' : 'Generando…';
+        if (btnIA) btnIA.textContent = conIA ? 'Generando con IA…' : 'Generar con IA';
+        estado.textContent = conIA
+            ? 'Redactando con IA usando la ficha del Táchira como contexto…'
+            : 'Redactando propuestas con la base cultural del Táchira…';
         estado.className = 'comcons-gen-desc-estado';
         try {
             const titulo = String((inputTitulo && inputTitulo.value) || '').trim() || 'Concurso de arte del Táchira';
-            const res = await apiRequest('/api/admin/comcons/generar-descripcion', {
+            const endpoint = conIA
+                ? '/api/admin/comcons/generar-descripcion-ia'
+                : '/api/admin/comcons/generar-descripcion';
+            const res = await apiRequest(endpoint, {
                 method: 'POST',
                 body: JSON.stringify({
                     titulo,
@@ -3173,8 +3188,11 @@ function abrirGeneradorDescripcionConcurso(form) {
             estado.className = 'comcons-gen-desc-estado error';
             showError(mensajeError(e, 'No se pudo generar la descripción.'));
         } finally {
+            generandoPropuestas = false;
             btnGenerar.disabled = false;
+            if (btnIA) btnIA.disabled = false;
             btnGenerar.textContent = 'Generar otras propuestas';
+            if (btnIA) btnIA.textContent = 'Generar con IA';
         }
     };
 
@@ -3219,7 +3237,8 @@ function abrirGeneradorDescripcionConcurso(form) {
             });
         });
     });
-    btnGenerar.addEventListener('click', generar);
+    btnGenerar.addEventListener('click', () => ejecutarGeneracion(false));
+    if (btnIA) btnIA.addEventListener('click', () => ejecutarGeneracion(true));
 
     // Cargar catálogo de fichas y generar las primeras propuestas.
     (async () => {
@@ -3233,7 +3252,7 @@ function abrirGeneradorDescripcionConcurso(form) {
         }
         pintarListaMunicipios('');
         actualizarFichas();
-        await generar();
+        await ejecutarGeneracion(false);
     })();
 }
 
