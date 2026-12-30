@@ -1179,6 +1179,79 @@ function bindFormObra(form, comconId) {
     });
 }
 
+let descripcionModalKeyHandler = null;
+
+function cerrarModalDescripcionConcurso() {
+    const overlay = document.getElementById('comcons-desc-modal-overlay');
+    if (overlay) overlay.remove();
+    if (descripcionModalKeyHandler) {
+        document.removeEventListener('keydown', descripcionModalKeyHandler);
+        descripcionModalKeyHandler = null;
+    }
+}
+
+async function abrirModalDescripcionConcurso(id) {
+    if (!id) return;
+    cerrarModalDescripcionConcurso();
+    const overlay = document.createElement('div');
+    overlay.id = 'comcons-desc-modal-overlay';
+    overlay.className = 'comcons-desc-modal-overlay';
+    overlay.innerHTML = '<div class="comcons-desc-modal" role="dialog" aria-modal="true" aria-labelledby="comcons-desc-modal-titulo"><div class="comcons-desc-modal-cargando">Cargando descripción…</div></div>';
+    overlay.addEventListener('click', (ev) => {
+        if (ev.target === overlay) cerrarModalDescripcionConcurso();
+    });
+    document.body.appendChild(overlay);
+    descripcionModalKeyHandler = (ev) => {
+        if (ev.key === 'Escape') {
+            ev.preventDefault();
+            cerrarModalDescripcionConcurso();
+        }
+    };
+    document.addEventListener('keydown', descripcionModalKeyHandler);
+    try {
+        let comcon = concursosPublicosCache[String(id)];
+        if (!comcon || typeof comcon.descripcion === 'undefined') {
+            const res = await apiRequest(`/comcons/${encodeURIComponent(String(id))}`);
+            if (res && res.success && res.comcon) {
+                comcon = res.comcon;
+                concursosPublicosCache[String(res.comcon.id)] = res.comcon;
+            }
+        }
+        if (!overlay.isConnected) return;
+        if (!comcon) throw new Error('Concurso no encontrado.');
+        const descripcion = String(comcon.descripcion || '').trim();
+        overlay.querySelector('.comcons-desc-modal').innerHTML = `
+            <div class="comcons-desc-modal-cabecera">
+                <div class="comcons-desc-modal-titulos">
+                    <span class="comcons-desc-modal-etiqueta">Descripción del concurso</span>
+                    <h3 id="comcons-desc-modal-titulo">${escapeHtml(comcon.titulo || 'Concurso')}</h3>
+                </div>
+                <button type="button" class="comcons-desc-modal-cerrar" aria-label="Cerrar descripción">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+                </button>
+            </div>
+            <div class="comcons-desc-modal-cuerpo">
+                ${descripcion ? `<p class="comcons-desc-modal-texto">${textoConSaltos(descripcion)}</p>` : '<p class="comcons-desc-modal-vacio">Este concurso aún no tiene descripción.</p>'}
+            </div>`;
+        overlay.querySelector('.comcons-desc-modal-cerrar').addEventListener('click', cerrarModalDescripcionConcurso);
+    } catch (e) {
+        if (!overlay.isConnected) return;
+        overlay.querySelector('.comcons-desc-modal').innerHTML = `
+            <div class="comcons-desc-modal-cabecera">
+                <div class="comcons-desc-modal-titulos">
+                    <span class="comcons-desc-modal-etiqueta">Descripción del concurso</span>
+                </div>
+                <button type="button" class="comcons-desc-modal-cerrar" aria-label="Cerrar descripción">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+                </button>
+            </div>
+            <div class="comcons-desc-modal-cuerpo">
+                <p class="comcons-desc-modal-vacio">${escapeHtml(mensajeError(e, 'No se pudo cargar la descripción.'))}</p>
+            </div>`;
+        overlay.querySelector('.comcons-desc-modal-cerrar').addEventListener('click', cerrarModalDescripcionConcurso);
+    }
+}
+
 async function renderDetalle(id, opciones = {}) {
     document.body.classList.remove('comcons-admin-en-formulario');
     cancelarPreloaderComcons();
@@ -2867,6 +2940,169 @@ function cerrarFormularioAdmin() {
     return true;
 }
 
+let generadorDescripcionKeyHandler = null;
+
+const GENERADOR_TEMAS = [
+    ['auto', 'Detectar por título'],
+    ['rostros', 'Rostros y oficios'],
+    ['montanas', 'Montañas y paisajes'],
+    ['cafe', 'Café y caminos'],
+    ['fiestas', 'Fiestas y tradiciones'],
+    ['cocina', 'Cocina y mercados'],
+    ['musica_artesania', 'Música y artesanía'],
+    ['frontera_sociedad', 'Frontera y sociedad'],
+    ['historia_memoria', 'Historia y memoria'],
+    ['general', 'Identidad tachirense']
+];
+
+const GENERADOR_TONOS = [
+    ['cultural', 'Cultural'],
+    ['narrativo', 'Narrativo'],
+    ['juvenil', 'Juvenil'],
+    ['formal', 'Formal']
+];
+
+function cerrarGeneradorDescripcion() {
+    const overlay = document.getElementById('comcons-gen-desc-overlay');
+    if (overlay) overlay.remove();
+    if (generadorDescripcionKeyHandler) {
+        document.removeEventListener('keydown', generadorDescripcionKeyHandler);
+        generadorDescripcionKeyHandler = null;
+    }
+}
+
+function abrirGeneradorDescripcionConcurso(form) {
+    if (!form) return;
+    cerrarGeneradorDescripcion();
+    const inputTitulo = form.querySelector('[name="titulo"]');
+    const textarea = form.querySelector('[name="descripcion"]');
+    const tituloActual = String((inputTitulo && inputTitulo.value) || '').trim();
+    let temaSeleccionado = 'auto';
+    let tonoSeleccionado = 'cultural';
+
+    const overlay = document.createElement('div');
+    overlay.id = 'comcons-gen-desc-overlay';
+    overlay.className = 'comcons-gen-desc-overlay';
+    overlay.innerHTML = `
+        <div class="comcons-gen-desc-modal" role="dialog" aria-modal="true" aria-labelledby="comcons-gen-desc-titulo">
+            <div class="comcons-gen-desc-cabecera">
+                <div class="comcons-gen-desc-titulos">
+                    <span class="comcons-gen-desc-etiqueta">Asistente cultural · Táchira</span>
+                    <h3 id="comcons-gen-desc-titulo">Generar descripción</h3>
+                    <p class="comcons-gen-desc-sub">${tituloActual ? 'Para: <strong>' + escapeHtml(tituloActual) + '</strong>' : 'Escribe primero el título del concurso para ajustar mejor la propuesta.'}</p>
+                </div>
+                <button type="button" class="comcons-gen-desc-cerrar" aria-label="Cerrar generador">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+                </button>
+            </div>
+            <div class="comcons-gen-desc-cuerpo">
+                <div class="comcons-gen-desc-grupo">
+                    <span class="comcons-gen-desc-label">Tema</span>
+                    <div class="comcons-gen-desc-chips" data-gen-temas>
+                        ${GENERADOR_TEMAS.map(([id, label]) => `<button type="button" class="comcons-gen-desc-chip${id === 'auto' ? ' activo' : ''}" data-gen-tema="${id}" aria-pressed="${id === 'auto' ? 'true' : 'false'}">${escapeHtml(label)}</button>`).join('')}
+                    </div>
+                </div>
+                <div class="comcons-gen-desc-grupo">
+                    <span class="comcons-gen-desc-label">Tono</span>
+                    <div class="comcons-gen-desc-chips" data-gen-tonos>
+                        ${GENERADOR_TONOS.map(([id, label]) => `<button type="button" class="comcons-gen-desc-chip${id === 'cultural' ? ' activo' : ''}" data-gen-tono="${id}" aria-pressed="${id === 'cultural' ? 'true' : 'false'}">${escapeHtml(label)}</button>`).join('')}
+                    </div>
+                </div>
+                <div class="comcons-gen-desc-estado" id="comcons-gen-desc-estado" role="status" aria-live="polite"></div>
+                <div class="comcons-gen-desc-resultados" id="comcons-gen-desc-resultados"></div>
+                <div class="comcons-gen-desc-acciones">
+                    <button type="button" class="comcons-btn comcons-btn-primario comcons-gen-desc-generar" id="comcons-gen-desc-generar">Generar propuestas</button>
+                </div>
+            </div>
+        </div>`;
+    document.body.appendChild(overlay);
+    overlay.addEventListener('click', (ev) => { if (ev.target === overlay) cerrarGeneradorDescripcion(); });
+    generadorDescripcionKeyHandler = (ev) => {
+        if (ev.key === 'Escape') { ev.preventDefault(); cerrarGeneradorDescripcion(); }
+    };
+    document.addEventListener('keydown', generadorDescripcionKeyHandler);
+    overlay.querySelector('.comcons-gen-desc-cerrar').addEventListener('click', cerrarGeneradorDescripcion);
+
+    const estado = overlay.querySelector('#comcons-gen-desc-estado');
+    const resultados = overlay.querySelector('#comcons-gen-desc-resultados');
+    const btnGenerar = overlay.querySelector('#comcons-gen-desc-generar');
+
+    const pintarResultados = (propuestas) => {
+        if (!propuestas || !propuestas.length) {
+            resultados.innerHTML = '<div class="comcons-gen-desc-vacio">No se generaron propuestas. Intenta de nuevo.</div>';
+            return;
+        }
+        resultados.innerHTML = propuestas.map((p, idx) => `
+            <article class="comcons-gen-desc-propuesta">
+                <div class="comcons-gen-desc-propuesta-cab">
+                    <span>Propuesta ${idx + 1}</span>
+                    <span>${escapeHtml(p.etiqueta_tema || '')}</span>
+                </div>
+                <p>${escapeHtml(p.descripcion || '')}</p>
+                <button type="button" class="comcons-gen-desc-usar" data-gen-usar="${idx}">Usar esta descripción</button>
+            </article>`).join('');
+        resultados.querySelectorAll('[data-gen-usar]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const idx = Number(btn.getAttribute('data-gen-usar'));
+                const p = propuestas[idx];
+                if (!p || !textarea) return;
+                textarea.value = p.descripcion || '';
+                textarea.dispatchEvent(new Event('input', { bubbles: true }));
+                cerrarGeneradorDescripcion();
+                showSuccess('Descripción insertada. Puedes editarla antes de guardar el concurso.');
+                if (typeof textarea.focus === 'function') textarea.focus();
+            });
+        });
+    };
+
+    const generar = async () => {
+        btnGenerar.disabled = true;
+        btnGenerar.textContent = 'Generando…';
+        estado.textContent = 'Redactando propuestas con la base cultural del Táchira…';
+        estado.className = 'comcons-gen-desc-estado';
+        try {
+            const titulo = String((inputTitulo && inputTitulo.value) || '').trim() || 'Concurso de arte del Táchira';
+            const res = await apiRequest('/api/admin/comcons/generar-descripcion', {
+                method: 'POST',
+                body: JSON.stringify({ titulo, tema: temaSeleccionado, tono: tonoSeleccionado })
+            });
+            if (!res || !res.success) throw new Error((res && res.error) || 'No se pudo generar la descripción.');
+            estado.textContent = '';
+            pintarResultados(res.propuestas || []);
+        } catch (e) {
+            estado.textContent = mensajeError(e, 'No se pudo generar la descripción.');
+            estado.className = 'comcons-gen-desc-estado error';
+            showError(mensajeError(e, 'No se pudo generar la descripción.'));
+        } finally {
+            btnGenerar.disabled = false;
+            btnGenerar.textContent = 'Generar otras propuestas';
+        }
+    };
+
+    overlay.querySelectorAll('[data-gen-tema]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            temaSeleccionado = btn.getAttribute('data-gen-tema') || 'auto';
+            overlay.querySelectorAll('[data-gen-tema]').forEach((b) => {
+                const activo = b === btn;
+                b.classList.toggle('activo', activo);
+                b.setAttribute('aria-pressed', activo ? 'true' : 'false');
+            });
+        });
+    });
+    overlay.querySelectorAll('[data-gen-tono]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            tonoSeleccionado = btn.getAttribute('data-gen-tono') || 'cultural';
+            overlay.querySelectorAll('[data-gen-tono]').forEach((b) => {
+                const activo = b === btn;
+                b.classList.toggle('activo', activo);
+                b.setAttribute('aria-pressed', activo ? 'true' : 'false');
+            });
+        });
+    });
+    btnGenerar.addEventListener('click', generar);
+    generar();
+}
+
 function pintarFormularioConcurso(cont, concurso) {
     const wrap = cont.querySelector('#comcons-admin-form-wrap');
     if (!wrap) return;
@@ -2919,7 +3155,16 @@ function pintarFormularioConcurso(cont, concurso) {
                     <h3 class="comcons-admin-wizard-titulo">Descripción</h3>
                     <p class="comcons-admin-wizard-sub">Cuenta de qué trata el concurso y qué pueden esperar los artistas.</p>
                 </div>
-                <label class="comcons-campo"><span>Descripción del concurso</span><textarea name="descripcion" rows="8" maxlength="10000" placeholder="Describe el concurso...">${v(c.descripcion)}</textarea></label>
+                <div class="comcons-campo comcons-campo-descripcion">
+                    <div class="comcons-desc-campo-cabecera">
+                        <span>Descripción del concurso</span>
+                        <button type="button" class="comcons-btn-generar-descripcion" id="comcons-btn-generar-descripcion">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.9L18.7 9.7l-4.9 1.8L12 16.4l-1.8-4.9L5.3 9.7l4.9-1.8L12 3Z"></path><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"></path></svg>
+                            <span>Generar descripción</span>
+                        </button>
+                    </div>
+                    <textarea name="descripcion" rows="8" maxlength="10000" placeholder="Describe el concurso...">${v(c.descripcion)}</textarea>
+                </div>
             </section>
 
             <section class="comcons-form-seccion comcons-form-paso" data-paso="3" hidden>
@@ -3030,6 +3275,8 @@ function pintarFormularioConcurso(cont, concurso) {
         cerrarFormularioAdmin();
     });
     if (!form) return;
+    const btnGenerarDesc = form.querySelector('#comcons-btn-generar-descripcion');
+    if (btnGenerarDesc) btnGenerarDesc.addEventListener('click', () => abrirGeneradorDescripcionConcurso(form));
 
     // Desplegables con el estilo de la página (no el <select> nativo de Android).
     initCustomSelect(form.querySelector('#comcons-admin-tipo'), 'Selecciona tipo');
@@ -7402,12 +7649,7 @@ export function setupComcons() {
         if (descLink) {
             ev.preventDefault();
             const id = Number(descLink.getAttribute('data-comcons-descripcion'));
-            if (id) {
-                cancelarPreloaderComcons();
-                vista = 'detalle';
-                concursoActualId = id;
-                renderDetalle(id, { enfoque: 'descripcion' });
-            }
+            if (id) abrirModalDescripcionConcurso(id);
             return;
         }
         const verComprobanteAdmin = target.closest('[data-admin-ver-comprobante]');
