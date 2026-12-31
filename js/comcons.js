@@ -374,6 +374,31 @@ function marcarModoCarruselComcons(activo) {
     document.body.classList.toggle('comcons-modo-lista-activo', !!activo);
 }
 
+function posicionarIndicadorTabComcons(animar = true) {
+    const tabs = document.getElementById('comcons-tabs');
+    if (!tabs) return;
+    const inner = tabs.querySelector('.comcons-tabs-inner');
+    const activo = tabs.querySelector('.comcons-tab.activo');
+    const indicador = tabs.querySelector('.comcons-tab-indicador');
+    if (!inner || !activo || !indicador) return;
+    const left = activo.offsetLeft;
+    const width = activo.offsetWidth;
+    if (!width) return;
+    if (!animar) {
+        indicador.style.transition = 'none';
+        indicador.style.transform = `translateX(${left}px)`;
+        indicador.style.width = width + 'px';
+        indicador.style.opacity = '1';
+        requestAnimationFrame(() => {
+            if (indicador) indicador.style.transition = '';
+        });
+        return;
+    }
+    indicador.style.opacity = '1';
+    indicador.style.transform = `translateX(${left}px)`;
+    indicador.style.width = width + 'px';
+}
+
 function pintarTabsComcons() {
     const tabs = document.getElementById('comcons-tabs');
     if (!tabs) return;
@@ -383,8 +408,9 @@ function pintarTabsComcons() {
         `<button type="button" class="comcons-tab${filtroFase === id ? ' activo' : ''}" data-comcons-filtro="${id}"` +
         (id === 'abierto' ? ' title="Inscripciones abiertas"' : '') +
         ` aria-pressed="${filtroFase === id}">${label}</button>`
-    ).join('') + '</div>';
+    ).join('') + '<span class="comcons-tab-indicador" aria-hidden="true"></span></div>';
     tabs.classList.remove('hidden');
+    posicionarIndicadorTabComcons(false);
 }
 
 const ADMIN_TABS = [
@@ -397,8 +423,9 @@ function pintarTabsAdmin() {
     if (!tabs) return;
     tabs.innerHTML = '<div class="comcons-tabs-inner comcons-tabs-admin">' + ADMIN_TABS.map(([id, label]) =>
         `<button type="button" class="comcons-tab${adminPestana === id ? ' activo' : ''}" data-admin-tab="${id}" aria-pressed="${adminPestana === id}">${label}</button>`
-    ).join('') + '</div>';
+    ).join('') + '<span class="comcons-tab-indicador" aria-hidden="true"></span></div>';
     tabs.classList.remove('hidden');
+    requestAnimationFrame(() => posicionarIndicadorTabComcons(false));
 }
 
 function mostrarPreloaderComcons() {
@@ -754,16 +781,43 @@ function htmlCarruselConcursos(concursos) {
         </div>`;
 }
 
-async function renderLista() {
+function htmlCargandoPuntos(label = 'Cargando…') {
+    return `<div class="comcons-cargando-puntos" role="status" aria-label="${escapeHtml(label)}"><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span></div>`;
+}
+
+function htmlVacioConcursos({ titulo, texto, accion = '' }) {
+    return `<div class="comcons-vacio comcons-vacio-ilustrado" role="status">
+        <div class="comcons-vacio-arte" aria-hidden="true">
+            <span class="comcons-vacio-halo"></span>
+            <span class="comcons-vacio-orbita orbita-1"><i></i></span>
+            <span class="comcons-vacio-orbita orbita-2"><i></i></span>
+            <span class="comcons-vacio-icono">
+                <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="32" cy="25" r="13"></circle>
+                    <path d="M32 17.5l2.3 4.7 5.2.8-3.8 3.7.9 5.2-4.6-2.5-4.6 2.5.9-5.2-3.8-3.7 5.2-.8L32 17.5Z" fill="currentColor" stroke="none"></path>
+                    <path d="M24 37l-4 18 12-6 12 6-4-18"></path>
+                </svg>
+            </span>
+            <span class="comcons-vacio-destello d1">✦</span>
+            <span class="comcons-vacio-destello d2">✦</span>
+            <span class="comcons-vacio-destello d3">·</span>
+        </div>
+        <strong class="comcons-vacio-titulo">${escapeHtml(titulo)}</strong>
+        ${texto ? `<span class="comcons-vacio-texto">${escapeHtml(texto)}</span>` : ''}
+        ${accion}
+    </div>`;
+}
+
+async function renderLista(opciones = {}) {
     document.body.classList.remove('comcons-admin-en-formulario');
     cancelarPreloaderComcons();
     vista = 'lista';
     concursoActualId = null;
-    pintarTabsComcons();
+    if (!opciones.conservarTabs) pintarTabsComcons();
     marcarModoCarruselComcons(true);
     const cont = document.getElementById('comcons-vista');
     if (!cont) return;
-    cont.innerHTML = '<div class="comcons-cargando">Cargando concursos…</div>';
+    cont.innerHTML = htmlCargandoPuntos('Cargando concursos');
     await verificarAdmin();
     actualizarBotonAdmin();
     let res;
@@ -806,9 +860,17 @@ async function renderLista() {
     const visibles = concursos.filter(coincideFiltro);
     let html = '';
     if (!visibles.length) {
-        html = `<div class="comcons-vacio">${concursos.length
-            ? 'No hay concursos en este filtro.'
-            : (adminEs ? 'Aún no hay concursos publicados. Crea el primero desde el Panel admin.' : 'Aún no hay concursos publicados. Vuelve pronto.')}</div>`;
+        if (concursos.length) {
+            html = htmlVacioConcursos({
+                titulo: 'Aún no hay concursos aquí',
+                texto: 'Prueba con otro filtro o vuelve pronto.'
+            });
+        } else {
+            html = htmlVacioConcursos({
+                titulo: 'Aún no hay concursos publicados',
+                texto: adminEs ? 'Crea el primero desde el Panel admin.' : 'Vuelve pronto para descubrir los próximos.'
+            });
+        }
     } else {
         html = htmlCarruselConcursos(visibles);
     }
@@ -1559,7 +1621,7 @@ async function cargarAdminPestana() {
 async function cargarAdminConcursos() {
     const cont = document.getElementById('comcons-admin-contenido');
     if (!cont) return;
-    cont.innerHTML = '<div class="comcons-cargando">Cargando concursos…</div>';
+    cont.innerHTML = htmlCargandoPuntos('Cargando concursos');
     try {
         const res = await apiRequest('/api/admin/comcons');
         if (!res || !res.success) throw new Error('No se pudieron cargar los concursos.');
@@ -3472,9 +3534,8 @@ function pintarFormularioConcurso(cont, concurso) {
                 <div class="comcons-campo comcons-campo-descripcion">
                     <div class="comcons-desc-campo-cabecera">
                         <span>Descripción del concurso</span>
-                        <button type="button" class="comcons-btn-generar-descripcion" id="comcons-btn-generar-descripcion">
+                        <button type="button" class="comcons-btn-generar-descripcion comcons-btn-generar-descripcion-icono" id="comcons-btn-generar-descripcion" aria-label="Generar descripción con IA" title="Generar descripción con IA">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.9L18.7 9.7l-4.9 1.8L12 16.4l-1.8-4.9L5.3 9.7l4.9-1.8L12 3Z"></path><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"></path></svg>
-                            <span>Generar descripción</span>
                         </button>
                     </div>
                     <textarea name="descripcion" rows="8" maxlength="10000" placeholder="Describe el concurso...">${v(c.descripcion)}</textarea>
@@ -3577,14 +3638,61 @@ function pintarFormularioConcurso(cont, concurso) {
                     </div>
                 </div>
                 <div class="comcons-proceso-info">
-                    <strong>Proceso del concurso</strong>
-                    <ol>
-                        <li><b>Inscripciones:</b> desde la apertura hasta el cierre. Las obras se suben dentro de este plazo.</li>
-                        <li><b>Finalistas:</b> el jurado evalúa las obras y publica hasta 15 finalistas.</li>
-                        <li><b>Votación:</b> jurado 60 %, comunidad 20 % y participantes 20 %. La votación solo estará activa entre la apertura y el cierre indicados.</li>
-                        <li><b>Resultados:</b> se publican ganadores y se entrega el 100 % del pozo acumulado.</li>
-                    </ol>
-                    <p>Para publicar el concurso deben estar definidas las seis fechas y en este orden: apertura → cierre → finalistas → inicio de votación → cierre de votación → resultados.</p>
+                    <div class="comcons-proceso-info-head">
+                        <div class="comcons-proceso-info-titulos">
+                            <span class="comcons-proceso-info-eyebrow">Etapas y evaluación</span>
+                            <strong>Proceso del concurso</strong>
+                        </div>
+                        <span class="comcons-proceso-info-badge">4 etapas</span>
+                    </div>
+                    <div class="comcons-proceso-info-pasos">
+                        <div class="comcons-proceso-info-paso">
+                            <span class="comcons-proceso-info-num" aria-hidden="true">01</span>
+                            <div>
+                                <strong>Inscripciones</strong>
+                                <p>Subida y verificación de obras.</p>
+                            </div>
+                        </div>
+                        <div class="comcons-proceso-info-paso">
+                            <span class="comcons-proceso-info-num" aria-hidden="true">02</span>
+                            <div>
+                                <strong>Finalistas</strong>
+                                <p>Hasta 15 obras seleccionadas por el jurado.</p>
+                            </div>
+                        </div>
+                        <div class="comcons-proceso-info-paso">
+                            <span class="comcons-proceso-info-num" aria-hidden="true">03</span>
+                            <div>
+                                <strong>Votación</strong>
+                                <p>Solo dentro de las fechas indicadas.</p>
+                            </div>
+                        </div>
+                        <div class="comcons-proceso-info-paso">
+                            <span class="comcons-proceso-info-num" aria-hidden="true">04</span>
+                            <div>
+                                <strong>Resultados</strong>
+                                <p>Ganadores y entrega del pozo acumulado.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="comcons-proceso-pesos" aria-label="Ponderación de la evaluación">
+                        <div class="comcons-proceso-peso">
+                            <span>Jurado</span>
+                            <strong>60 %</strong>
+                            <i aria-hidden="true"><b style="width:60%"></b></i>
+                        </div>
+                        <div class="comcons-proceso-peso">
+                            <span>Comunidad</span>
+                            <strong>20 %</strong>
+                            <i aria-hidden="true"><b style="width:20%"></b></i>
+                        </div>
+                        <div class="comcons-proceso-peso">
+                            <span>Participantes</span>
+                            <strong>20 %</strong>
+                            <i aria-hidden="true"><b style="width:20%"></b></i>
+                        </div>
+                    </div>
+                    <p class="comcons-proceso-info-nota">Orden obligatorio de las seis fechas: apertura → cierre → finalistas → votación → resultados.</p>
                 </div>
             </section>
 
@@ -3673,7 +3781,7 @@ function pintarFormularioConcurso(cont, concurso) {
     const listaWrap = cont.querySelector('#comcons-admin-lista-wrap');
     if (listaWrap) listaWrap.classList.add('hidden');
     document.body.classList.add('comcons-admin-en-formulario');
-    if (typeof wrap.scrollIntoView === 'function') wrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    try { window.scrollTo(0, 0); } catch (e) { /* noop */ }
     const form = wrap.querySelector('#comcons-admin-form');
     const cancelar = wrap.querySelector('#comcons-admin-cancelar-form');
     if (cancelar) cancelar.addEventListener('click', () => {
@@ -3693,9 +3801,9 @@ function pintarFormularioConcurso(cont, concurso) {
             form.querySelectorAll('[data-cond-panel]').forEach((panel) => {
                 panel.hidden = panel.getAttribute('data-cond-panel') !== tab;
             });
-            const top = form.querySelector('.comcons-admin-wizard-top');
-            if (top && typeof top.scrollIntoView === 'function') {
-                try { top.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { /* noop */ }
+            const pasoVisible = form.querySelector('.comcons-form-paso:not([hidden])');
+            if (pasoVisible) {
+                try { pasoVisible.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { pasoVisible.scrollTop = 0; }
             }
         });
     });
@@ -3710,9 +3818,9 @@ function pintarFormularioConcurso(cont, concurso) {
             form.querySelectorAll('[data-fecha-panel]').forEach((panel) => {
                 panel.hidden = panel.getAttribute('data-fecha-panel') !== tab;
             });
-            const top = form.querySelector('.comcons-admin-wizard-top');
-            if (top && typeof top.scrollIntoView === 'function') {
-                try { top.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { /* noop */ }
+            const pasoVisible = form.querySelector('.comcons-form-paso:not([hidden])');
+            if (pasoVisible) {
+                try { pasoVisible.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { pasoVisible.scrollTop = 0; }
             }
         });
     });
@@ -3839,10 +3947,9 @@ function pintarFormularioConcurso(cont, concurso) {
     let pasoActualForm = 1;
 
     function enfocarPasoForm() {
-        const top = form.querySelector('.comcons-admin-wizard-top');
-        if (top && typeof top.scrollIntoView === 'function') {
-            top.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
+        const activo = form.querySelector('.comcons-form-paso:not([hidden])');
+        if (!activo) return;
+        try { activo.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { activo.scrollTop = 0; }
     }
 
     function mostrarPasoFormulario(n, conservarMensaje) {
@@ -8072,6 +8179,15 @@ export function setupComcons() {
     adminEs = !!(artistaActual && artistaActual.es_admin);
     conectarAyudaLargaAdmin();
 
+    let resizeTabsRaf = null;
+    window.addEventListener('resize', () => {
+        if (resizeTabsRaf) cancelAnimationFrame(resizeTabsRaf);
+        resizeTabsRaf = requestAnimationFrame(() => {
+            resizeTabsRaf = null;
+            posicionarIndicadorTabComcons(false);
+        });
+    }, { passive: true });
+
     // El icono del header solo debe existir para admins; si se navega fuera
     // de Comcons estando en el panel, se cierra el estado de admin para que
     // el icono no se quede en modo flecha.
@@ -8214,8 +8330,20 @@ export function setupComcons() {
         const filtro = target.closest('[data-comcons-filtro]');
         if (filtro) {
             ev.preventDefault();
-            filtroFase = filtro.getAttribute('data-comcons-filtro') || 'todos';
-            renderLista();
+            const nuevaFase = filtro.getAttribute('data-comcons-filtro') || 'todos';
+            if (nuevaFase === filtroFase) return;
+            filtroFase = nuevaFase;
+            const tabsBar = document.getElementById('comcons-tabs');
+            if (tabsBar) {
+                const tabDestino = tabsBar.querySelector(`.comcons-tab[data-comcons-filtro="${nuevaFase}"]`);
+                tabsBar.querySelectorAll('.comcons-tab').forEach((b) => {
+                    const activo = b === tabDestino;
+                    b.classList.toggle('activo', activo);
+                    b.setAttribute('aria-pressed', activo ? 'true' : 'false');
+                });
+            }
+            posicionarIndicadorTabComcons(true);
+            renderLista({ conservarTabs: true });
             return;
         }
         const obra = target.closest('[data-comcons-obra]');

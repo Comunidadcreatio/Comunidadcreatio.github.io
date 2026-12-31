@@ -22111,3 +22111,1467 @@ html:not([data-theme="dark"]) .comcons-hero-velo {
 html:not([data-theme="dark"]) .comcons-hero-card .comcons-hero-titulo {
     text-shadow: 0 1px 10px rgba(255, 255, 255, 0.55);
 }
+
+/* ==============================================
+   FORMULARIO DE CONCURSO: layout fijo con scroll interno (v20)
+   Header fijo + pestañas fijas + wizard fijo + contenido con scroll propio
+   + barra Continuar fija encima de la navegación inferior.
+   ============================================== */
+body.comcons-admin-en-formulario {
+    overflow: hidden !important;
+    height: 100dvh;
+    padding-bottom: 0 !important;
+}
+
+body.comcons-admin-en-formulario main#main-content {
+    height: 100dvh;
+    min-height: 0;
+    max-height: 100dvh;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding-top: calc(100px + var(--status-bar-height, 24px)) !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+@media (min-width: 769px) {
+    body.comcons-admin-en-formulario main#main-content {
+        padding-top: calc(104px + var(--status-bar-height, 24px)) !important;
+    }
+}
+
+body.comcons-admin-en-formulario #comcons {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+body.comcons-admin-en-formulario .comcons-wrap,
+body.comcons-admin-en-formulario #comcons.comcons-modo-lista .comcons-wrap,
+body.comcons-admin-en-formulario #comcons.comcons-modo-lista .comcons-vista {
+    flex: 1;
+    min-height: 0;
+    max-width: none;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-sizing: border-box;
+}
+
+body.comcons-admin-en-formulario .comcons-vista {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    overflow: hidden;
+}
+
+body.comcons-admin-en-formulario .comcons-admin {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+}
+
+body.comcons-admin-en-formulario #comcons-admin-contenido {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    margin: 0;
+    padding: 0;
+}
+
+body.comcons-admin-en-formulario #comcons-admin-form-wrap {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    margin: 0;
+    padding: 0;
+}
+
+body.comcons-admin-en-formulario .comcons-admin-form.comcons-admin-form-premium {
+    flex: 1;
+    min-height: 0 !important;
+    height: auto;
+    max-height: none;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    margin: 0;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+/* Pestañas Concursos / Configuración fijas bajo el header */
+body.comcons-admin-en-formulario .comcons-tabs {
+    position: fixed;
+    top: calc(60px + var(--status-bar-height, 24px));
+    left: 0;
+    right: 0;
+    width: 100%;
+    height: 40px;
+    margin: 0 !important;
+    z-index: 990;
+    box-sizing: border-box;
+    background: color-mix(in srgb, var(--color-bg) 88%, transparent);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+}
+
+@media (min-width: 769px) {
+    body.comcons-admin-en-formulario .comcons-tabs {
+        top: calc(64px + var(--status-bar-height, 24px));
+    }
+}
+
+/* Cabecera del paso y progreso fijos dentro del formulario */
+body.comcons-admin-en-formulario .comcons-admin-wizard-top {
+    flex: 0 0 auto;
+    padding: 12px 16px 6px;
+    scroll-margin-top: 0;
+}
+
+body.comcons-admin-en-formulario .comcons-admin-progreso {
+    flex: 0 0 auto;
+    margin: 0 16px 12px;
+}
+
+/* Solo el contenido del paso activo hace scroll */
+body.comcons-admin-en-formulario .comcons-admin-form-premium .comcons-form-paso:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    padding: 2px 16px 18px;
+    scrollbar-width: none;
+}
+
+body.comcons-admin-en-formulario .comcons-admin-form-premium .comcons-form-paso:not([hidden])::-webkit-scrollbar {
+    display: none;
+}
+
+/* Mensaje de validación fijo encima de la barra inferior */
+body.comcons-admin-en-formulario .comcons-admin-form-premium .comcons-form-msg {
+    flex: 0 0 auto;
+    margin: 0 16px 8px;
+}
+
+/* Barra Continuar fija encima de la navegación inferior, sin aire extra */
+body.comcons-admin-en-formulario .comcons-admin-form-footer.comcons-admin-form-footer-wizard {
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 12px 16px;
+    background: var(--color-bg);
+    border-top: 1px solid var(--color-border-soft, var(--color-gray-200));
+    box-sizing: border-box;
+}
+
+@media (max-width: 600px) {
+    body.comcons-admin-en-formulario .comcons-admin-wizard-top {
+        padding: 12px 14px 6px;
+    }
+    body.comcons-admin-en-formulario .comcons-admin-progreso {
+        margin: 0 14px 12px;
+    }
+    body.comcons-admin-en-formulario .comcons-admin-form-premium .comcons-form-paso:not([hidden]) {
+        padding: 2px 14px 16px;
+    }
+    body.comcons-admin-en-formulario .comcons-admin-form-footer.comcons-admin-form-footer-wizard {
+        padding-left: 14px;
+        padding-right: 14px;
+    }
+}
+
+@media (min-width: 769px) {
+    body.comcons-admin-en-formulario .comcons-admin-form-footer.comcons-admin-form-footer-wizard {
+        padding-bottom: 12px;
+    }
+}
+
+/* ==============================================
+   PASO 4: tarjeta "Proceso del concurso" mejorada (v21)
+   ============================================== */
+.comcons-proceso-info {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin-top: 14px;
+    padding: 0;
+    border: 1px solid color-mix(in srgb, var(--color-ink) 15%, transparent);
+    border-radius: 14px;
+    background:
+        linear-gradient(155deg, color-mix(in srgb, #ffffff 4%, transparent) 0%, transparent 42%),
+        color-mix(in srgb, var(--color-gray-50) 78%, transparent);
+    overflow: hidden;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.comcons-proceso-info::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 14%;
+    right: 14%;
+    height: 1.5px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, #d9a441 75%, transparent), transparent);
+    pointer-events: none;
+}
+
+.comcons-proceso-info-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 13px 10px;
+    border-bottom: 1px solid var(--color-border-soft, var(--color-gray-200));
+}
+
+.comcons-proceso-info-titulos {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.comcons-proceso-info-eyebrow {
+    font-family: 'Nunito', sans-serif;
+    font-size: 7.5px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+}
+
+.comcons-proceso-info-head > .comcons-proceso-info-titulos > strong {
+    font-family: 'Nunito', sans-serif;
+    font-size: 12.5px;
+    font-weight: 800;
+    letter-spacing: -0.005em;
+    line-height: 1.2;
+    color: var(--color-ink);
+}
+
+.comcons-proceso-info-badge {
+    flex: 0 0 auto;
+    padding: 3px 7px;
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    border-radius: 4px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 7.5px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    white-space: nowrap;
+}
+
+.comcons-proceso-info-pasos {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 11px 13px 2px;
+}
+
+.comcons-proceso-info-paso {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr);
+    gap: 9px;
+    align-items: flex-start;
+    padding-bottom: 10px;
+}
+
+.comcons-proceso-info-num {
+    width: 24px;
+    height: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid color-mix(in srgb, var(--color-ink) 22%, transparent);
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--color-bg) 45%, transparent);
+    font-family: 'Nunito', sans-serif;
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    color: var(--color-ink);
+}
+
+.comcons-proceso-info-paso > div {
+    min-width: 0;
+}
+
+.comcons-proceso-info-paso strong {
+    display: block;
+    margin-bottom: 1px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 10.5px;
+    font-weight: 800;
+    line-height: 1.25;
+    color: var(--color-ink);
+}
+
+.comcons-proceso-info-paso p {
+    margin: 0;
+    font-family: 'Nunito', sans-serif;
+    font-size: 10px;
+    line-height: 1.42;
+    color: var(--color-text-muted);
+}
+
+.comcons-proceso-pesos {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0 13px 10px;
+    padding: 9px 10px 8px;
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--color-bg) 42%, transparent);
+}
+
+.comcons-proceso-peso {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+}
+
+.comcons-proceso-peso span {
+    font-family: 'Nunito', sans-serif;
+    font-size: 7.5px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.comcons-proceso-peso strong {
+    font-family: 'Nunito', sans-serif;
+    font-size: 12.5px;
+    font-weight: 800;
+    line-height: 1.15;
+    color: var(--color-ink);
+}
+
+.comcons-proceso-peso i {
+    display: block;
+    height: 2px;
+    margin-top: 3px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-ink) 12%, transparent);
+    overflow: hidden;
+}
+
+.comcons-proceso-peso i b {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--color-ink);
+}
+
+.comcons-proceso-info-nota {
+    margin: 0;
+    padding: 9px 13px 11px;
+    border-top: 1px solid var(--color-border-soft, var(--color-gray-200));
+    font-family: 'Nunito', sans-serif;
+    font-size: 9px;
+    line-height: 1.45;
+    color: var(--color-text-muted);
+}
+
+.comcons-proceso-info p.comcons-proceso-info-nota {
+    margin: 0;
+    padding: 9px 13px 11px;
+    border-top: 1px solid var(--color-border-soft, var(--color-gray-200));
+    font-family: 'Nunito', sans-serif;
+    font-size: 9px;
+    line-height: 1.45;
+    color: var(--color-text-muted);
+    opacity: 1;
+}
+
+/* ==============================================
+   PESTAÑAS DE PASOS: columnas iguales, centradas y con aire (v22)
+   ============================================== */
+.comcons-form-paso[data-paso="4"] .comcons-fechas-subtab,
+.comcons-form-paso[data-paso="3"] .comcons-cond-subtab {
+    flex: 1 0 0;
+    min-width: 78px;
+    min-height: 44px;
+    padding: 12px 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    text-align: center;
+    line-height: 1.2;
+}
+
+.comcons-form-paso[data-paso="4"] .comcons-fechas-subtab.activo,
+.comcons-form-paso[data-paso="3"] .comcons-cond-subtab.activo {
+    box-shadow: inset 0 -2px 0 var(--color-ink);
+}
+
+@media (max-width: 380px) {
+    .comcons-form-paso[data-paso="4"] .comcons-fechas-subtab,
+    .comcons-form-paso[data-paso="3"] .comcons-cond-subtab {
+        min-width: 74px;
+        min-height: 42px;
+        padding: 11px 4px;
+    }
+}
+
+@media (max-width: 340px) {
+    .comcons-form-paso[data-paso="4"] .comcons-fechas-subtab,
+    .comcons-form-paso[data-paso="3"] .comcons-cond-subtab {
+        min-width: 68px;
+        padding: 10px 3px;
+        font-size: 8.5px;
+    }
+}
+
+/* ==============================================
+   PASO 4: pestañas más bajas y tarjeta de proceso con más aire (v23)
+   ============================================== */
+.comcons-form-paso[data-paso="4"] .comcons-fechas-subtab,
+.comcons-form-paso[data-paso="3"] .comcons-cond-subtab {
+    min-height: 36px;
+    padding: 8px 6px;
+    font-size: 9.5px;
+    line-height: 1.15;
+}
+
+.comcons-form-paso[data-paso="4"] .comcons-fechas-subtabs,
+.comcons-form-paso[data-paso="3"] .comcons-cond-subtabs {
+    margin-bottom: 13px;
+}
+
+.comcons-proceso-info {
+    border-radius: 16px;
+}
+
+.comcons-proceso-info-head {
+    padding: 15px 18px 12px;
+}
+
+.comcons-proceso-info-pasos {
+    padding: 14px 18px 3px;
+}
+
+.comcons-proceso-info-paso {
+    grid-template-columns: 24px minmax(0, 1fr);
+    gap: 10px;
+    padding-bottom: 12px;
+}
+
+.comcons-proceso-info-paso p {
+    line-height: 1.48;
+}
+
+.comcons-proceso-pesos {
+    margin: 2px 18px 13px;
+    padding: 10px 11px 9px;
+}
+
+.comcons-proceso-info p.comcons-proceso-info-nota {
+    padding: 12px 18px 15px;
+    line-height: 1.5;
+}
+
+@media (max-width: 380px) {
+    .comcons-form-paso[data-paso="4"] .comcons-fechas-subtab,
+    .comcons-form-paso[data-paso="3"] .comcons-cond-subtab {
+        min-height: 34px;
+        padding: 7px 4px;
+        font-size: 9px;
+    }
+
+    .comcons-proceso-info-head {
+        padding: 13px 15px 11px;
+    }
+
+    .comcons-proceso-info-pasos {
+        padding: 12px 15px 2px;
+    }
+
+    .comcons-proceso-pesos {
+        margin: 2px 15px 12px;
+        padding: 9px 10px 8px;
+    }
+
+    .comcons-proceso-info p.comcons-proceso-info-nota {
+        padding: 11px 15px 14px;
+    }
+}
+
+@media (max-width: 340px) {
+    .comcons-form-paso[data-paso="4"] .comcons-fechas-subtab,
+    .comcons-form-paso[data-paso="3"] .comcons-cond-subtab {
+        min-height: 32px;
+        padding: 6px 3px;
+        font-size: 8.5px;
+    }
+}
+
+/* ==============================================
+   PASO 4: corregir recorte de la tarjeta y línea activa estable (v24)
+   ============================================== */
+/* Los hijos del paso activo no deben encogerse dentro del contenedor con scroll:
+   antes la tarjeta de proceso se comprimía y se cortaba por abajo. */
+body.comcons-admin-en-formulario .comcons-admin-form-premium .comcons-form-paso:not([hidden]) > * {
+    flex: 0 0 auto;
+    max-width: 100%;
+}
+
+/* Línea inferior activa como pseudo-elemento: mismo ancho, misma posición y sin saltos */
+.comcons-form-paso[data-paso="4"] .comcons-fechas-subtab,
+.comcons-form-paso[data-paso="3"] .comcons-cond-subtab {
+    position: relative;
+    box-shadow: none;
+}
+
+.comcons-form-paso[data-paso="4"] .comcons-fechas-subtab::after,
+.comcons-form-paso[data-paso="3"] .comcons-cond-subtab::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: var(--color-ink);
+    opacity: 0;
+    transform: scaleX(0);
+    transform-origin: center;
+    pointer-events: none;
+    transition: opacity 150ms ease, transform 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.comcons-form-paso[data-paso="4"] .comcons-fechas-subtab.activo,
+.comcons-form-paso[data-paso="3"] .comcons-cond-subtab.activo {
+    box-shadow: none !important;
+}
+
+.comcons-form-paso[data-paso="4"] .comcons-fechas-subtab.activo::after,
+.comcons-form-paso[data-paso="3"] .comcons-cond-subtab.activo::after {
+    opacity: 1;
+    transform: scaleX(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .comcons-form-paso[data-paso="4"] .comcons-fechas-subtab::after,
+    .comcons-form-paso[data-paso="3"] .comcons-cond-subtab::after {
+        transition: none;
+    }
+}
+
+/* ==============================================
+   PASO 4: fechas en dos columnas y tarjeta de proceso compacta (v25)
+   ============================================== */
+.comcons-form-paso[data-paso="4"] .comcons-fechas-panel .comcons-form-grid.comcons-form-grid-fechas {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px;
+}
+
+.comcons-form-paso[data-paso="4"] .comcons-fechas-panel-sola .comcons-form-grid.comcons-form-grid-fechas {
+    grid-template-columns: minmax(0, 1fr) !important;
+}
+
+.comcons-form-paso[data-paso="4"] .comcons-fechas-panel .comcons-admin-fecha-btn {
+    height: 44px !important;
+    min-height: 44px !important;
+    padding: 6px 8px;
+    border-radius: 10px;
+}
+
+.comcons-form-paso[data-paso="4"] .comcons-fechas-panel .comcons-admin-fecha-btn-textos {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+}
+
+.comcons-form-paso[data-paso="4"] .comcons-fechas-panel .comcons-admin-fecha-btn strong {
+    font-size: 11px !important;
+    line-height: 1.15;
+}
+
+.comcons-form-paso[data-paso="4"] .comcons-fechas-panel .comcons-admin-fecha-btn [data-fecha-hora] {
+    font-size: 9px !important;
+    line-height: 1.15;
+    min-height: 0;
+}
+
+.comcons-form-paso[data-paso="4"] .comcons-fechas-panel .comcons-admin-fecha-btn svg {
+    flex: 0 0 14px;
+    width: 14px;
+    height: 14px;
+}
+
+.comcons-proceso-info {
+    margin-top: 12px;
+    border-radius: 14px;
+}
+
+.comcons-proceso-info-head {
+    padding: 11px 15px 9px;
+}
+
+.comcons-proceso-info-eyebrow {
+    font-size: 7px;
+}
+
+.comcons-proceso-info-head > .comcons-proceso-info-titulos > strong {
+    font-size: 11.5px;
+}
+
+.comcons-proceso-info-badge {
+    padding: 2px 6px;
+    font-size: 7px;
+}
+
+.comcons-proceso-info-pasos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 12px;
+    padding: 11px 15px 4px;
+}
+
+.comcons-proceso-info-paso {
+    grid-template-columns: 22px minmax(0, 1fr);
+    gap: 8px;
+    padding-bottom: 0;
+}
+
+.comcons-proceso-info-num {
+    width: 22px;
+    height: 22px;
+    border-radius: 5px;
+    font-size: 7.5px;
+}
+
+.comcons-proceso-info-paso strong {
+    margin-bottom: 1px;
+    font-size: 9.5px;
+    line-height: 1.2;
+}
+
+.comcons-proceso-info-paso p {
+    font-size: 8.6px;
+    line-height: 1.35;
+}
+
+.comcons-proceso-pesos {
+    margin: 2px 15px 10px;
+    padding: 8px 10px 7px;
+    gap: 8px;
+    border-radius: 9px;
+}
+
+.comcons-proceso-peso span {
+    font-size: 7px;
+}
+
+.comcons-proceso-peso strong {
+    font-size: 11px;
+}
+
+.comcons-proceso-peso i {
+    margin-top: 2px;
+}
+
+.comcons-proceso-info p.comcons-proceso-info-nota {
+    padding: 9px 15px 11px;
+    font-size: 8.6px;
+    line-height: 1.4;
+}
+
+/* ==============================================
+   PASO 2 Y PASO 7: ajustes de altura y scroll interno
+   (El resto de pasos conserva su maquetación anterior.)
+   ============================================== */
+
+/* Paso 2 · Descripción: el textarea llena todo el espacio restante */
+body.comcons-admin-en-formulario .comcons-admin-form-premium .comcons-form-paso[data-paso="2"] .comcons-campo-descripcion {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+body.comcons-admin-en-formulario .comcons-admin-form-premium .comcons-form-paso[data-paso="2"] .comcons-desc-campo-cabecera {
+    flex: 0 0 auto;
+}
+
+body.comcons-admin-en-formulario .comcons-admin-form-premium .comcons-form-paso[data-paso="2"] .comcons-campo-descripcion textarea {
+    flex: 1 1 auto;
+    height: auto !important;
+    min-height: 170px !important;
+    resize: none;
+}
+
+/* Paso 7 · Bases: el recuadro queda fijo y solo el texto interno hace scroll */
+body.comcons-admin-en-formulario .comcons-admin-form-premium .comcons-form-paso[data-paso="7"]:not([hidden]) {
+    overflow: hidden;
+}
+
+body.comcons-admin-en-formulario .comcons-admin-form-premium .comcons-form-paso[data-paso="7"] .comcons-admin-bases-preview {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+body.comcons-admin-en-formulario .comcons-admin-form-premium .comcons-form-paso[data-paso="7"] .comcons-bases-preview-cabecera {
+    flex: 0 0 auto;
+}
+
+body.comcons-admin-en-formulario .comcons-admin-form-premium .comcons-form-paso[data-paso="7"] .comcons-bases-texto {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    padding-right: 3px;
+}
+
+body.comcons-admin-en-formulario .comcons-admin-form-premium .comcons-form-paso[data-paso="7"] .comcons-bases-texto::-webkit-scrollbar {
+    display: none;
+}
+
+body.comcons-admin-en-formulario .comcons-admin-form-premium .comcons-form-paso[data-paso="7"] > .comcons-ayuda {
+    flex: 0 0 auto;
+}
+
+/* Botón de generar descripción con IA: solo icono */
+.comcons-btn-generar-descripcion.comcons-btn-generar-descripcion-icono {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    min-height: 36px;
+    padding: 0;
+    gap: 0;
+    border-radius: 10px;
+}
+
+.comcons-btn-generar-descripcion.comcons-btn-generar-descripcion-icono svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* ==============================================
+   PESTAÑAS PÚBLICAS: letra más pequeña, aire y línea deslizante (v27)
+   ============================================== */
+.comcons-tabs-inner {
+    position: relative;
+}
+
+.comcons-tab {
+    font-size: 9.5px;
+    letter-spacing: 0.012em;
+    padding-left: 4px;
+    padding-right: 4px;
+    transition: color 220ms ease, opacity 160ms ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.comcons-tab:active {
+    opacity: 0.62;
+}
+
+.comcons-tab.activo {
+    box-shadow: none !important;
+}
+
+.comcons-tab-indicador {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 2px;
+    width: 0;
+    background: var(--color-ink);
+    pointer-events: none;
+    z-index: 2;
+    opacity: 0;
+    transition:
+        transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+        width 320ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 180ms ease;
+    will-change: transform, width;
+}
+
+.comcons-tabs-admin .comcons-tab {
+    font-size: 10.5px;
+}
+
+@media (max-width: 380px) {
+    .comcons-tab {
+        font-size: 9px;
+        padding-left: 3px;
+        padding-right: 3px;
+    }
+    .comcons-tabs-admin .comcons-tab {
+        font-size: 9.5px;
+        padding-left: 4px;
+        padding-right: 4px;
+    }
+}
+
+@media (max-width: 340px) {
+    .comcons-tab {
+        font-size: 8.5px;
+        padding-left: 2px;
+        padding-right: 2px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .comcons-tab,
+    .comcons-tab-indicador {
+        transition: none;
+    }
+}
+
+/* ==============================================
+   ESTADO VACÍO DE CONCURSOS: ilustración animada centrada (v28)
+   ============================================== */
+@keyframes comconsVacioEntrar {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes comconsVacioFlotar {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+}
+
+@keyframes comconsVacioHalo {
+    0%, 100% { transform: scale(0.94); opacity: 0.55; }
+    50% { transform: scale(1.06); opacity: 0.9; }
+}
+
+@keyframes comconsVacioGirar {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes comconsVacioGirarInverso {
+    to { transform: rotate(-360deg); }
+}
+
+@keyframes comconsVacioDestello {
+    0%, 100% { opacity: 0.25; transform: scale(0.8) rotate(0deg); }
+    50% { opacity: 1; transform: scale(1.15) rotate(18deg); }
+}
+
+.comcons-vacio-ilustrado {
+    min-height: calc(100dvh - 64px - var(--status-bar-height, 24px) - 40px - 60px - env(safe-area-inset-bottom, 0px));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 28px 20px 56px;
+    box-sizing: border-box;
+    text-align: center;
+    animation: comconsVacioEntrar 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.comcons-vacio-arte {
+    position: relative;
+    width: 148px;
+    height: 148px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-ink);
+}
+
+.comcons-vacio-halo {
+    position: absolute;
+    width: 118px;
+    height: 118px;
+    border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--color-warning, #d97706) 22%, transparent) 0%, color-mix(in srgb, var(--color-warning, #d97706) 8%, transparent) 42%, transparent 70%);
+    filter: blur(2px);
+    animation: comconsVacioHalo 4.2s ease-in-out infinite;
+}
+
+.comcons-vacio-orbita {
+    position: absolute;
+    inset: 8px;
+    border-radius: 50%;
+    border: 1px dashed color-mix(in srgb, var(--color-ink) 16%, transparent);
+}
+
+.comcons-vacio-orbita.orbita-1 {
+    animation: comconsVacioGirar 22s linear infinite;
+}
+
+.comcons-vacio-orbita.orbita-2 {
+    inset: 24px;
+    border-style: solid;
+    border-color: color-mix(in srgb, var(--color-ink) 10%, transparent);
+    animation: comconsVacioGirarInverso 16s linear infinite;
+}
+
+.comcons-vacio-orbita i {
+    position: absolute;
+    top: -3px;
+    left: 50%;
+    width: 6px;
+    height: 6px;
+    margin-left: -3px;
+    border-radius: 50%;
+    background: var(--color-warning, #d97706);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-warning, #d97706) 18%, transparent);
+}
+
+.comcons-vacio-orbita.orbita-2 i {
+    top: auto;
+    bottom: 4px;
+    width: 4px;
+    height: 4px;
+    margin-left: -2px;
+    background: var(--color-ink);
+    opacity: 0.5;
+    box-shadow: none;
+}
+
+.comcons-vacio-icono {
+    position: relative;
+    z-index: 1;
+    width: 76px;
+    height: 76px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 24px;
+    border: 1px solid color-mix(in srgb, var(--color-ink) 16%, transparent);
+    background:
+        linear-gradient(155deg, color-mix(in srgb, #ffffff 12%, transparent) 0%, transparent 46%),
+        color-mix(in srgb, var(--color-bg) 72%, transparent);
+    box-shadow:
+        0 14px 34px rgba(0, 0, 0, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    animation: comconsVacioFlotar 4s ease-in-out infinite;
+}
+
+.comcons-vacio-icono svg {
+    width: 42px;
+    height: 42px;
+    display: block;
+}
+
+.comcons-vacio-destello {
+    position: absolute;
+    font-family: Georgia, serif;
+    line-height: 1;
+    color: var(--color-warning, #d97706);
+    pointer-events: none;
+    animation: comconsVacioDestello 2.8s ease-in-out infinite;
+}
+
+.comcons-vacio-destello.d1 {
+    top: 14px;
+    right: 18px;
+    font-size: 17px;
+    animation-delay: 0.2s;
+}
+
+.comcons-vacio-destello.d2 {
+    bottom: 24px;
+    left: 14px;
+    font-size: 11px;
+    animation-delay: 1.1s;
+}
+
+.comcons-vacio-destello.d3 {
+    top: 28px;
+    left: 22px;
+    font-size: 26px;
+    color: color-mix(in srgb, var(--color-ink) 42%, transparent);
+    animation-delay: 1.8s;
+}
+
+.comcons-vacio-ilustrado .comcons-vacio-titulo {
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.005em;
+    color: var(--color-ink);
+    text-wrap: balance;
+}
+
+.comcons-vacio-ilustrado .comcons-vacio-texto {
+    max-width: 250px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 11.5px;
+    font-weight: 500;
+    line-height: 1.48;
+    color: var(--color-text-muted);
+    text-wrap: balance;
+}
+
+.comcons-vacio-accion {
+    margin-top: 12px;
+    min-height: 38px;
+    padding: 0 16px;
+    border: 1px solid color-mix(in srgb, var(--color-ink) 22%, transparent);
+    border-radius: 4px;
+    background: color-mix(in srgb, #ffffff 6%, transparent);
+    color: var(--color-ink);
+    font-family: 'Nunito', sans-serif;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    transition: background 160ms ease, transform 140ms ease, border-color 160ms ease;
+}
+
+.comcons-vacio-accion:hover {
+    border-color: color-mix(in srgb, var(--color-ink) 40%, transparent);
+    background: color-mix(in srgb, #ffffff 10%, transparent);
+}
+
+.comcons-vacio-accion:active {
+    transform: scale(0.96);
+}
+
+@media (max-width: 380px) {
+    .comcons-vacio-arte {
+        width: 132px;
+        height: 132px;
+    }
+    .comcons-vacio-icono {
+        width: 68px;
+        height: 68px;
+        border-radius: 21px;
+    }
+    .comcons-vacio-icono svg {
+        width: 37px;
+        height: 37px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .comcons-vacio-ilustrado,
+    .comcons-vacio-icono,
+    .comcons-vacio-halo,
+    .comcons-vacio-orbita,
+    .comcons-vacio-destello {
+        animation: none;
+    }
+}
+
+/* ==============================================
+   ESTADO VACÍO: icono libre más grande, textos mayores y animación (v29)
+   ============================================== */
+@keyframes comconsVacioIconoDanza {
+    0%, 100% { transform: translateY(0) rotate(-3deg) scale(1); }
+    25% { transform: translateY(-8px) rotate(2deg) scale(1.03); }
+    50% { transform: translateY(-4px) rotate(4deg) scale(1.05); }
+    75% { transform: translateY(-9px) rotate(-1deg) scale(1.02); }
+}
+
+@keyframes comconsVacioTextoEntrar {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.comcons-vacio-ilustrado {
+    gap: 7px;
+    padding: 28px 20px 64px;
+}
+
+.comcons-vacio-arte {
+    width: 176px;
+    height: 176px;
+    margin-bottom: 14px;
+}
+
+.comcons-vacio-halo {
+    width: 150px;
+    height: 150px;
+    background: radial-gradient(circle, color-mix(in srgb, var(--color-warning, #d97706) 26%, transparent) 0%, color-mix(in srgb, var(--color-warning, #d97706) 9%, transparent) 44%, transparent 72%);
+    animation: comconsVacioHalo 3.8s ease-in-out infinite;
+}
+
+.comcons-vacio-orbita {
+    inset: 4px;
+    border-color: color-mix(in srgb, var(--color-ink) 18%, transparent);
+}
+
+.comcons-vacio-orbita.orbita-1 {
+    animation-duration: 18s;
+}
+
+.comcons-vacio-orbita.orbita-2 {
+    inset: 20px;
+    animation-duration: 13s;
+}
+
+.comcons-vacio-icono {
+    width: 100px;
+    height: 100px;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    animation: comconsVacioIconoDanza 3.8s ease-in-out infinite;
+}
+
+.comcons-vacio-icono svg {
+    width: 86px;
+    height: 86px;
+    filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.32)) drop-shadow(0 0 10px color-mix(in srgb, var(--color-warning, #d97706) 28%, transparent));
+}
+
+.comcons-vacio-destello.d1 {
+    top: 12px;
+    right: 16px;
+    font-size: 22px;
+}
+
+.comcons-vacio-destello.d2 {
+    bottom: 20px;
+    left: 12px;
+    font-size: 14px;
+}
+
+.comcons-vacio-destello.d3 {
+    top: 26px;
+    left: 18px;
+    font-size: 32px;
+}
+
+.comcons-vacio-ilustrado .comcons-vacio-titulo {
+    font-size: 18.5px;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    animation: comconsVacioTextoEntrar 560ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both;
+}
+
+.comcons-vacio-ilustrado .comcons-vacio-texto {
+    max-width: 290px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    animation: comconsVacioTextoEntrar 560ms cubic-bezier(0.22, 1, 0.36, 1) 230ms both;
+}
+
+@media (max-width: 380px) {
+    .comcons-vacio-arte {
+        width: 160px;
+        height: 160px;
+    }
+    .comcons-vacio-icono {
+        width: 88px;
+        height: 88px;
+        border-radius: 0;
+    }
+    .comcons-vacio-icono svg {
+        width: 76px;
+        height: 76px;
+    }
+    .comcons-vacio-ilustrado .comcons-vacio-titulo {
+        font-size: 17.5px;
+    }
+    .comcons-vacio-ilustrado .comcons-vacio-texto {
+        font-size: 13px;
+        max-width: 270px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .comcons-vacio-ilustrado,
+    .comcons-vacio-icono,
+    .comcons-vacio-halo,
+    .comcons-vacio-orbita,
+    .comcons-vacio-destello,
+    .comcons-vacio-ilustrado .comcons-vacio-titulo,
+    .comcons-vacio-ilustrado .comcons-vacio-texto {
+        animation: none;
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* ==============================================
+   ESTADO VACÍO: mensaje más compacto y elegante (v30)
+   ============================================== */
+.comcons-vacio-ilustrado {
+    gap: 2px;
+}
+
+.comcons-vacio-ilustrado .comcons-vacio-arte {
+    margin-bottom: 10px;
+}
+
+.comcons-vacio-ilustrado .comcons-vacio-titulo {
+    display: block;
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.18;
+    letter-spacing: -0.012em;
+}
+
+.comcons-vacio-ilustrado .comcons-vacio-texto {
+    display: block;
+    margin: 0;
+    max-width: 280px;
+    font-size: 13px;
+    line-height: 1.35;
+    color: color-mix(in srgb, var(--color-text-muted) 92%, transparent);
+}
+
+@media (max-width: 380px) {
+    .comcons-vacio-ilustrado .comcons-vacio-titulo {
+        font-size: 17px;
+    }
+    .comcons-vacio-ilustrado .comcons-vacio-texto {
+        font-size: 12.5px;
+        max-width: 260px;
+    }
+}
+
+/* ==============================================
+   CARGA DE CONCURSOS: tres puntos animados (v31)
+   ============================================== */
+@keyframes comconsPuntoCarga {
+    0%, 80%, 100% {
+        transform: translateY(0) scale(0.86);
+        opacity: 0.3;
+    }
+    40% {
+        transform: translateY(-7px) scale(1.06);
+        opacity: 1;
+    }
+}
+
+.comcons-cargando-puntos {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 190px;
+    padding: 36px 12px;
+    box-sizing: border-box;
+    color: var(--color-ink);
+}
+
+.comcons-cargando-puntos span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.3;
+    animation: comconsPuntoCarga 1.15s ease-in-out infinite;
+}
+
+.comcons-cargando-puntos span:nth-child(2) {
+    animation-delay: 0.16s;
+}
+
+.comcons-cargando-puntos span:nth-child(3) {
+    animation-delay: 0.32s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .comcons-cargando-puntos span {
+        animation: none;
+        opacity: 0.65;
+    }
+}
+
+/* ==============================================
+   CARGA: tres puntos centrados, más grandes y rápidos (v32)
+   ============================================== */
+@keyframes comconsPuntoCargaRapida {
+    0%, 80%, 100% {
+        transform: translateY(0) scale(0.82);
+        opacity: 0.3;
+    }
+    40% {
+        transform: translateY(-9px) scale(1.08);
+        opacity: 1;
+    }
+}
+
+.comcons-cargando-puntos {
+    gap: 10px;
+    width: 100%;
+    padding: 0 12px;
+    box-sizing: border-box;
+}
+
+.comcons-cargando-puntos span {
+    width: 11px;
+    height: 11px;
+    animation: comconsPuntoCargaRapida 0.72s ease-in-out infinite;
+}
+
+.comcons-cargando-puntos span:nth-child(2) {
+    animation-delay: 0.11s;
+}
+
+.comcons-cargando-puntos span:nth-child(3) {
+    animation-delay: 0.22s;
+}
+
+#comcons-vista > .comcons-cargando-puntos {
+    min-height: calc(100dvh - 64px - var(--status-bar-height, 24px) - 40px - 60px - env(safe-area-inset-bottom, 0px));
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .comcons-cargando-puntos span {
+        animation: none;
+        opacity: 0.65;
+    }
+}
+
+/* ==============================================
+   TARJETA DE CONCURSO: entrada elegante tras los puntos de carga (v33)
+   ============================================== */
+@keyframes comconsHeroCardEntrar {
+    from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.972);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes comconsHeroPortadaAsentar {
+    from {
+        transform: scale(1.075);
+    }
+    to {
+        transform: scale(1.001);
+    }
+}
+
+@keyframes comconsHeroDatoEntrar {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes comconsHeroPuntosEntrar {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.comcons-vista .comcons-hero-card {
+    animation: comconsHeroCardEntrar 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    transform-origin: center center;
+}
+
+.comcons-vista .comcons-hero-card .comcons-hero-portada {
+    animation: comconsHeroPortadaAsentar 1150ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.comcons-vista .comcons-hero-card .comcons-hero-cabecera {
+    animation: comconsHeroDatoEntrar 520ms cubic-bezier(0.22, 1, 0.36, 1) 90ms both;
+}
+
+.comcons-vista .comcons-hero-card .comcons-hero-contenido {
+    animation: comconsHeroDatoEntrar 560ms cubic-bezier(0.22, 1, 0.36, 1) 170ms both;
+}
+
+.comcons-vista .comcons-carrusel-puntos {
+    animation: comconsHeroPuntosEntrar 420ms ease 300ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .comcons-vista .comcons-hero-card,
+    .comcons-vista .comcons-hero-card .comcons-hero-portada,
+    .comcons-vista .comcons-hero-card .comcons-hero-cabecera,
+    .comcons-vista .comcons-hero-card .comcons-hero-contenido,
+    .comcons-vista .comcons-carrusel-puntos {
+        animation: none;
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* ==============================================
+   INDICADOR DE TARJETA: mantener centrado con animación (v34)
+   ============================================== */
+@keyframes comconsHeroPuntosCentrado {
+    from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
+}
+
+.comcons-vista .comcons-carrusel-wrap > .comcons-carrusel-puntos {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    animation: comconsHeroPuntosCentrado 420ms ease 300ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .comcons-vista .comcons-carrusel-wrap > .comcons-carrusel-puntos {
+        animation: none;
+        opacity: 1;
+        transform: translateX(-50%);
+    }
+}
