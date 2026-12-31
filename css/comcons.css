@@ -19238,3 +19238,2876 @@ body.comcons-admin-concursos .comcons-admin-acordeon-panel .comcons-admin-datos 
     text-underline-offset: 2px;
     overflow-wrap: anywhere;
 }
+
+/* ==============================================
+   VER DESCRIPCIÓN: rediseño editorial glass (v2)
+   ============================================== */
+.comcons-desc-modal-overlay {
+    padding: calc(20px + env(safe-area-inset-top, 0px)) 16px calc(20px + env(safe-area-inset-bottom, 0px));
+    background:
+        radial-gradient(120% 90% at 50% 0%, rgba(217, 164, 65, 0.12), transparent 55%),
+        rgba(0, 0, 0, 0.62);
+    -webkit-backdrop-filter: blur(10px) saturate(110%);
+    backdrop-filter: blur(10px) saturate(110%);
+}
+
+.comcons-desc-modal {
+    position: relative;
+    width: min(560px, 100%);
+    max-height: min(84vh, 760px);
+    border: 1px solid color-mix(in srgb, var(--color-ink) 16%, transparent);
+    border-radius: 24px;
+    background:
+        linear-gradient(165deg, color-mix(in srgb, #ffffff 8%, transparent) 0%, transparent 38%),
+        color-mix(in srgb, var(--color-bg) 84%, transparent);
+    box-shadow:
+        0 30px 80px rgba(0, 0, 0, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    -webkit-backdrop-filter: blur(26px) saturate(135%);
+    backdrop-filter: blur(26px) saturate(135%);
+}
+
+.comcons-desc-modal::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 12%;
+    right: 12%;
+    height: 2px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent, rgba(224, 176, 74, 0.85), transparent);
+    pointer-events: none;
+}
+
+.comcons-desc-modal-cabecera {
+    position: relative;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 20px 20px 16px;
+    border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 11%, transparent);
+    background: transparent;
+}
+
+.comcons-desc-modal-titulos {
+    gap: 6px;
+}
+
+.comcons-desc-modal-etiqueta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: color-mix(in srgb, var(--color-ink) 62%, transparent);
+}
+
+.comcons-desc-modal-etiqueta svg {
+    width: 14px;
+    height: 14px;
+    display: block;
+    color: #d9a441;
+}
+
+.comcons-desc-modal-titulos h3 {
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.18;
+    letter-spacing: -0.01em;
+    color: var(--color-ink);
+}
+
+.comcons-desc-modal-cerrar {
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+    border: 1px solid color-mix(in srgb, var(--color-ink) 15%, transparent);
+    background: color-mix(in srgb, #ffffff 7%, transparent);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transition: transform 150ms ease, background 150ms ease;
+}
+
+.comcons-desc-modal-cerrar:hover,
+.comcons-desc-modal-cerrar:active {
+    background: color-mix(in srgb, #ffffff 12%, transparent);
+}
+
+.comcons-desc-modal-cuerpo {
+    position: relative;
+    padding: 22px 24px 24px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    background: transparent;
+}
+
+.comcons-desc-modal-comilla {
+    position: absolute;
+    top: 6px;
+    left: 14px;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 78px;
+    line-height: 1;
+    color: color-mix(in srgb, #d9a441 26%, transparent);
+    pointer-events: none;
+    user-select: none;
+}
+
+.comcons-desc-modal-parrafos {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    padding-top: 8px;
+}
+
+.comcons-desc-modal-parrafos p {
+    margin: 0;
+    font-family: 'Nunito', sans-serif;
+    font-size: 14.5px;
+    font-weight: 500;
+    line-height: 1.82;
+    letter-spacing: 0.004em;
+    color: color-mix(in srgb, var(--color-ink) 94%, transparent);
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+}
+
+.comcons-desc-modal-parrafos p.comcons-desc-modal-entrada {
+    font-size: 15.5px;
+    font-weight: 600;
+    line-height: 1.78;
+    color: var(--color-ink);
+}
+
+.comcons-desc-modal-pie {
+    flex: 0 0 auto;
+    display: flex;
+    justify-content: center;
+    padding: 12px 20px calc(14px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid color-mix(in srgb, var(--color-ink) 10%, transparent);
+    background: color-mix(in srgb, var(--color-bg) 40%, transparent);
+}
+
+.comcons-desc-modal-cerrar-texto {
+    min-height: 40px;
+    min-width: 168px;
+    padding: 0 20px;
+    border: 1px solid color-mix(in srgb, var(--color-ink) 22%, transparent);
+    border-radius: 12px;
+    background: color-mix(in srgb, #ffffff 8%, transparent);
+    color: var(--color-ink);
+    font-family: 'Nunito', sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.015em;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transition: transform 140ms ease, background 150ms ease;
+}
+
+.comcons-desc-modal-cerrar-texto:active {
+    transform: scale(0.97);
+}
+
+.comcons-desc-modal-vacio,
+.comcons-desc-modal-cargando {
+    padding: 30px 10px;
+    font-size: 12.5px;
+    line-height: 1.6;
+}
+
+@media (max-width: 380px) {
+    .comcons-desc-modal-cabecera {
+        padding: 17px 16px 14px;
+    }
+    .comcons-desc-modal-titulos h3 {
+        font-size: 19px;
+    }
+    .comcons-desc-modal-cuerpo {
+        padding: 18px 18px 20px;
+    }
+    .comcons-desc-modal-parrafos p {
+        font-size: 14px;
+        line-height: 1.78;
+    }
+    .comcons-desc-modal-parrafos p.comcons-desc-modal-entrada {
+        font-size: 14.8px;
+    }
+    .comcons-desc-modal-comilla {
+        font-size: 64px;
+        left: 8px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .comcons-desc-modal-cerrar,
+    .comcons-desc-modal-cerrar-texto {
+        transition: none;
+    }
+}
+
+/* ==============================================
+   VER DESCRIPCIÓN: acabado limpio v3 (sin botón inferior)
+   ============================================== */
+.comcons-desc-modal-pie,
+.comcons-desc-modal-cerrar-texto,
+.comcons-desc-modal-comilla {
+    display: none !important;
+}
+
+.comcons-desc-modal-overlay {
+    padding: calc(18px + env(safe-area-inset-top, 0px)) 16px calc(18px + env(safe-area-inset-bottom, 0px));
+    background:
+        radial-gradient(110% 80% at 50% 0%, rgba(217, 164, 65, 0.08), transparent 55%),
+        rgba(0, 0, 0, 0.64);
+    -webkit-backdrop-filter: blur(12px) saturate(115%);
+    backdrop-filter: blur(12px) saturate(115%);
+}
+
+.comcons-desc-modal {
+    width: min(548px, 100%);
+    max-height: min(84vh, 760px);
+    border-radius: 22px;
+    border: 1px solid color-mix(in srgb, var(--color-ink) 15%, transparent);
+    background:
+        linear-gradient(170deg, color-mix(in srgb, #ffffff 7%, transparent) 0%, transparent 42%),
+        color-mix(in srgb, var(--color-bg) 88%, transparent);
+    box-shadow:
+        0 28px 70px rgba(0, 0, 0, 0.48),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    -webkit-backdrop-filter: blur(28px) saturate(135%);
+    backdrop-filter: blur(28px) saturate(135%);
+    animation: comconsDescModalIn 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.comcons-desc-modal::before {
+    left: 22%;
+    right: 22%;
+    height: 1.5px;
+    background: linear-gradient(90deg, transparent, rgba(224, 176, 74, 0.7), transparent);
+}
+
+.comcons-desc-modal-cabecera {
+    align-items: flex-start;
+    gap: 12px;
+    padding: 18px 18px 14px 22px;
+    border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 10%, transparent);
+}
+
+.comcons-desc-modal-titulos {
+    gap: 5px;
+    padding-top: 2px;
+}
+
+.comcons-desc-modal-etiqueta {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--color-ink) 58%, transparent);
+}
+
+.comcons-desc-modal-etiqueta::before {
+    content: '';
+    width: 16px;
+    height: 1.5px;
+    border-radius: 999px;
+    background: #d9a441;
+    display: inline-block;
+}
+
+.comcons-desc-modal-titulos h3 {
+    margin: 0;
+    font-family: 'Nunito', sans-serif;
+    font-size: 21px;
+    font-weight: 800;
+    line-height: 1.22;
+    letter-spacing: -0.005em;
+    color: var(--color-ink);
+}
+
+.comcons-desc-modal-cerrar {
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid color-mix(in srgb, var(--color-ink) 15%, transparent);
+    background: color-mix(in srgb, #ffffff 6%, transparent);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+    transition: transform 140ms ease, background 150ms ease;
+}
+
+.comcons-desc-modal-cerrar:active {
+    transform: scale(0.92);
+    background: color-mix(in srgb, #ffffff 12%, transparent);
+}
+
+.comcons-desc-modal-cuerpo {
+    position: relative;
+    padding: 18px 22px 24px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    background: transparent;
+}
+
+.comcons-desc-modal-parrafos {
+    gap: 13px;
+    padding-top: 0;
+}
+
+.comcons-desc-modal-parrafos p {
+    margin: 0;
+    font-family: 'Nunito', sans-serif;
+    font-size: 14.5px;
+    font-weight: 400;
+    line-height: 1.78;
+    letter-spacing: 0.003em;
+    color: color-mix(in srgb, var(--color-ink) 88%, transparent);
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+}
+
+.comcons-desc-modal-parrafos p.comcons-desc-modal-entrada {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.72;
+    color: var(--color-ink);
+}
+
+.comcons-desc-modal-cargando,
+.comcons-desc-modal-vacio {
+    padding: 26px 8px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--color-text-muted);
+}
+
+@media (max-width: 380px) {
+    .comcons-desc-modal-cabecera {
+        padding: 16px 14px 12px 18px;
+    }
+    .comcons-desc-modal-titulos h3 {
+        font-size: 19px;
+    }
+    .comcons-desc-modal-cuerpo {
+        padding: 16px 18px 20px;
+    }
+    .comcons-desc-modal-parrafos p {
+        font-size: 14px;
+        line-height: 1.75;
+    }
+    .comcons-desc-modal-parrafos p.comcons-desc-modal-entrada {
+        font-size: 14.5px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .comcons-desc-modal {
+        animation: none;
+    }
+}
+
+/* ==============================================
+   VER DESCRIPCIÓN: hoja de papel editorial (v4)
+   ============================================== */
+.comcons-desc-modal-overlay {
+    background: rgba(24, 18, 12, 0.62);
+    -webkit-backdrop-filter: blur(9px) saturate(105%);
+    backdrop-filter: blur(9px) saturate(105%);
+}
+
+.comcons-desc-modal {
+    position: relative;
+    width: min(548px, 100%);
+    max-height: min(86vh, 780px);
+    border: 1px solid rgba(112, 86, 48, 0.28);
+    border-radius: 5px 9px 6px 8px;
+    background-color: #f4ebd8;
+    background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.38'/%3E%3C/svg%3E"),
+        linear-gradient(135deg, rgba(255, 252, 242, 0.9) 0%, rgba(246, 237, 219, 0.55) 45%, rgba(225, 210, 181, 0.35) 100%),
+        radial-gradient(120% 90% at 88% 100%, rgba(131, 96, 45, 0.14), transparent 58%);
+    background-blend-mode: soft-light, normal, normal;
+    box-shadow:
+        0 30px 70px rgba(0, 0, 0, 0.55),
+        0 2px 0 rgba(255, 250, 235, 0.35) inset,
+        0 -2px 12px rgba(98, 72, 35, 0.18) inset;
+    color: #33281c;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    animation: comconsDescModalIn 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.comcons-desc-modal::before {
+    display: none;
+}
+
+.comcons-desc-modal::after {
+    content: '';
+    position: absolute;
+    inset: 7px;
+    border: 1px solid rgba(105, 79, 42, 0.13);
+    border-radius: 2px 5px 3px 5px;
+    pointer-events: none;
+}
+
+.comcons-desc-modal-cabecera {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 24px 22px 10px 26px;
+    border-bottom: none;
+    background: transparent;
+}
+
+.comcons-desc-modal-titulos {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.comcons-desc-modal-etiqueta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #8b6a43;
+    font-style: italic;
+}
+
+.comcons-desc-modal-etiqueta::before {
+    width: 22px;
+    height: 1px;
+    background: #b08a54;
+}
+
+.comcons-desc-modal-titulos h3 {
+    margin: 0;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 25px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    color: #2b2117;
+    text-wrap: balance;
+}
+
+.comcons-desc-modal-ornamento {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 1px;
+    color: #a57c46;
+    font-family: Georgia, serif;
+    font-size: 10px;
+    line-height: 1;
+}
+
+.comcons-desc-modal-ornamento i {
+    display: inline-block;
+    height: 1px;
+    width: 44px;
+    background: linear-gradient(90deg, rgba(146, 108, 58, 0), rgba(146, 108, 58, 0.55));
+}
+
+.comcons-desc-modal-ornamento i:last-child {
+    background: linear-gradient(90deg, rgba(146, 108, 58, 0.55), rgba(146, 108, 58, 0));
+}
+
+.comcons-desc-modal-ornamento b {
+    font-weight: 400;
+    font-size: 9px;
+    transform: translateY(-1px);
+}
+
+.comcons-desc-modal-cerrar {
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid rgba(91, 66, 35, 0.25);
+    background: rgba(255, 252, 243, 0.45);
+    color: #5a432a;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    transition: background 150ms ease, transform 140ms ease;
+}
+
+.comcons-desc-modal-cerrar:hover,
+.comcons-desc-modal-cerrar:active {
+    background: rgba(255, 252, 243, 0.8);
+}
+
+.comcons-desc-modal-cerrar:active {
+    transform: scale(0.92);
+}
+
+.comcons-desc-modal-cuerpo {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 8px 27px 28px;
+    background: transparent;
+    -webkit-overflow-scrolling: touch;
+}
+
+.comcons-desc-modal-parrafos {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding-top: 6px;
+}
+
+.comcons-desc-modal-parrafos p {
+    margin: 0;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.86;
+    letter-spacing: 0.002em;
+    color: #3a2d20;
+    text-align: justify;
+    text-justify: inter-word;
+    hyphens: auto;
+    -webkit-hyphens: auto;
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+}
+
+.comcons-desc-modal-parrafos p.comcons-desc-modal-entrada {
+    font-size: 15.4px;
+    font-weight: 400;
+    line-height: 1.84;
+    color: #2f2419;
+}
+
+.comcons-desc-letra {
+    float: left;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 3.15em;
+    line-height: 0.78;
+    font-weight: 700;
+    color: #8a3d25;
+    margin: 5px 7px 0 0;
+    text-transform: uppercase;
+}
+
+.comcons-desc-modal-cargando,
+.comcons-desc-modal-vacio {
+    padding: 34px 8px 30px;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 13px;
+    font-style: italic;
+    line-height: 1.5;
+    color: #7b6347;
+    text-align: center;
+}
+
+@media (max-width: 380px) {
+    .comcons-desc-modal-cabecera {
+        padding: 20px 16px 8px 20px;
+    }
+    .comcons-desc-modal-titulos h3 {
+        font-size: 22px;
+    }
+    .comcons-desc-modal-cuerpo {
+        padding: 7px 20px 24px;
+    }
+    .comcons-desc-modal-parrafos p,
+    .comcons-desc-modal-parrafos p.comcons-desc-modal-entrada {
+        font-size: 14.4px;
+        line-height: 1.8;
+    }
+    .comcons-desc-modal-ornamento i {
+        width: 30px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .comcons-desc-modal {
+        animation: none;
+    }
+}
+
+/* ==============================================
+   VER DESCRIPCIÓN: papel arrugado y letra manuscrita (v5)
+   ============================================== */
+.comcons-desc-modal {
+    border: 1px solid rgba(108, 82, 46, 0.32);
+    border-radius: 4px 9px 5px 8px;
+    background-color: #f1e7d2;
+    background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Cfilter id='cr'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.014 .02' numOctaves='3' seed='9' result='n'/%3E%3CfeDiffuseLighting in='n' lighting-color='%23fffdf5' surfaceScale='2.7' result='l'%3E%3CfeDistantLight azimuth='48' elevation='50'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23cr)' opacity='.62'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.3'/%3E%3C/svg%3E"),
+        linear-gradient(112deg, transparent 26%, rgba(255, 252, 240, 0.34) 37%, rgba(124, 92, 48, 0.12) 39.5%, transparent 47%),
+        linear-gradient(64deg, transparent 55%, rgba(255, 252, 240, 0.28) 63%, rgba(116, 86, 45, 0.1) 65.5%, transparent 73%),
+        linear-gradient(178deg, transparent 46%, rgba(255, 250, 235, 0.25) 48.5%, rgba(120, 88, 45, 0.1) 50%, transparent 53%),
+        linear-gradient(92deg, transparent 45%, rgba(255, 252, 240, 0.18) 47.5%, rgba(112, 82, 42, 0.08) 49%, transparent 52%),
+        radial-gradient(120% 100% at 82% 100%, rgba(126, 91, 42, 0.18), transparent 55%),
+        linear-gradient(135deg, #f8f1e0 0%, #f1e6cf 52%, #e5d5b8 100%);
+    background-size: 360px 360px, 160px 160px, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+    background-blend-mode: multiply, soft-light, normal, normal, normal, normal, normal, normal;
+    box-shadow:
+        0 32px 76px rgba(0, 0, 0, 0.56),
+        0 2px 0 rgba(255, 251, 238, 0.45) inset,
+        0 -4px 16px rgba(92, 66, 32, 0.24) inset,
+        1px 1px 0 rgba(255, 252, 241, 0.4),
+        -1px -1px 0 rgba(112, 83, 43, 0.25);
+}
+
+.comcons-desc-modal::after {
+    inset: 8px;
+    border: 1px solid rgba(104, 77, 40, 0.11);
+    box-shadow: inset 0 0 26px rgba(105, 74, 34, 0.07);
+}
+
+.comcons-desc-modal-etiqueta {
+    font-family: 'Kalam', 'Caveat', cursive, Georgia, serif;
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: none;
+    font-style: normal;
+    color: #87623a;
+}
+
+.comcons-desc-modal-titulos h3 {
+    font-family: 'Caveat', 'Segoe Script', 'Bradley Hand', cursive, Georgia, serif;
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: 0;
+    color: #2e2419;
+    text-shadow: 0 0.4px 0 rgba(57, 38, 20, 0.25);
+}
+
+.comcons-desc-modal-titulos {
+    gap: 4px;
+}
+
+.comcons-desc-modal-ornamento {
+    margin-top: 2px;
+    opacity: 0.85;
+}
+
+.comcons-desc-modal-cerrar {
+    border-color: rgba(88, 62, 32, 0.3);
+    background: rgba(255, 251, 239, 0.38);
+    color: #4e3a25;
+}
+
+.comcons-desc-modal-cuerpo {
+    padding: 8px 28px 30px;
+}
+
+.comcons-desc-modal-parrafos {
+    gap: 16px;
+}
+
+.comcons-desc-modal-parrafos p,
+.comcons-desc-modal-parrafos p.comcons-desc-modal-entrada {
+    font-family: 'Kalam', 'Caveat', 'Comic Sans MS', cursive, Georgia, serif;
+    font-size: 15.5px;
+    font-weight: 400;
+    line-height: 1.95;
+    letter-spacing: 0.012em;
+    color: #2f2821;
+    text-align: left;
+    text-justify: none;
+    hyphens: none;
+    -webkit-hyphens: none;
+    text-shadow: 0 0 0.35px rgba(47, 40, 33, 0.35);
+}
+
+.comcons-desc-modal-parrafos p.comcons-desc-modal-entrada {
+    font-size: 16px;
+    line-height: 1.92;
+    color: #2a231c;
+}
+
+.comcons-desc-letra {
+    float: left;
+    font-family: 'Caveat', 'Segoe Script', cursive, Georgia, serif;
+    font-size: 4.15em;
+    line-height: 0.72;
+    font-weight: 700;
+    color: #8c3b22;
+    margin: 7px 8px 0 0;
+    text-shadow: 0 0.5px 0 rgba(84, 42, 24, 0.22);
+}
+
+.comcons-desc-modal-cargando,
+.comcons-desc-modal-vacio {
+    font-family: 'Kalam', 'Caveat', cursive, Georgia, serif;
+    font-size: 14px;
+    font-style: normal;
+    letter-spacing: 0.02em;
+    color: #745d40;
+}
+
+@media (max-width: 380px) {
+    .comcons-desc-modal-cabecera {
+        padding: 20px 16px 8px 20px;
+    }
+    .comcons-desc-modal-titulos h3 {
+        font-size: 30px;
+    }
+    .comcons-desc-modal-cuerpo {
+        padding: 7px 20px 24px;
+    }
+    .comcons-desc-modal-parrafos p,
+    .comcons-desc-modal-parrafos p.comcons-desc-modal-entrada {
+        font-size: 15px;
+        line-height: 1.9;
+    }
+    .comcons-desc-letra {
+        font-size: 3.9em;
+    }
+}
+
+/* ==============================================
+   VER DESCRIPCIÓN: rectángulo centrado, letra más pequeña (v6)
+   ============================================== */
+.comcons-desc-modal {
+    position: relative;
+    width: min(520px, 100%);
+    max-height: min(84vh, 720px);
+    border: 1px solid rgba(108, 82, 46, 0.32);
+    border-radius: 4px;
+    background-color: #f4ecdc;
+    background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.26'/%3E%3C/svg%3E"),
+        linear-gradient(145deg, #faf5e9 0%, #f3ead8 55%, #e9dcc3 100%);
+    background-size: 160px 160px, 100% 100%;
+    background-blend-mode: soft-light, normal;
+    box-shadow:
+        0 26px 68px rgba(0, 0, 0, 0.52),
+        inset 0 1px 0 rgba(255, 252, 242, 0.55),
+        inset 0 -2px 10px rgba(92, 66, 32, 0.14);
+    color: #30271e;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+.comcons-desc-modal::after {
+    inset: 7px;
+    border: 1px solid rgba(104, 77, 40, 0.12);
+    border-radius: 1px;
+    box-shadow: none;
+}
+
+.comcons-desc-modal-cabecera {
+    position: relative;
+    z-index: 2;
+    display: block;
+    padding: 24px 48px 6px;
+    text-align: center;
+    border-bottom: none;
+    background: transparent;
+}
+
+.comcons-desc-modal-titulos {
+    align-items: center;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-top: 0;
+    width: 100%;
+}
+
+.comcons-desc-modal-etiqueta {
+    justify-content: center;
+    font-family: 'Kalam', 'Caveat', cursive, Georgia, serif;
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 0.07em;
+    text-transform: none;
+    font-style: normal;
+    color: #8a673f;
+}
+
+.comcons-desc-modal-etiqueta::before {
+    display: none;
+}
+
+.comcons-desc-modal-titulos h3 {
+    width: 100%;
+    font-family: 'Caveat', 'Segoe Script', cursive, Georgia, serif;
+    font-size: 29px;
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: 0;
+    text-align: center;
+    color: #2e2419;
+    text-wrap: balance;
+}
+
+.comcons-desc-modal-ornamento {
+    justify-content: center;
+    margin-top: 1px;
+}
+
+.comcons-desc-modal-ornamento i {
+    width: 36px;
+}
+
+.comcons-desc-modal-cerrar {
+    position: absolute;
+    top: 11px;
+    right: 11px;
+    z-index: 3;
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+    border: 1px solid rgba(88, 62, 32, 0.28);
+    background: rgba(255, 251, 239, 0.42);
+    color: #4e3a25;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.comcons-desc-modal-cerrar svg {
+    width: 15px;
+    height: 15px;
+}
+
+.comcons-desc-modal-cuerpo {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 9px 26px 24px;
+    background: transparent;
+    -webkit-overflow-scrolling: touch;
+}
+
+.comcons-desc-modal-parrafos {
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto;
+    padding-top: 2px;
+    gap: 10px;
+    align-items: center;
+}
+
+.comcons-desc-modal-parrafos p,
+.comcons-desc-modal-parrafos p.comcons-desc-modal-entrada {
+    width: 100%;
+    margin: 0;
+    font-family: 'Kalam', 'Caveat', cursive, Georgia, serif;
+    font-size: 13.5px;
+    font-weight: 400;
+    line-height: 1.58;
+    letter-spacing: 0.01em;
+    color: #332a21;
+    text-align: center;
+    text-justify: none;
+    hyphens: none;
+    -webkit-hyphens: none;
+    text-shadow: 0 0 0.25px rgba(51, 42, 33, 0.28);
+    text-wrap: pretty;
+}
+
+.comcons-desc-letra {
+    float: none !important;
+    display: inline !important;
+    font-family: inherit !important;
+    font-size: 1em !important;
+    line-height: inherit !important;
+    font-weight: inherit !important;
+    color: inherit !important;
+    margin: 0 !important;
+    text-transform: none !important;
+    text-shadow: inherit !important;
+}
+
+.comcons-desc-modal-cargando,
+.comcons-desc-modal-vacio {
+    padding: 24px 8px;
+    font-family: 'Kalam', 'Caveat', cursive, Georgia, serif;
+    font-size: 12.5px;
+    font-style: normal;
+    line-height: 1.5;
+    text-align: center;
+    color: #745d40;
+}
+
+@media (max-width: 380px) {
+    .comcons-desc-modal-cabecera {
+        padding: 20px 42px 5px;
+    }
+    .comcons-desc-modal-titulos h3 {
+        font-size: 26px;
+    }
+    .comcons-desc-modal-cuerpo {
+        padding: 8px 20px 20px;
+    }
+    .comcons-desc-modal-parrafos p,
+    .comcons-desc-modal-parrafos p.comcons-desc-modal-entrada {
+        font-size: 13px;
+        line-height: 1.56;
+    }
+    .comcons-desc-modal-ornamento i {
+        width: 28px;
+    }
+}
+
+/* ==============================================
+   VER DESCRIPCIÓN: tarjeta glass con fondo escénico del Táchira (v7)
+   ============================================== */
+.comcons-desc-modal {
+    position: relative;
+    width: min(524px, 100%);
+    max-height: min(84vh, 720px);
+    border: 1px solid color-mix(in srgb, var(--color-ink) 17%, transparent);
+    border-radius: 14px;
+    overflow: hidden;
+    background-color: var(--color-bg);
+    background-image:
+        radial-gradient(115% 85% at 10% -10%, rgba(218, 168, 76, 0.22) 0%, rgba(218, 168, 76, 0) 56%),
+        radial-gradient(105% 85% at 100% 110%, rgba(36, 142, 102, 0.22) 0%, rgba(36, 142, 102, 0) 58%),
+        radial-gradient(80% 70% at 92% 6%, rgba(96, 122, 188, 0.08) 0%, transparent 55%),
+        linear-gradient(158deg, color-mix(in srgb, var(--color-bg) 88%, #ffffff) 0%, var(--color-bg) 62%, color-mix(in srgb, var(--color-bg) 92%, #000000) 100%);
+    background-size: 100% 100%;
+    box-shadow:
+        0 30px 78px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.11),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.025);
+    color: var(--color-ink);
+    -webkit-backdrop-filter: blur(26px) saturate(135%);
+    backdrop-filter: blur(26px) saturate(135%);
+    animation: comconsDescModalIn 230ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.comcons-desc-modal::before {
+    display: block;
+    top: 0;
+    left: 8%;
+    right: 8%;
+    height: 2px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent, rgba(224, 177, 82, 0.9), rgba(61, 168, 121, 0.55), transparent);
+}
+
+.comcons-desc-modal::after {
+    display: block;
+    inset: 0;
+    border: none;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.035);
+    box-shadow: none;
+    pointer-events: none;
+}
+
+.comcons-desc-modal-fondo {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    color: var(--color-ink);
+}
+
+.comcons-desc-modal-fondo svg {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 68%;
+    display: block;
+}
+
+.comcons-desc-modal-cabecera {
+    position: relative;
+    z-index: 2;
+    display: block;
+    padding: 22px 48px 8px;
+    text-align: center;
+    border-bottom: none;
+    background: transparent;
+}
+
+.comcons-desc-modal-titulos {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    gap: 3px;
+    padding-top: 0;
+}
+
+.comcons-desc-modal-etiqueta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-style: normal;
+    color: color-mix(in srgb, var(--color-ink) 58%, transparent);
+}
+
+.comcons-desc-modal-etiqueta::before {
+    display: inline-block;
+    content: '';
+    width: 16px;
+    height: 1.5px;
+    border-radius: 999px;
+    background: #d9a441;
+}
+
+.comcons-desc-modal-titulos h3 {
+    width: 100%;
+    margin: 0;
+    font-family: 'Nunito', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.005em;
+    text-align: center;
+    color: var(--color-ink);
+    text-shadow: none;
+    text-wrap: balance;
+}
+
+.comcons-desc-modal-ornamento {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    margin-top: 1px;
+    color: color-mix(in srgb, #d9a441 82%, var(--color-ink));
+    font-family: 'Nunito', sans-serif;
+    font-size: 8px;
+    line-height: 1;
+    opacity: 0.9;
+}
+
+.comcons-desc-modal-ornamento i {
+    display: inline-block;
+    width: 32px;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(217, 164, 65, 0), rgba(217, 164, 65, 0.7));
+}
+
+.comcons-desc-modal-ornamento i:last-child {
+    background: linear-gradient(90deg, rgba(217, 164, 65, 0.7), rgba(217, 164, 65, 0));
+}
+
+.comcons-desc-modal-ornamento b {
+    font-size: 7px;
+    font-weight: 400;
+    transform: translateY(-1px);
+}
+
+.comcons-desc-modal-cerrar {
+    position: absolute;
+    top: 11px;
+    right: 11px;
+    z-index: 3;
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    border: 1px solid color-mix(in srgb, var(--color-ink) 16%, transparent);
+    border-radius: 50%;
+    background: color-mix(in srgb, #ffffff 7%, transparent);
+    color: var(--color-ink);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    transition: transform 140ms ease, background 150ms ease;
+}
+
+.comcons-desc-modal-cerrar svg {
+    width: 15px;
+    height: 15px;
+    display: block;
+}
+
+.comcons-desc-modal-cerrar:hover,
+.comcons-desc-modal-cerrar:active {
+    background: color-mix(in srgb, #ffffff 13%, transparent);
+}
+
+.comcons-desc-modal-cerrar:active {
+    transform: scale(0.92);
+}
+
+.comcons-desc-modal-cuerpo {
+    position: relative;
+    z-index: 2;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 8px 26px 24px;
+    background: transparent;
+    -webkit-overflow-scrolling: touch;
+}
+
+.comcons-desc-modal-parrafos {
+    width: 100%;
+    max-width: 430px;
+    margin: 0 auto;
+    padding-top: 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 11px;
+}
+
+.comcons-desc-modal-parrafos p,
+.comcons-desc-modal-parrafos p.comcons-desc-modal-entrada {
+    width: 100%;
+    margin: 0;
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.64;
+    letter-spacing: 0.004em;
+    color: color-mix(in srgb, var(--color-ink) 88%, transparent);
+    text-align: center;
+    text-justify: none;
+    hyphens: none;
+    -webkit-hyphens: none;
+    text-shadow: none;
+}
+
+.comcons-desc-modal-parrafos p.comcons-desc-modal-entrada {
+    font-size: 14.5px;
+    font-weight: 600;
+    line-height: 1.62;
+    color: var(--color-ink);
+}
+
+.comcons-desc-letra {
+    float: none !important;
+    display: inline !important;
+    font-family: inherit !important;
+    font-size: 1em !important;
+    line-height: inherit !important;
+    font-weight: inherit !important;
+    color: inherit !important;
+    margin: 0 !important;
+    text-transform: none !important;
+    text-shadow: inherit !important;
+}
+
+.comcons-desc-modal-cargando,
+.comcons-desc-modal-vacio {
+    padding: 26px 8px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    font-style: normal;
+    line-height: 1.5;
+    text-align: center;
+    color: var(--color-text-muted);
+}
+
+@media (max-width: 380px) {
+    .comcons-desc-modal-cabecera {
+        padding: 20px 42px 7px;
+    }
+    .comcons-desc-modal-titulos h3 {
+        font-size: 18.5px;
+    }
+    .comcons-desc-modal-cuerpo {
+        padding: 8px 20px 20px;
+    }
+    .comcons-desc-modal-parrafos p,
+    .comcons-desc-modal-parrafos p.comcons-desc-modal-entrada {
+        font-size: 13.5px;
+        line-height: 1.62;
+    }
+    .comcons-desc-modal-ornamento i {
+        width: 26px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .comcons-desc-modal {
+        animation: none;
+    }
+}
+
+/* ==============================================
+   VER DESCRIPCIÓN: pantalla completa con portada (v8)
+   ============================================== */
+.comcons-desc-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 7000;
+    display: flex;
+    align-items: stretch;
+    justify-content: stretch;
+    padding: 0;
+    background: #050606;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    animation: comconsDescOverlayIn 180ms ease both;
+}
+
+.comcons-desc-modal {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: none;
+    border-radius: 0;
+    background: #0a0c0b;
+    box-shadow: none;
+    color: #ffffff;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    animation: comconsDescFullIn 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes comconsDescFullIn {
+    from { opacity: 0; transform: scale(1.015); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+.comcons-desc-modal::before,
+.comcons-desc-modal::after {
+    display: none !important;
+}
+
+.comcons-desc-modal-fondo {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background-color: #0b0e0d;
+    background-position: center center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    pointer-events: none;
+}
+
+.comcons-desc-modal-fondo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(180deg, rgba(4, 6, 6, 0.5) 0%, rgba(4, 6, 6, 0.62) 28%, rgba(4, 6, 6, 0.82) 68%, rgba(4, 6, 6, 0.93) 100%),
+        radial-gradient(90% 60% at 50% 38%, rgba(4, 6, 6, 0.18), rgba(4, 6, 6, 0.5));
+}
+
+.comcons-desc-modal-cabecera {
+    position: relative;
+    z-index: 2;
+    flex: 0 0 auto;
+    display: block;
+    padding: calc(26px + env(safe-area-inset-top, 0px)) 52px 10px;
+    text-align: center;
+    border: none;
+    background: transparent;
+}
+
+.comcons-desc-modal-titulos {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+}
+
+.comcons-desc-modal-cabecera h3 {
+    margin: 0 auto;
+    max-width: 560px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 18.5px;
+    font-weight: 800;
+    line-height: 1.22;
+    letter-spacing: -0.005em;
+    color: #ffffff;
+    text-align: center;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55);
+    text-wrap: balance;
+}
+
+.comcons-desc-modal-cerrar {
+    position: absolute;
+    top: calc(13px + env(safe-area-inset-top, 0px));
+    right: 12px;
+    z-index: 5;
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.72);
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.55));
+    transition: opacity 150ms ease, transform 140ms ease;
+}
+
+.comcons-desc-modal-cerrar svg {
+    width: 19px;
+    height: 19px;
+    display: block;
+}
+
+.comcons-desc-modal-cerrar:hover,
+.comcons-desc-modal-cerrar:active {
+    background: transparent;
+    color: #ffffff;
+    opacity: 1;
+}
+
+.comcons-desc-modal-cerrar:active {
+    transform: scale(0.9);
+}
+
+.comcons-desc-modal-cuerpo {
+    position: relative;
+    z-index: 2;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 6px 22px calc(34px + env(safe-area-inset-bottom, 0px));
+    background: transparent;
+    -webkit-overflow-scrolling: touch;
+}
+
+.comcons-desc-modal-parrafos {
+    width: 100%;
+    max-width: 500px;
+    margin: 0 auto;
+    padding-top: 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.comcons-desc-modal-parrafos p,
+.comcons-desc-modal-parrafos p.comcons-desc-modal-entrada {
+    width: 100%;
+    margin: 0;
+    font-family: 'Nunito', sans-serif;
+    font-size: 12.6px;
+    font-weight: 400;
+    line-height: 1.6;
+    letter-spacing: 0.006em;
+    color: rgba(255, 255, 255, 0.84);
+    text-align: center;
+    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55);
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+}
+
+.comcons-desc-modal-parrafos p.comcons-desc-modal-entrada {
+    font-size: 13px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.94);
+}
+
+.comcons-desc-modal-cargando,
+.comcons-desc-modal-vacio {
+    position: relative;
+    z-index: 2;
+    margin: auto;
+    padding: 20px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.5;
+    text-align: center;
+    color: rgba(255, 255, 255, 0.78);
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
+}
+
+@media (max-width: 380px) {
+    .comcons-desc-modal-cabecera {
+        padding: calc(24px + env(safe-area-inset-top, 0px)) 48px 8px;
+    }
+    .comcons-desc-modal-cabecera h3 {
+        font-size: 17px;
+    }
+    .comcons-desc-modal-cuerpo {
+        padding: 5px 18px calc(30px + env(safe-area-inset-bottom, 0px));
+    }
+    .comcons-desc-modal-parrafos p,
+    .comcons-desc-modal-parrafos p.comcons-desc-modal-entrada {
+        font-size: 12.2px;
+        line-height: 1.58;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .comcons-desc-modal {
+        animation: none;
+    }
+}
+
+/* ==============================================
+   VER DESCRIPCIÓN: contenido centrado y más aire lateral (v9)
+   ============================================== */
+.comcons-desc-modal-contenido {
+    position: relative;
+    z-index: 2;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: calc(56px + env(safe-area-inset-top, 0px)) 0 calc(30px + env(safe-area-inset-bottom, 0px));
+    box-sizing: border-box;
+    -webkit-overflow-scrolling: touch;
+}
+
+.comcons-desc-modal-cabecera {
+    flex: 0 0 auto;
+    padding: 0 34px 9px;
+    box-sizing: border-box;
+}
+
+.comcons-desc-modal-cabecera h3 {
+    max-width: 420px;
+    margin: 0 auto;
+    font-size: 17.5px;
+    line-height: 1.22;
+    letter-spacing: -0.004em;
+}
+
+.comcons-desc-modal-cuerpo {
+    flex: 0 0 auto;
+    min-height: 0;
+    overflow: visible;
+    padding: 0 34px;
+    box-sizing: border-box;
+}
+
+.comcons-desc-modal-parrafos {
+    width: 100%;
+    max-width: 400px;
+    margin: 0 auto;
+    padding-top: 0;
+    gap: 8px;
+    align-items: center;
+}
+
+.comcons-desc-modal-parrafos p,
+.comcons-desc-modal-parrafos p.comcons-desc-modal-entrada {
+    font-size: 12px;
+    line-height: 1.48;
+    letter-spacing: 0.004em;
+    color: rgba(255, 255, 255, 0.82);
+    text-align: center;
+}
+
+.comcons-desc-modal-parrafos p.comcons-desc-modal-entrada {
+    font-size: 12.4px;
+    font-weight: 600;
+    line-height: 1.46;
+    color: rgba(255, 255, 255, 0.94);
+}
+
+.comcons-desc-modal-vacio {
+    margin: 0 auto;
+    padding: 12px 0;
+}
+
+.comcons-desc-modal-cerrar {
+    opacity: 0.78;
+}
+
+@media (max-width: 380px) {
+    .comcons-desc-modal-contenido {
+        padding: calc(52px + env(safe-area-inset-top, 0px)) 0 calc(26px + env(safe-area-inset-bottom, 0px));
+    }
+    .comcons-desc-modal-cabecera {
+        padding: 0 24px 8px;
+    }
+    .comcons-desc-modal-cabecera h3 {
+        font-size: 16.5px;
+    }
+    .comcons-desc-modal-cuerpo {
+        padding: 0 24px;
+    }
+    .comcons-desc-modal-parrafos {
+        max-width: 320px;
+        gap: 7px;
+    }
+    .comcons-desc-modal-parrafos p,
+    .comcons-desc-modal-parrafos p.comcons-desc-modal-entrada {
+        font-size: 11.7px;
+        line-height: 1.46;
+    }
+    .comcons-desc-modal-parrafos p.comcons-desc-modal-entrada {
+        font-size: 12px;
+        line-height: 1.44;
+    }
+}
+
+/* ==============================================
+   VER DESCRIPCIÓN: bloque justificado con más aire lateral (v10)
+   ============================================== */
+.comcons-desc-modal-fondo::after {
+    background:
+        radial-gradient(64% 42% at 50% 46%, rgba(3, 5, 5, 0.4) 0%, rgba(3, 5, 5, 0.16) 58%, transparent 78%),
+        linear-gradient(180deg, rgba(4, 6, 6, 0.5) 0%, rgba(4, 6, 6, 0.62) 28%, rgba(4, 6, 6, 0.82) 68%, rgba(4, 6, 6, 0.93) 100%);
+}
+
+.comcons-desc-modal-contenido {
+    padding: calc(56px + env(safe-area-inset-top, 0px)) 0 calc(32px + env(safe-area-inset-bottom, 0px));
+}
+
+.comcons-desc-modal-cabecera {
+    padding: 0 42px 10px;
+}
+
+.comcons-desc-modal-cabecera h3 {
+    max-width: 340px;
+    font-size: 17px;
+}
+
+.comcons-desc-modal-cuerpo {
+    padding: 0 42px;
+}
+
+.comcons-desc-modal-parrafos {
+    max-width: 400px;
+    gap: 8px;
+}
+
+.comcons-desc-modal-parrafos p,
+.comcons-desc-modal-parrafos p.comcons-desc-modal-entrada {
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.56;
+    letter-spacing: 0.002em;
+    text-align: justify;
+    text-justify: inter-word;
+    text-align-last: center;
+    hyphens: auto;
+    -webkit-hyphens: auto;
+    word-break: normal;
+    overflow-wrap: break-word;
+    color: rgba(255, 255, 255, 0.84);
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.62);
+    text-wrap: wrap;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "kern" 1, "liga" 1;
+}
+
+.comcons-desc-modal-parrafos p.comcons-desc-modal-entrada {
+    font-size: 12.4px;
+    font-weight: 600;
+    line-height: 1.54;
+    color: rgba(255, 255, 255, 0.95);
+}
+
+@media (max-width: 380px) {
+    .comcons-desc-modal-cabecera {
+        padding: 0 34px 9px;
+    }
+    .comcons-desc-modal-cabecera h3 {
+        max-width: 300px;
+        font-size: 16px;
+    }
+    .comcons-desc-modal-cuerpo {
+        padding: 0 34px;
+    }
+    .comcons-desc-modal-parrafos {
+        max-width: 330px;
+        gap: 7px;
+    }
+    .comcons-desc-modal-parrafos p,
+    .comcons-desc-modal-parrafos p.comcons-desc-modal-entrada {
+        font-size: 11.8px;
+        line-height: 1.54;
+    }
+    .comcons-desc-modal-parrafos p.comcons-desc-modal-entrada {
+        font-size: 12.1px;
+        line-height: 1.52;
+    }
+}
+
+/* ==============================================
+   VER DESCRIPCIÓN: mucho más aire lateral (v11)
+   ============================================== */
+.comcons-desc-modal-cabecera {
+    padding: 0 72px 10px;
+}
+
+.comcons-desc-modal-cabecera h3 {
+    max-width: 300px;
+}
+
+.comcons-desc-modal-cuerpo {
+    padding: 0 72px;
+}
+
+.comcons-desc-modal-parrafos {
+    max-width: 400px;
+}
+
+@media (max-width: 480px) {
+    .comcons-desc-modal-cabecera {
+        padding: 0 52px 9px;
+    }
+    .comcons-desc-modal-cabecera h3 {
+        max-width: 260px;
+        font-size: 15.5px;
+    }
+    .comcons-desc-modal-cuerpo {
+        padding: 0 52px;
+    }
+    .comcons-desc-modal-parrafos {
+        max-width: 280px;
+        gap: 7px;
+    }
+}
+
+@media (max-width: 340px) {
+    .comcons-desc-modal-cabecera {
+        padding: 0 42px 8px;
+    }
+    .comcons-desc-modal-cabecera h3 {
+        max-width: 230px;
+        font-size: 15px;
+    }
+    .comcons-desc-modal-cuerpo {
+        padding: 0 42px;
+    }
+    .comcons-desc-modal-parrafos {
+        max-width: 240px;
+    }
+}
+
+/* ==============================================
+   VER DESCRIPCIÓN: título más grande y franja de vidrio esmerilado (v12)
+   ============================================== */
+.comcons-desc-modal-franja {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 9%;
+    bottom: 9%;
+    z-index: 1;
+    pointer-events: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.13);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    background:
+        linear-gradient(180deg, rgba(14, 18, 17, 0.16) 0%, rgba(14, 18, 17, 0.4) 12%, rgba(14, 18, 17, 0.44) 88%, rgba(14, 18, 17, 0.16) 100%);
+    -webkit-backdrop-filter: blur(15px) saturate(125%);
+    backdrop-filter: blur(15px) saturate(125%);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.07),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.05),
+        0 14px 40px rgba(0, 0, 0, 0.16);
+}
+
+.comcons-desc-modal-cabecera h3 {
+    max-width: 340px;
+    font-size: 21px;
+    line-height: 1.2;
+}
+
+@media (max-width: 480px) {
+    .comcons-desc-modal-cabecera h3 {
+        max-width: 280px;
+        font-size: 19px;
+    }
+}
+
+@media (max-width: 340px) {
+    .comcons-desc-modal-cabecera h3 {
+        max-width: 250px;
+        font-size: 17.8px;
+    }
+}
+
+/* ==============================================
+   VER DESCRIPCIÓN: fundido suave de entrada del texto (v13)
+   ============================================== */
+@keyframes comconsDescTextoIn {
+    from {
+        opacity: 0;
+        transform: translateY(7px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.comcons-desc-modal-cabecera h3 {
+    animation: comconsDescTextoIn 620ms cubic-bezier(0.22, 1, 0.36, 1) 60ms both;
+}
+
+.comcons-desc-modal-parrafos p {
+    animation: comconsDescTextoIn 680ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both;
+}
+
+.comcons-desc-modal-parrafos p:nth-child(2) {
+    animation-delay: 210ms;
+}
+
+.comcons-desc-modal-parrafos p:nth-child(3) {
+    animation-delay: 280ms;
+}
+
+.comcons-desc-modal-parrafos p:nth-child(4) {
+    animation-delay: 350ms;
+}
+
+.comcons-desc-modal-parrafos p:nth-child(n+5) {
+    animation-delay: 420ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .comcons-desc-modal-cabecera h3,
+    .comcons-desc-modal-parrafos p {
+        animation: none;
+    }
+}
+
+/* La franja de vidrio se retiró por preferencia de diseño */
+.comcons-desc-modal-franja {
+    display: none !important;
+}
+
+/* ==============================================
+   VER DESCRIPCIÓN: misma forma y aire que Condiciones del concurso (v14)
+   ============================================== */
+.comcons-desc-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 7000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding:
+        calc(12px + env(safe-area-inset-top, 0px))
+        calc(12px + env(safe-area-inset-right, 0px))
+        calc(12px + env(safe-area-inset-bottom, 0px))
+        calc(12px + env(safe-area-inset-left, 0px));
+    box-sizing: border-box;
+    background: rgba(8, 8, 10, 0.68);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    animation: comconsDescOverlayIn 180ms ease both;
+}
+
+.comcons-desc-modal {
+    position: relative;
+    width: 100%;
+    max-width: 640px;
+    height: auto;
+    min-height: 280px;
+    max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-sizing: border-box;
+    border: 1px solid color-mix(in srgb, #d9a441 24%, rgba(255, 255, 255, 0.12));
+    border-radius: 24px;
+    background: #0a0c0b;
+    color: #ffffff;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.46);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    animation: comconsDescCardIn 260ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+@keyframes comconsDescCardIn {
+    from { opacity: 0; transform: translateY(18px) scale(0.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.comcons-desc-modal-fondo {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: inherit;
+    background-color: #0b0e0d;
+    background-position: center center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    overflow: hidden;
+}
+
+.comcons-desc-modal-fondo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(72% 46% at 50% 46%, rgba(3, 5, 5, 0.36) 0%, rgba(3, 5, 5, 0.14) 58%, transparent 78%),
+        linear-gradient(180deg, rgba(4, 6, 6, 0.5) 0%, rgba(4, 6, 6, 0.64) 30%, rgba(4, 6, 6, 0.82) 70%, rgba(4, 6, 6, 0.92) 100%);
+}
+
+.comcons-desc-modal-contenido {
+    position: relative;
+    z-index: 2;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 34px 0 28px;
+    box-sizing: border-box;
+    -webkit-overflow-scrolling: touch;
+}
+
+.comcons-desc-modal-cabecera {
+    flex: 0 0 auto;
+    display: block;
+    padding: 0 72px 10px;
+    box-sizing: border-box;
+    text-align: center;
+    border: none;
+    background: transparent;
+}
+
+.comcons-desc-modal-cabecera h3 {
+    max-width: 400px;
+    margin: 0 auto;
+    font-family: 'Nunito', sans-serif;
+    font-size: 21px;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.005em;
+    color: #ffffff;
+    text-align: center;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55);
+    text-wrap: balance;
+}
+
+.comcons-desc-modal-cuerpo {
+    flex: 0 0 auto;
+    min-height: 0;
+    overflow: visible;
+    padding: 0 72px;
+    box-sizing: border-box;
+}
+
+.comcons-desc-modal-parrafos {
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto;
+    padding-top: 0;
+    gap: 8px;
+    align-items: center;
+}
+
+.comcons-desc-modal-parrafos p,
+.comcons-desc-modal-parrafos p.comcons-desc-modal-entrada {
+    font-family: 'Nunito', sans-serif;
+    font-size: 12px;
+    line-height: 1.56;
+    letter-spacing: 0.002em;
+    text-align: justify;
+    text-justify: inter-word;
+    text-align-last: center;
+    hyphens: auto;
+    -webkit-hyphens: auto;
+    color: rgba(255, 255, 255, 0.84);
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.62);
+}
+
+.comcons-desc-modal-parrafos p.comcons-desc-modal-entrada {
+    font-size: 12.4px;
+    font-weight: 600;
+    line-height: 1.54;
+    color: rgba(255, 255, 255, 0.95);
+}
+
+.comcons-desc-modal-cerrar {
+    position: absolute;
+    top: 11px;
+    right: 11px;
+    z-index: 5;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.74);
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.55));
+}
+
+.comcons-desc-modal-cerrar svg {
+    width: 18px;
+    height: 18px;
+}
+
+.comcons-desc-modal-cargando,
+.comcons-desc-modal-vacio {
+    position: relative;
+    z-index: 2;
+    margin: auto;
+    padding: 46px 24px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.5;
+    text-align: center;
+    color: rgba(255, 255, 255, 0.78);
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
+}
+
+@media (min-width: 620px) {
+    .comcons-desc-modal-overlay {
+        padding:
+            calc(24px + env(safe-area-inset-top, 0px))
+            calc(24px + env(safe-area-inset-right, 0px))
+            calc(24px + env(safe-area-inset-bottom, 0px))
+            calc(24px + env(safe-area-inset-left, 0px));
+    }
+    .comcons-desc-modal {
+        max-height: calc(88dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    }
+}
+
+@media (max-width: 480px) {
+    .comcons-desc-modal-contenido {
+        padding: 30px 0 24px;
+    }
+    .comcons-desc-modal-cabecera {
+        padding: 0 40px 9px;
+    }
+    .comcons-desc-modal-cabecera h3 {
+        max-width: 280px;
+        font-size: 19px;
+    }
+    .comcons-desc-modal-cuerpo {
+        padding: 0 40px;
+    }
+    .comcons-desc-modal-parrafos {
+        max-width: 280px;
+        gap: 7px;
+    }
+    .comcons-desc-modal-parrafos p,
+    .comcons-desc-modal-parrafos p.comcons-desc-modal-entrada {
+        font-size: 11.8px;
+        line-height: 1.54;
+    }
+    .comcons-desc-modal-parrafos p.comcons-desc-modal-entrada {
+        font-size: 12.1px;
+        line-height: 1.52;
+    }
+}
+
+@media (max-width: 340px) {
+    .comcons-desc-modal-cabecera {
+        padding: 0 32px 8px;
+    }
+    .comcons-desc-modal-cabecera h3 {
+        max-width: 240px;
+        font-size: 17.8px;
+    }
+    .comcons-desc-modal-cuerpo {
+        padding: 0 32px;
+    }
+    .comcons-desc-modal-parrafos {
+        max-width: 250px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .comcons-desc-modal {
+        animation: none;
+    }
+}
+
+/* ==============================================
+   VER DESCRIPCIÓN: misma altura y límites que Condiciones (v15)
+   ============================================== */
+.comcons-desc-modal {
+    height: calc(100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    min-height: 0;
+    max-height: none;
+}
+
+.comcons-desc-modal-contenido {
+    height: 100%;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    justify-content: center;
+}
+
+@media (min-width: 620px) {
+    .comcons-desc-modal {
+        height: calc(88dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+        max-height: none;
+    }
+}
+
+/* ==============================================
+   PASO 3 CONDICIONES: subtabs compactas y campos cortos
+   ============================================== */
+.comcons-form-paso[data-paso="3"] {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+.comcons-cond-subtabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: 100%;
+    margin: 2px 0 14px;
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    border-radius: 12px;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--color-gray-50) 55%, transparent);
+}
+
+.comcons-cond-subtab {
+    min-height: 42px;
+    padding: 8px 5px;
+    border: none;
+    border-right: 1px solid var(--color-border-soft, var(--color-gray-200));
+    border-radius: 0;
+    background: transparent;
+    color: var(--color-text-muted);
+    font-family: 'Nunito', sans-serif;
+    font-size: 9.5px;
+    font-weight: 700;
+    line-height: 1.15;
+    text-align: center;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: color 150ms ease, background 150ms ease;
+}
+
+.comcons-cond-subtab:last-child {
+    border-right: none;
+}
+
+.comcons-cond-subtab.activo {
+    color: var(--color-ink);
+    font-weight: 800;
+    background: color-mix(in srgb, var(--color-gray-50) 80%, transparent);
+    box-shadow: inset 0 -2px 0 var(--color-ink);
+}
+
+.comcons-cond-panel[hidden] {
+    display: none !important;
+}
+
+.comcons-form-paso[data-paso="3"] .comcons-cond-bloque {
+    margin-bottom: 12px;
+    gap: 7px;
+}
+
+.comcons-form-paso[data-paso="3"] .comcons-cond-panel > .comcons-cond-bloque:last-child {
+    margin-bottom: 0;
+}
+
+.comcons-form-paso[data-paso="3"] .comcons-cond-etiqueta {
+    font-size: 8.5px;
+    letter-spacing: 0.065em;
+}
+
+.comcons-form-paso[data-paso="3"] .comcons-cond-chips {
+    gap: 6px;
+}
+
+.comcons-form-paso[data-paso="3"] .comcons-cond-chip {
+    min-height: 32px;
+    padding: 0 10px;
+    font-size: 10px;
+    border-radius: 9px;
+}
+
+.comcons-form-paso[data-paso="3"] .comcons-campo {
+    gap: 4px;
+}
+
+.comcons-form-paso[data-paso="3"] .comcons-campo > span {
+    font-size: 8.5px;
+    font-weight: 700;
+}
+
+.comcons-form-paso[data-paso="3"] .comcons-campo input[type="text"],
+.comcons-form-paso[data-paso="3"] .comcons-campo input[type="number"] {
+    height: 44px;
+    min-height: 44px;
+    padding: 0 12px;
+    font-size: 12.5px;
+    border-radius: 10px;
+}
+
+.comcons-form-paso[data-paso="3"] .comcons-campo textarea {
+    min-height: 78px;
+    height: 78px;
+    padding: 10px 12px;
+    font-size: 12px;
+    line-height: 1.45;
+    border-radius: 10px;
+}
+
+.comcons-form-paso[data-paso="3"] .comcons-cond-campo-corto {
+    margin-bottom: 12px;
+}
+
+.comcons-form-paso[data-paso="3"] .comcons-cond-campo-corto:last-child {
+    margin-bottom: 0;
+}
+
+.comcons-form-paso[data-paso="3"] .comcons-form-grid.comcons-cond-medidas {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px;
+}
+
+.comcons-form-paso[data-paso="3"] .comcons-cond-medidas .comcons-campo > span {
+    font-size: 8px;
+    line-height: 1.2;
+    min-height: 20px;
+    display: flex;
+    align-items: flex-end;
+}
+
+.comcons-form-paso[data-paso="3"] .comcons-form-grid.comcons-cond-extra {
+    grid-template-columns: minmax(0, 1fr) !important;
+    max-width: 230px;
+    gap: 0;
+}
+
+@media (max-width: 380px) {
+    .comcons-cond-subtab {
+        font-size: 8.5px;
+        padding: 7px 3px;
+        min-height: 40px;
+    }
+    .comcons-form-paso[data-paso="3"] .comcons-cond-chip {
+        min-height: 31px;
+        padding: 0 9px;
+        font-size: 9.5px;
+    }
+}
+
+.comcons-form-paso[data-paso="3"][hidden] {
+    display: none !important;
+}
+
+/* ==============================================
+   PASO 3 CONDICIONES: pestañas y chips en carrusel horizontal (v16)
+   ============================================== */
+.comcons-form-paso[data-paso="3"] .comcons-cond-subtabs {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+}
+
+.comcons-form-paso[data-paso="3"] .comcons-cond-subtabs::-webkit-scrollbar {
+    display: none;
+}
+
+.comcons-form-paso[data-paso="3"] .comcons-cond-subtab {
+    flex: 0 0 auto;
+    min-width: 0;
+    width: auto;
+    padding: 9px 14px;
+    white-space: nowrap;
+    scroll-snap-align: start;
+}
+
+.comcons-form-paso[data-paso="3"] .comcons-cond-subtab:last-child {
+    border-right: 1px solid var(--color-border-soft, var(--color-gray-200));
+}
+
+.comcons-form-paso[data-paso="3"] .comcons-cond-chips {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 6px;
+    width: 100%;
+    padding: 1px 1px 3px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+}
+
+.comcons-form-paso[data-paso="3"] .comcons-cond-chips::-webkit-scrollbar {
+    display: none;
+}
+
+.comcons-form-paso[data-paso="3"] .comcons-cond-chip {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    scroll-snap-align: start;
+}
+
+@media (max-width: 380px) {
+    .comcons-form-paso[data-paso="3"] .comcons-cond-subtab {
+        padding: 8px 12px;
+        font-size: 8.8px;
+    }
+}
+
+/* ==============================================
+   PASO 3: pestañas rectangulares lineales sin píldoras ni hueco (v17)
+   ============================================== */
+.comcons-form-paso[data-paso="3"] .comcons-cond-subtabs {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 0;
+    width: 100%;
+    margin: 2px 0 16px;
+    padding: 0;
+    border: none;
+    border-bottom: 1px solid var(--color-border-soft, var(--color-gray-200));
+    border-radius: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    background: transparent;
+    box-shadow: none;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+}
+
+.comcons-form-paso[data-paso="3"] .comcons-cond-subtabs::-webkit-scrollbar {
+    display: none;
+}
+
+.comcons-form-paso[data-paso="3"] .comcons-cond-subtab {
+    flex: 1 0 auto;
+    min-width: 82px;
+    padding: 12px 14px;
+    border: none;
+    border-right: 1px solid var(--color-border-soft, var(--color-gray-200));
+    border-radius: 0;
+    background: transparent;
+    color: var(--color-text-muted);
+    font-family: 'Nunito', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: 0.01em;
+    text-align: center;
+    white-space: nowrap;
+    box-shadow: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    scroll-snap-align: start;
+    transition: color 150ms ease, font-weight 150ms ease;
+}
+
+.comcons-form-paso[data-paso="3"] .comcons-cond-subtab:last-child {
+    border-right: none;
+}
+
+.comcons-form-paso[data-paso="3"] .comcons-cond-subtab:hover {
+    color: var(--color-ink);
+    background: transparent;
+}
+
+.comcons-form-paso[data-paso="3"] .comcons-cond-subtab.activo {
+    background: transparent;
+    color: var(--color-ink);
+    font-weight: 800;
+    box-shadow: inset 0 -2px 0 var(--color-ink);
+}
+
+.comcons-form-paso[data-paso="3"] .comcons-cond-chips {
+    gap: 8px;
+    padding: 1px 1px 4px;
+}
+
+.comcons-form-paso[data-paso="3"] .comcons-cond-chip {
+    min-height: 34px;
+    padding: 0 14px;
+    border: 1px solid color-mix(in srgb, var(--color-ink) 17%, transparent);
+    border-radius: 3px;
+    background: transparent;
+    color: var(--color-ink);
+    font-family: 'Nunito', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.005em;
+    line-height: 1.15;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.comcons-form-paso[data-paso="3"] .comcons-cond-chip:active {
+    transform: translateY(1px);
+}
+
+.comcons-form-paso[data-paso="3"] .comcons-cond-chip.activo {
+    background: color-mix(in srgb, var(--color-ink) 10%, transparent);
+    border-color: color-mix(in srgb, var(--color-ink) 52%, transparent);
+    box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--color-ink) 68%, transparent);
+    font-weight: 800;
+}
+
+.comcons-form-paso[data-paso="3"] .comcons-cond-chip-libre {
+    border-style: solid;
+    border-color: color-mix(in srgb, var(--color-ink) 28%, transparent);
+}
+
+.comcons-form-paso[data-paso="3"] .comcons-cond-chip-libre.activo {
+    border-style: solid;
+}
+
+@media (max-width: 380px) {
+    .comcons-form-paso[data-paso="3"] .comcons-cond-subtab {
+        min-width: 78px;
+        padding: 11px 10px;
+        font-size: 9.2px;
+    }
+    .comcons-form-paso[data-paso="3"] .comcons-cond-chip {
+        min-height: 33px;
+        padding: 0 12px;
+        font-size: 9.5px;
+    }
+}
+
+/* ==============================================
+   PASO 3: chips contiguos separados solo por líneas (v18)
+   ============================================== */
+.comcons-form-paso[data-paso="3"] .comcons-cond-subtabs {
+    gap: 0;
+    padding: 0;
+}
+
+.comcons-form-paso[data-paso="3"] .comcons-cond-chips {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 0;
+    width: 100%;
+    padding: 0;
+    border-top: 1px solid var(--color-border-soft, var(--color-gray-200));
+    border-bottom: 1px solid var(--color-border-soft, var(--color-gray-200));
+    border-left: none;
+    border-right: none;
+    border-radius: 0;
+    background: transparent;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+}
+
+.comcons-form-paso[data-paso="3"] .comcons-cond-chips::-webkit-scrollbar {
+    display: none;
+}
+
+.comcons-form-paso[data-paso="3"] .comcons-cond-chip {
+    flex: 0 0 auto;
+    min-height: 36px;
+    padding: 0 14px;
+    border: none;
+    border-right: 1px solid var(--color-border-soft, var(--color-gray-200));
+    border-radius: 0;
+    background: transparent;
+    color: var(--color-text-muted);
+    font-family: 'Nunito', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.15;
+    white-space: nowrap;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    scroll-snap-align: start;
+}
+
+.comcons-form-paso[data-paso="3"] .comcons-cond-chip:last-child {
+    border-right: none;
+}
+
+.comcons-form-paso[data-paso="3"] .comcons-cond-chip:hover {
+    color: var(--color-ink);
+}
+
+.comcons-form-paso[data-paso="3"] .comcons-cond-chip:active {
+    transform: none;
+}
+
+.comcons-form-paso[data-paso="3"] .comcons-cond-chip.activo {
+    background: color-mix(in srgb, var(--color-ink) 10%, transparent);
+    color: var(--color-ink);
+    font-weight: 800;
+    box-shadow: inset 0 -2px 0 var(--color-ink);
+}
+
+.comcons-form-paso[data-paso="3"] .comcons-cond-chip-libre,
+.comcons-form-paso[data-paso="3"] .comcons-cond-chip-libre.activo {
+    border-style: solid;
+    border-color: var(--color-border-soft, var(--color-gray-200));
+    border-top: none;
+    border-bottom: none;
+    border-left: none;
+    border-right: 1px solid var(--color-border-soft, var(--color-gray-200));
+}
+
+@media (max-width: 380px) {
+    .comcons-form-paso[data-paso="3"] .comcons-cond-chip {
+        min-height: 35px;
+        padding: 0 12px;
+        font-size: 9.5px;
+    }
+}
+
+/* ==============================================
+   PREMIO AUTOMÁTICO (información admin y bloque público)
+   ============================================== */
+.comcons-premio-auto-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 10px;
+    padding: 12px 14px;
+    border: 1px solid color-mix(in srgb, var(--color-ink) 14%, transparent);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--color-gray-50) 70%, transparent);
+}
+
+.comcons-premio-auto-info strong {
+    font-family: 'Nunito', sans-serif;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-ink);
+}
+
+.comcons-premio-auto-info span {
+    font-family: 'Nunito', sans-serif;
+    font-size: 11px;
+    line-height: 1.45;
+    color: var(--color-text-muted);
+}
+
+.comcons-premios-auto .comcons-premio-auto-monto {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 8px;
+    padding: 10px 12px;
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--color-gray-50) 70%, transparent);
+}
+
+.comcons-premios-auto .comcons-premio-auto-monto span {
+    font-family: 'Nunito', sans-serif;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+}
+
+.comcons-premios-auto .comcons-premio-auto-monto strong {
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--color-ink);
+}
+
+/* ==============================================
+   FECHAS DEL PROCESO: fases, línea de proceso y ayuda admin
+   ============================================== */
+.comcons-chip.fase-votacion {
+    color: #bfdbfe;
+    border-color: rgba(147, 197, 253, 0.45);
+    background: rgba(59, 130, 246, 0.16);
+}
+
+.comcons-chip.fase-en_deliberacion {
+    color: #fde68a;
+    border-color: rgba(253, 230, 138, 0.42);
+    background: rgba(245, 197, 66, 0.12);
+}
+
+.comcons-hero-chip.fase-votacion {
+    color: #bfdbfe;
+    border-color: rgba(147, 197, 253, 0.42);
+}
+
+.comcons-hero-chip.fase-en_deliberacion {
+    color: #fde68a;
+    border-color: rgba(253, 230, 138, 0.42);
+}
+
+.comcons-proceso-intro {
+    margin: 0 0 12px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 11px;
+    line-height: 1.55;
+    color: var(--color-text-muted);
+}
+
+.comcons-proceso-lista {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--color-border-soft, var(--color-gray-200));
+}
+
+.comcons-proceso-etapa {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--color-border-soft, var(--color-gray-200));
+}
+
+.comcons-proceso-num {
+    flex: 0 0 30px;
+    width: 30px;
+    height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--color-gray-50) 70%, transparent);
+    font-family: 'Nunito', sans-serif;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    color: var(--color-text-muted);
+}
+
+.comcons-proceso-etapa.estado-actual .comcons-proceso-num {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: var(--color-bg);
+}
+
+.comcons-proceso-etapa.estado-completado .comcons-proceso-num {
+    border-color: color-mix(in srgb, var(--color-ink) 32%, transparent);
+    color: var(--color-ink);
+}
+
+.comcons-proceso-etapa.estado-cancelado .comcons-proceso-num {
+    color: var(--color-text-muted);
+    opacity: 0.55;
+}
+
+.comcons-proceso-texto {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.comcons-proceso-fila {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.comcons-proceso-fila strong {
+    font-family: 'Nunito', sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--color-ink);
+}
+
+.comcons-proceso-estado {
+    flex: 0 0 auto;
+    padding: 2px 6px;
+    border: 1px solid var(--color-border-soft, var(--color-gray-200));
+    border-radius: 4px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 7.5px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    white-space: nowrap;
+}
+
+.comcons-proceso-etapa.estado-actual .comcons-proceso-estado {
+    color: var(--color-ink);
+    border-color: color-mix(in srgb, var(--color-ink) 35%, transparent);
+    background: color-mix(in srgb, var(--color-ink) 7%, transparent);
+}
+
+.comcons-proceso-etapa.estado-completado .comcons-proceso-estado {
+    color: var(--color-ink);
+    opacity: 0.72;
+}
+
+.comcons-proceso-fechas {
+    font-family: 'Nunito', sans-serif;
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--color-ink);
+    opacity: 0.86;
+}
+
+.comcons-proceso-detalle {
+    font-family: 'Nunito', sans-serif;
+    font-size: 10px;
+    line-height: 1.45;
+    color: var(--color-text-muted);
+}
+
+.comcons-proceso-info {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 12px;
+    padding: 12px 14px;
+    border: 1px solid color-mix(in srgb, var(--color-ink) 14%, transparent);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--color-gray-50) 70%, transparent);
+}
+
+.comcons-proceso-info > strong {
+    font-family: 'Nunito', sans-serif;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-ink);
+}
+
+.comcons-proceso-info ol {
+    margin: 0;
+    padding-left: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.comcons-proceso-info li {
+    font-family: 'Nunito', sans-serif;
+    font-size: 10.5px;
+    line-height: 1.45;
+    color: var(--color-text-muted);
+}
+
+.comcons-proceso-info li b {
+    color: var(--color-ink);
+    font-weight: 700;
+}
+
+.comcons-proceso-info p {
+    margin: 2px 0 0;
+    font-family: 'Nunito', sans-serif;
+    font-size: 9.5px;
+    line-height: 1.45;
+    color: var(--color-text-muted);
+    opacity: 0.85;
+}
+
+/* Rejilla admin con 6 fechas: dos filas de 3 */
+.comcons-admin-acordeon-panel .comcons-admin-datos .comcons-admin-fechas {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.comcons-admin-acordeon-panel .comcons-admin-datos .comcons-admin-fecha {
+    min-width: 0;
+}
+
+.comcons-admin-acordeon-panel .comcons-admin-datos .comcons-admin-fecha .comcons-admin-dato-etiqueta {
+    line-height: 1.15;
+}
+
+.comcons-admin-acordeon-panel .comcons-admin-datos .comcons-admin-fecha .comcons-admin-dato-valor {
+    white-space: normal;
+}
+
+@media (max-width: 380px) {
+    .comcons-proceso-etapa {
+        gap: 9px;
+        padding: 10px 0;
+    }
+    .comcons-proceso-num {
+        flex-basis: 27px;
+        width: 27px;
+        height: 27px;
+        font-size: 8px;
+    }
+    .comcons-proceso-fila strong {
+        font-size: 11.5px;
+    }
+    .comcons-proceso-fechas {
+        font-size: 10px;
+    }
+    .comcons-admin-form-premium .comcons-form-grid-fechas .comcons-campo > span {
+        min-height: 20px;
+        display: flex;
+        align-items: flex-end;
+    }
+}
+
+/* ==============================================
+   PASO 4 FECHAS: pestañas lineales por etapa (v19)
+   ============================================== */
+.comcons-form-paso[data-paso="4"] .comcons-fechas-subtabs {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 0;
+    width: 100%;
+    margin: 2px 0 16px;
+    padding: 0;
+    border: none;
+    border-bottom: 1px solid var(--color-border-soft, var(--color-gray-200));
+    border-radius: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    background: transparent;
+    box-shadow: none;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+}
+
+.comcons-form-paso[data-paso="4"] .comcons-fechas-subtabs::-webkit-scrollbar {
+    display: none;
+}
+
+.comcons-form-paso[data-paso="4"] .comcons-fechas-subtab {
+    flex: 1 0 auto;
+    min-width: 82px;
+    padding: 12px 14px;
+    border: none;
+    border-right: 1px solid var(--color-border-soft, var(--color-gray-200));
+    border-radius: 0;
+    background: transparent;
+    color: var(--color-text-muted);
+    font-family: 'Nunito', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: 0.01em;
+    text-align: center;
+    white-space: nowrap;
+    box-shadow: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    scroll-snap-align: start;
+    transition: color 150ms ease, font-weight 150ms ease;
+}
+
+.comcons-form-paso[data-paso="4"] .comcons-fechas-subtab:last-child {
+    border-right: none;
+}
+
+.comcons-form-paso[data-paso="4"] .comcons-fechas-subtab:hover {
+    color: var(--color-ink);
+}
+
+.comcons-form-paso[data-paso="4"] .comcons-fechas-subtab.activo {
+    color: var(--color-ink);
+    font-weight: 800;
+    box-shadow: inset 0 -2px 0 var(--color-ink);
+}
+
+.comcons-form-paso[data-paso="4"] .comcons-fechas-panel[hidden] {
+    display: none !important;
+}
+
+.comcons-form-paso[data-paso="4"] .comcons-fechas-panel .comcons-form-grid.comcons-form-grid-fechas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.comcons-form-paso[data-paso="4"] .comcons-fechas-panel-sola .comcons-form-grid.comcons-form-grid-fechas {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.comcons-form-paso[data-paso="4"] .comcons-fechas-panel {
+    margin-bottom: 2px;
+}
+
+.comcons-form-paso[data-paso="4"] .comcons-fechas-panel .comcons-campo > span {
+    min-height: 0;
+    font-size: 8.5px;
+    font-weight: 700;
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+@media (max-width: 380px) {
+    .comcons-form-paso[data-paso="4"] .comcons-fechas-subtab {
+        min-width: 78px;
+        padding: 11px 10px;
+        font-size: 9.2px;
+    }
+}
+
+/* ==============================================
+   TARJETAS PÚBLICAS EN MODO CLARO: velo más ligero para ver la portada
+   ============================================== */
+html:not([data-theme="dark"]) .comcons-hero-velo {
+    background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.34) 0%,
+        rgba(255, 255, 255, 0.10) 24%,
+        rgba(255, 255, 255, 0.22) 46%,
+        rgba(255, 255, 255, 0.72) 72%,
+        rgba(255, 255, 255, 0.94) 100%
+    );
+}
+
+html:not([data-theme="dark"]) .comcons-hero-card .comcons-hero-titulo {
+    text-shadow: 0 1px 10px rgba(255, 255, 255, 0.55);
+}

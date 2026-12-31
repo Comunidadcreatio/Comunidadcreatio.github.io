@@ -16,6 +16,7 @@ const FILTROS = [
     ['abierto', 'Abiertos'],
     ['proximo', 'Próximos'],
     ['en_juicio', 'En juicio'],
+    ['votacion', 'En votación'],
     ['finalizado', 'Finalizados']
 ];
 
@@ -207,6 +208,8 @@ function faseEtiqueta(fase) {
         case 'proximo': return 'Próximamente';
         case 'en_espera': return 'En espera de mínimo';
         case 'en_juicio': return 'En juicio';
+        case 'votacion': return 'Votación abierta';
+        case 'en_deliberacion': return 'En deliberación';
         case 'finalizado': return 'Finalizado';
         case 'cancelado': return 'Cancelado';
         case 'borrador': return 'Borrador';
@@ -794,9 +797,13 @@ async function renderLista() {
             miInscripcionesPorComcon[String(c.id)] = { ...(miInscripcionesPorComcon[String(c.id)] || {}), ...c.mi_inscripcion };
         }
     });
-    const visibles = filtroFase === 'todos'
-        ? concursos
-        : concursos.filter((c) => filtroFase === 'proximo' ? (c.fase === 'proximo' || c.fase === 'en_espera') : c.fase === filtroFase);
+    const coincideFiltro = (c) => {
+        if (filtroFase === 'todos') return true;
+        if (filtroFase === 'proximo') return c.fase === 'proximo' || c.fase === 'en_espera';
+        if (filtroFase === 'en_juicio') return c.fase === 'en_juicio' || c.fase === 'en_deliberacion';
+        return c.fase === filtroFase;
+    };
+    const visibles = concursos.filter(coincideFiltro);
     let html = '';
     if (!visibles.length) {
         html = `<div class="comcons-vacio">${concursos.length
@@ -1179,6 +1186,13 @@ function bindFormObra(form, comconId) {
     });
 }
 
+function htmlParrafoDescripcionConLetra(texto, esEntrada) {
+    if (!esEntrada) return textoConSaltos(texto);
+    const m = String(texto || '').match(/^([^A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9]*)([A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9])([\s\S]*)$/);
+    if (!m) return textoConSaltos(texto);
+    return `${escapeHtml(m[1])}<span class="comcons-desc-letra">${escapeHtml(m[2])}</span>${textoConSaltos(m[3])}`;
+}
+
 let descripcionModalKeyHandler = null;
 
 function cerrarModalDescripcionConcurso() {
@@ -1190,13 +1204,28 @@ function cerrarModalDescripcionConcurso() {
     }
 }
 
+function aplicarFondoModalDescripcion(modalEl, comcon) {
+    const fondo = modalEl ? modalEl.querySelector('.comcons-desc-modal-fondo') : null;
+    if (!fondo || !comcon || !comcon.portada_url) return;
+    const url = imgUrl(comcon.portada_url, 1440);
+    if (!url) return;
+    fondo.style.backgroundImage = `url("${String(url).replace(/"/g, '%22')}")`;
+}
+
 async function abrirModalDescripcionConcurso(id) {
     if (!id) return;
     cerrarModalDescripcionConcurso();
     const overlay = document.createElement('div');
     overlay.id = 'comcons-desc-modal-overlay';
     overlay.className = 'comcons-desc-modal-overlay';
-    overlay.innerHTML = '<div class="comcons-desc-modal" role="dialog" aria-modal="true" aria-labelledby="comcons-desc-modal-titulo"><div class="comcons-desc-modal-cargando">Cargando descripción…</div></div>';
+    overlay.innerHTML = `
+        <div class="comcons-desc-modal" role="dialog" aria-modal="true" lang="es" aria-labelledby="comcons-desc-modal-titulo">
+            <div class="comcons-desc-modal-fondo" aria-hidden="true"></div>
+            <button type="button" class="comcons-desc-modal-cerrar" aria-label="Cerrar descripción">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+            </button>
+            <div class="comcons-desc-modal-cargando">Cargando descripción…</div>
+        </div>`;
     overlay.addEventListener('click', (ev) => {
         if (ev.target === overlay) cerrarModalDescripcionConcurso();
     });
@@ -1208,6 +1237,8 @@ async function abrirModalDescripcionConcurso(id) {
         }
     };
     document.addEventListener('keydown', descripcionModalKeyHandler);
+    const modalInicial = overlay.querySelector('.comcons-desc-modal');
+    modalInicial.querySelector('.comcons-desc-modal-cerrar').addEventListener('click', cerrarModalDescripcionConcurso);
     try {
         let comcon = concursosPublicosCache[String(id)];
         if (!comcon || typeof comcon.descripcion === 'undefined') {
@@ -1220,35 +1251,47 @@ async function abrirModalDescripcionConcurso(id) {
         if (!overlay.isConnected) return;
         if (!comcon) throw new Error('Concurso no encontrado.');
         const descripcion = String(comcon.descripcion || '').trim();
-        overlay.querySelector('.comcons-desc-modal').innerHTML = `
-            <div class="comcons-desc-modal-cabecera">
-                <div class="comcons-desc-modal-titulos">
-                    <span class="comcons-desc-modal-etiqueta">Descripción del concurso</span>
+        const parrafos = descripcion
+            ? descripcion.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean)
+            : [];
+        if (!parrafos.length && descripcion) parrafos.push(descripcion);
+        const cuerpo = parrafos.length
+            ? `<div class="comcons-desc-modal-parrafos">${parrafos.map((p, i) => `<p class="${i === 0 ? 'comcons-desc-modal-entrada' : ''}">${textoConSaltos(p)}</p>`).join('')}</div>`
+            : '<p class="comcons-desc-modal-vacio">Este concurso aún no tiene descripción.</p>';
+        const modal = overlay.querySelector('.comcons-desc-modal');
+        modal.innerHTML = `
+            <div class="comcons-desc-modal-fondo" aria-hidden="true"></div>
+            <button type="button" class="comcons-desc-modal-cerrar" aria-label="Cerrar descripción">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+            </button>
+            <div class="comcons-desc-modal-contenido">
+                <div class="comcons-desc-modal-cabecera">
                     <h3 id="comcons-desc-modal-titulo">${escapeHtml(comcon.titulo || 'Concurso')}</h3>
                 </div>
-                <button type="button" class="comcons-desc-modal-cerrar" aria-label="Cerrar descripción">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
-                </button>
-            </div>
-            <div class="comcons-desc-modal-cuerpo">
-                ${descripcion ? `<p class="comcons-desc-modal-texto">${textoConSaltos(descripcion)}</p>` : '<p class="comcons-desc-modal-vacio">Este concurso aún no tiene descripción.</p>'}
+                <div class="comcons-desc-modal-cuerpo">
+                    ${cuerpo}
+                </div>
             </div>`;
-        overlay.querySelector('.comcons-desc-modal-cerrar').addEventListener('click', cerrarModalDescripcionConcurso);
+        aplicarFondoModalDescripcion(modal, comcon);
+        modal.querySelector('.comcons-desc-modal-cerrar').addEventListener('click', cerrarModalDescripcionConcurso);
+        const btnCerrar = modal.querySelector('.comcons-desc-modal-cerrar');
+        if (btnCerrar && typeof btnCerrar.focus === 'function') {
+            try { btnCerrar.focus({ preventScroll: true }); } catch (e) { /* noop */ }
+        }
     } catch (e) {
         if (!overlay.isConnected) return;
-        overlay.querySelector('.comcons-desc-modal').innerHTML = `
-            <div class="comcons-desc-modal-cabecera">
-                <div class="comcons-desc-modal-titulos">
-                    <span class="comcons-desc-modal-etiqueta">Descripción del concurso</span>
+        const modal = overlay.querySelector('.comcons-desc-modal');
+        modal.innerHTML = `
+            <div class="comcons-desc-modal-fondo" aria-hidden="true"></div>
+            <button type="button" class="comcons-desc-modal-cerrar" aria-label="Cerrar descripción">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+            </button>
+            <div class="comcons-desc-modal-contenido">
+                <div class="comcons-desc-modal-cuerpo">
+                    <p class="comcons-desc-modal-vacio">${escapeHtml(mensajeError(e, 'No se pudo cargar la descripción.'))}</p>
                 </div>
-                <button type="button" class="comcons-desc-modal-cerrar" aria-label="Cerrar descripción">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
-                </button>
-            </div>
-            <div class="comcons-desc-modal-cuerpo">
-                <p class="comcons-desc-modal-vacio">${escapeHtml(mensajeError(e, 'No se pudo cargar la descripción.'))}</p>
             </div>`;
-        overlay.querySelector('.comcons-desc-modal-cerrar').addEventListener('click', cerrarModalDescripcionConcurso);
+        modal.querySelector('.comcons-desc-modal-cerrar').addEventListener('click', cerrarModalDescripcionConcurso);
     }
 }
 
@@ -1304,7 +1347,15 @@ async function renderDetalle(id, opciones = {}) {
                 ${htmlProgresoMinimo(comcon)}
                 ${comcon.descripcion ? `<div class="comcons-bloque" id="comcons-descripcion"><h3>Descripción</h3><p class="comcons-texto-largo">${textoConSaltos(comcon.descripcion)}</p></div>` : ''}
                 ${htmlCondicionesObrasPublico(comcon.condiciones_obras)}
-                ${comcon.premios ? `<div class="comcons-bloque"><h3>Premios</h3><p class="comcons-texto-largo">${textoConSaltos(comcon.premios)}</p></div>` : ''}
+                <div class="comcons-bloque comcons-premios-auto">
+                    <h3>Premios</h3>
+                    <p class="comcons-texto-largo">El premio es el <strong>100 % del pozo acumulado</strong> por las inscripciones verificadas y los aportes o donaciones al pozo.</p>
+                    <div class="comcons-premio-auto-monto">
+                        <span>Pozo actual</span>
+                        <strong>${escapeHtml(formatearUSD(comcon.pozo_centavos))}</strong>
+                    </div>
+                </div>
+                ${htmlProcesoConcurso(comcon)}
                 ${(Array.isArray(comcon.donantes) && comcon.donantes.length) || Number(comcon.donantes_count || 0) > 0 ? `<div class="comcons-bloque" id="comcons-agradecimientos">
                     <h3>Agradecimientos</h3>
                     <p class="comcons-ayuda">Gracias a quienes impulsan el pozo de premios de este concurso:</p>
@@ -2092,7 +2143,7 @@ async function cargarDonacionesAcordeon(concursoId, cont) {
 function accionesAdminConcurso(c) {
     const acciones = [];
     if (c.estado !== 'cancelado') {
-        acciones.push(botonAccionAdmin('editar', 'Editar', `data-admin-editar="${c.id}"`, 'comcons-btn-secundario', 'Editar concurso', 'Abre el formulario para modificar el título, descripción, premios, fechas, portada, configuración de pago y bases del concurso.'));
+        acciones.push(botonAccionAdmin('editar', 'Editar', `data-admin-editar="${c.id}"`, 'comcons-btn-secundario', 'Editar concurso', 'Abre el formulario para modificar el título, descripción, condiciones, fechas, portada, configuración de pago y bases del concurso.'));
     }
     if (c.estado === 'borrador') acciones.push(botonAccionAdmin('publicar', 'Publicar', `data-admin-estado="${c.id}" data-estado="publicado"`, 'comcons-btn-acento', 'Publicar concurso', 'Hace visible el concurso en la sección pública de Comcons para que los artistas puedan verlo e inscribirse.'));
     if (c.estado === 'publicado') acciones.push(botonAccionAdmin('cerrar', 'Cerrar', `data-admin-estado="${c.id}" data-estado="cerrado"`, 'comcons-btn-secundario', 'Cerrar inscripciones', 'Cierra las inscripciones del concurso. Los artistas ya no podrán inscribirse ni enviar nuevas obras.'));
@@ -2144,6 +2195,21 @@ function construirDetalleAdminConcurso(c, cargando) {
                         <span class="comcons-admin-dato-etiqueta">Cierre</span>
                         <strong class="comcons-admin-dato-valor">${escapeHtml(formatearFechaCorta(c.fecha_cierre))}</strong>
                         ${formatearHoraCorta(c.fecha_cierre) ? `<span class="comcons-admin-fecha-hora">${escapeHtml(formatearHoraCorta(c.fecha_cierre))}</span>` : ''}
+                    </div>
+                    <div class="comcons-admin-fecha">
+                        <span class="comcons-admin-dato-etiqueta">Finalistas</span>
+                        <strong class="comcons-admin-dato-valor">${escapeHtml(formatearFechaCorta(c.fecha_finalistas))}</strong>
+                        ${formatearHoraCorta(c.fecha_finalistas) ? `<span class="comcons-admin-fecha-hora">${escapeHtml(formatearHoraCorta(c.fecha_finalistas))}</span>` : ''}
+                    </div>
+                    <div class="comcons-admin-fecha">
+                        <span class="comcons-admin-dato-etiqueta">Inicio votación</span>
+                        <strong class="comcons-admin-dato-valor">${escapeHtml(formatearFechaCorta(c.fecha_votacion_inicio))}</strong>
+                        ${formatearHoraCorta(c.fecha_votacion_inicio) ? `<span class="comcons-admin-fecha-hora">${escapeHtml(formatearHoraCorta(c.fecha_votacion_inicio))}</span>` : ''}
+                    </div>
+                    <div class="comcons-admin-fecha">
+                        <span class="comcons-admin-dato-etiqueta">Cierre votación</span>
+                        <strong class="comcons-admin-dato-valor">${escapeHtml(formatearFechaCorta(c.fecha_votacion_fin))}</strong>
+                        ${formatearHoraCorta(c.fecha_votacion_fin) ? `<span class="comcons-admin-fecha-hora">${escapeHtml(formatearHoraCorta(c.fecha_votacion_fin))}</span>` : ''}
                     </div>
                     <div class="comcons-admin-fecha">
                         <span class="comcons-admin-dato-etiqueta">Resultados</span>
@@ -2781,17 +2847,32 @@ function construirPreviewConcurso(form, original, portadaUrl) {
     const min = Math.max(0, parseInt(val('min_participantes'), 10) || 0);
     const ap = val('fecha_apertura') || null;
     const ci = val('fecha_cierre') || null;
+    const finF = val('fecha_finalistas') || null;
+    const votIni = val('fecha_votacion_inicio') || null;
+    const votFin = val('fecha_votacion_fin') || null;
     const fr = val('fecha_resultados') || null;
     const estado = val('estado') || 'borrador';
     const visible = check('visible');
     const ahora = new Date();
     const dAp = ap ? new Date(ap) : null;
     const dCi = ci ? new Date(ci) : null;
+    const dVotIni = votIni ? new Date(votIni) : null;
+    const dVotFin = votFin ? new Date(votFin) : null;
+    const faseTrasCierre = () => {
+        if (dVotIni && dVotFin) {
+            if (ahora < dVotIni) return 'en_juicio';
+            if (ahora <= dVotFin) return 'votacion';
+            return 'en_deliberacion';
+        }
+        if (dVotIni) return ahora < dVotIni ? 'en_juicio' : 'votacion';
+        if (dVotFin) return ahora <= dVotFin ? 'votacion' : 'en_deliberacion';
+        return 'en_juicio';
+    };
     let fase = 'proximo';
     if (estado === 'finalizado') fase = 'finalizado';
-    else if (estado === 'cerrado') fase = 'en_juicio';
+    else if (estado === 'cerrado') fase = faseTrasCierre();
     else if (estado === 'borrador') fase = 'borrador';
-    else if (dCi && !isNaN(dCi.getTime()) && ahora > dCi) fase = 'en_juicio';
+    else if (dCi && !isNaN(dCi.getTime()) && ahora > dCi) fase = faseTrasCierre();
     else if (dAp && !isNaN(dAp.getTime()) && ahora < dAp) fase = 'proximo';
     else fase = 'abierto';
     const inscripcion_abierta = visible && estado === 'publicado' && fase === 'abierto';
@@ -2803,7 +2884,6 @@ function construirPreviewConcurso(form, original, portadaUrl) {
         titulo,
         tipo: val('tipo') || 'digital',
         descripcion: val('descripcion'),
-        premios: val('premios'),
         lugar: val('lugar'),
         portada_url: portadaUrl || (original && original.portada_url) || '',
         fase,
@@ -2811,6 +2891,9 @@ function construirPreviewConcurso(form, original, portadaUrl) {
         visible,
         fecha_apertura: ap,
         fecha_cierre: ci,
+        fecha_finalistas: finF,
+        fecha_votacion_inicio: votIni,
+        fecha_votacion_fin: votFin,
         fecha_resultados: fr,
         precio_inscripcion_centavos: precioCentavos,
         porcentaje_pozo: porcentaje,
@@ -2886,7 +2969,7 @@ function valoresBasesDesdeFormulario(form, original) {
     const min = Math.max(0, parseInt(val('min_participantes'), 10) || 0);
     const precio = (Number(val('precio')) || 0).toFixed(2);
     const porcentaje = String(Number(val('porcentaje')) || 0);
-    const premios = val('premios').trim() || 'según lo indicado por Creatio para este concurso';
+    const premios = 'el 100 % del pozo acumulado por las inscripciones verificadas y los aportes al pozo';
     return {
         titulo: (original && original.titulo) || 'Título del concurso',
         precio,
@@ -2895,6 +2978,9 @@ function valoresBasesDesdeFormulario(form, original) {
         max_participantes: 'ilimitado',
         fecha_apertura: formatearFechaBasesCliente(val('fecha_apertura')),
         fecha_cierre: formatearFechaBasesCliente(val('fecha_cierre')),
+        fecha_finalistas: formatearFechaBasesCliente(val('fecha_finalistas')),
+        fecha_votacion_inicio: formatearFechaBasesCliente(val('fecha_votacion_inicio')),
+        fecha_votacion_fin: formatearFechaBasesCliente(val('fecha_votacion_fin')),
         fecha_resultados: formatearFechaBasesCliente(val('fecha_resultados')),
         reparto_premios: premios,
         seccion_agradecimientos: '10. Agradecimientos al pozo de premios\nLos agradecimientos aparecerán aquí cuando existan aportes verificados.'
@@ -3069,13 +3155,30 @@ function abrirGeneradorDescripcionConcurso(form) {
     }
 }
 
-const CONDICIONES_OPCIONES = {
-    generos: ['Retrato', 'Paisaje / paisajismo', 'Figura humana', 'Naturaleza muerta', 'Escena costumbrista', 'Abstracción', 'Arte digital', 'Otra'],
-    tecnicas: ['Óleo', 'Acrílico', 'Acuarela', 'Gouache', 'Pastel / tiza pastel', 'Lápiz grafito', 'Carboncillo', 'Dibujo a claroscuro', 'Crayón', 'Collage', 'Técnica mixta', 'Fotografía', 'Escultura', 'Cerámica', 'Otra'],
-    soportes: ['Lienzo', 'Papel', 'Madera', 'Cartón', 'Metal', 'Muro', 'Otro'],
-    formatos: ['Bidimensional (2D)', 'Tridimensional (3D)', 'Digital', 'Fotografía', 'Instalación'],
-    presentacion: ['Obra original', 'Autoría propia', 'Obra firmada', 'Sin firma', 'Con marco', 'Sin marco', 'Dípticos / trípticos permitidos']
+const CONDICIONES_BASE = {
+    generos: ['Retrato', 'Paisaje / paisajismo', 'Figura humana', 'Naturaleza muerta', 'Escena costumbrista', 'Abstracción', 'Otra'],
+    tecnicasFisico: ['Óleo', 'Acrílico', 'Acuarela', 'Gouache', 'Pastel / tiza pastel', 'Lápiz grafito', 'Carboncillo', 'Dibujo a claroscuro', 'Crayón', 'Collage', 'Técnica mixta', 'Fotografía', 'Escultura', 'Cerámica', 'Otra'],
+    tecnicasDigital: ['Ilustración digital', 'Pintura digital', 'Modelado 3D', 'Fotografía digital', 'Video / animación', 'Collage digital', 'Técnica mixta digital', 'Arte sonoro digital', 'Otra'],
+    soportesFisico: ['Lienzo', 'Papel', 'Madera', 'Cartón', 'Metal', 'Muro', 'Otro'],
+    soportesDigital: ['Archivo digital', 'Vectorial', 'Render 3D', 'Video', 'Audio', 'Otro'],
+    formatosFisico: ['Bidimensional (2D)', 'Tridimensional (3D)', 'Fotografía', 'Instalación'],
+    formatosDigital: ['Imagen 2D', 'Modelado 3D', 'Fotografía digital', 'Video / animación', 'Instalación digital'],
+    presentacionFisico: ['Obra original', 'Autoría propia', 'Obra firmada', 'Sin firma', 'Con marco', 'Sin marco', 'Dípticos / trípticos permitidos'],
+    presentacionDigital: ['Obra original', 'Autoría propia', 'Firma digital o seudónimo', 'Sin firma', 'Alta resolución', 'Serie / díptico digital permitido'],
+    lenguajes: ['Figurativo', 'Abstracto', 'Realista', 'Impresionista', 'Expresionista', 'Surrealista', 'Cubista', 'Minimalista', 'Conceptual', 'Experimental']
 };
+
+function opcionesCondicionesPorTipo(tipo) {
+    const esDigital = tipo === 'digital';
+    return {
+        generos: CONDICIONES_BASE.generos,
+        tecnicas: esDigital ? CONDICIONES_BASE.tecnicasDigital : CONDICIONES_BASE.tecnicasFisico,
+        soportes: esDigital ? CONDICIONES_BASE.soportesDigital : CONDICIONES_BASE.soportesFisico,
+        formatos: esDigital ? CONDICIONES_BASE.formatosDigital : CONDICIONES_BASE.formatosFisico,
+        presentacion: esDigital ? CONDICIONES_BASE.presentacionDigital : CONDICIONES_BASE.presentacionFisico,
+        lenguajes: CONDICIONES_BASE.lenguajes
+    };
+}
 
 function normalizarCondicionesObrasForm(raw) {
     let obj = raw;
@@ -3087,6 +3190,7 @@ function normalizarCondicionesObrasForm(raw) {
         tecnicas: [], tecnica_libre: false, tecnica_otra: '',
         soportes: [], soporte_libre: false, soporte_otro: '',
         formatos: [], formato_libre: false,
+        lenguajes: [], lenguaje_libre: false,
         medidas: { min_ancho_cm: null, max_ancho_cm: null, min_alto_cm: null, max_alto_cm: null, profundidad_max_cm: null, peso_max_kg: null },
         presentacion: [], max_obras: null, requisitos_digitales: '', notas: ''
     };
@@ -3103,6 +3207,8 @@ function normalizarCondicionesObrasForm(raw) {
     base.soporte_otro = String(obj.soporte_otro || '');
     base.formatos = arr(obj.formatos);
     base.formato_libre = !!obj.formato_libre;
+    base.lenguajes = arr(obj.lenguajes);
+    base.lenguaje_libre = !!obj.lenguaje_libre;
     const m = obj.medidas && typeof obj.medidas === 'object' ? obj.medidas : {};
     Object.keys(base.medidas).forEach((k) => {
         const val = m[k];
@@ -3125,6 +3231,28 @@ function htmlChipsCondicion(grupo, opciones, seleccionados, libre, textoLibre) {
     return chipLibre + chips;
 }
 
+function actualizarChipsCondiciones(form, tipo, estado) {
+    if (!form) return;
+    const op = opcionesCondicionesPorTipo(tipo || 'fisico');
+    const actual = estado || {};
+    const grupos = [
+        ['generos', 'generos', op.generos, actual.generos, actual.genero_libre, 'Cualquier género'],
+        ['tecnicas', 'tecnicas', op.tecnicas, actual.tecnicas, actual.tecnica_libre, 'Técnica libre'],
+        ['soportes', 'soportes', op.soportes, actual.soportes, actual.soporte_libre, 'Soporte libre'],
+        ['formatos', 'formatos', op.formatos, actual.formatos, actual.formato_libre, 'Formato libre'],
+        ['lenguajes', 'lenguajes', op.lenguajes, actual.lenguajes, actual.lenguaje_libre, 'Lenguaje libre'],
+        ['presentacion', 'presentacion', op.presentacion, actual.presentacion, false, '']
+    ];
+    grupos.forEach(([, dataKey, opciones, seleccionados, libre, textoLibre]) => {
+        const cont = form.querySelector(`[data-cond-chips="${dataKey}"]`);
+        if (cont) cont.innerHTML = htmlChipsCondicion(dataKey, opciones, seleccionados || [], !!libre, textoLibre);
+    });
+    const etSoporte = form.querySelector('#comcons-cond-soporte-etiqueta');
+    if (etSoporte) etSoporte.textContent = tipo === 'digital' ? 'Soporte / tipo de archivo' : 'Soporte';
+    const otroSoporte = form.querySelector('[name="cond_soporte_otro"]');
+    if (otroSoporte) otroSoporte.placeholder = tipo === 'digital' ? 'Ej.: SVG, MP4, OBJ...' : 'Ej.: Vidrio, tela...';
+}
+
 function leerCondicionesObrasForm(form) {
     if (!form) return null;
     const grupo = (nombre) => Array.from(form.querySelectorAll(`.comcons-cond-chip.activo[data-cond-grupo="${nombre}"]`))
@@ -3141,26 +3269,18 @@ function leerCondicionesObrasForm(form) {
         const n = Number(raw);
         return Number.isFinite(n) && n >= 0 ? n : null;
     };
-    const entero = (name) => {
-        const raw = val(name);
-        if (raw === '') return null;
-        const n = parseInt(raw, 10);
-        return Number.isInteger(n) && n > 0 ? n : null;
-    };
     return {
         generos: grupo('generos'), genero_libre: libre('generos'), genero_otra: val('cond_genero_otra'),
         tecnicas: grupo('tecnicas'), tecnica_libre: libre('tecnicas'), tecnica_otra: val('cond_tecnica_otra'),
         soportes: grupo('soportes'), soporte_libre: libre('soportes'), soporte_otro: val('cond_soporte_otro'),
         formatos: grupo('formatos'), formato_libre: libre('formatos'),
+        lenguajes: grupo('lenguajes'), lenguaje_libre: libre('lenguajes'),
         medidas: {
             min_ancho_cm: num('cond_min_ancho'), max_ancho_cm: num('cond_max_ancho'),
             min_alto_cm: num('cond_min_alto'), max_alto_cm: num('cond_max_alto'),
             profundidad_max_cm: num('cond_profundidad_max'), peso_max_kg: num('cond_peso_max')
         },
-        presentacion: grupo('presentacion'),
-        max_obras: entero('cond_max_obras'),
-        requisitos_digitales: val('cond_requisitos_digitales'),
-        notas: val('cond_notas')
+        presentacion: grupo('presentacion')
     };
 }
 
@@ -3185,6 +3305,8 @@ function htmlCondicionesObrasPublico(raw) {
     if (s) filas.push(['Soporte', s]);
     const f = conLibre(c.formato_libre, c.formatos, '');
     if (f) filas.push(['Formato', f]);
+    const l = conLibre(c.lenguaje_libre, c.lenguajes, '');
+    if (l) filas.push(['Lenguaje visual', l]);
     const m = c.medidas || {};
     const medidas = [];
     if (m.min_ancho_cm != null && m.max_ancho_cm != null) medidas.push('Ancho: ' + m.min_ancho_cm + '–' + m.max_ancho_cm + ' cm');
@@ -3198,9 +3320,6 @@ function htmlCondicionesObrasPublico(raw) {
     if (medidas.length) filas.push(['Medidas', medidas.join(' · ')]);
     const pres = unir(c.presentacion);
     if (pres) filas.push(['Presentación', pres]);
-    if (c.max_obras) filas.push(['Obras por participante', 'Máximo ' + c.max_obras]);
-    if (c.requisitos_digitales) filas.push(['Requisitos digitales', c.requisitos_digitales]);
-    if (c.notas) filas.push(['Notas', c.notas]);
     if (!filas.length) return '';
     return `<div class="comcons-bloque comcons-condiciones-obras" id="comcons-condiciones-obras">
         <h3>Condiciones de las obras</h3>
@@ -3210,15 +3329,103 @@ function htmlCondicionesObrasPublico(raw) {
     </div>`;
 }
 
+function htmlProcesoConcurso(comcon) {
+    const ahora = Date.now();
+    const ms = (v) => {
+        if (!v) return null;
+        const d = new Date(v);
+        return isNaN(d.getTime()) ? null : d.getTime();
+    };
+    const fechaTxt = (v) => v ? formatearFechaHora(v) : 'Por definir';
+    const rangoTxt = (ini, fin) => {
+        if (!ini && !fin) return 'Por definir';
+        return `${fechaTxt(ini)} — ${fechaTxt(fin)}`;
+    };
+    const etapas = [
+        {
+            n: '01',
+            titulo: 'Inscripciones',
+            detalle: 'Recepción y verificación de obras participantes.',
+            tipo: 'rango',
+            inicio: ms(comcon.fecha_apertura),
+            fin: ms(comcon.fecha_cierre),
+            fechas: rangoTxt(comcon.fecha_apertura, comcon.fecha_cierre)
+        },
+        {
+            n: '02',
+            titulo: 'Finalistas',
+            detalle: 'El jurado evalúa las obras y publica hasta 15 finalistas.',
+            tipo: 'fecha',
+            fecha: ms(comcon.fecha_finalistas),
+            fechas: fechaTxt(comcon.fecha_finalistas)
+        },
+        {
+            n: '03',
+            titulo: 'Votación',
+            detalle: 'Jurado 60 % · Comunidad 20 % · Participantes 20 %.',
+            tipo: 'rango',
+            inicio: ms(comcon.fecha_votacion_inicio),
+            fin: ms(comcon.fecha_votacion_fin),
+            fechas: rangoTxt(comcon.fecha_votacion_inicio, comcon.fecha_votacion_fin)
+        },
+        {
+            n: '04',
+            titulo: 'Resultados',
+            detalle: 'Publicación de ganadores y entrega del pozo acumulado.',
+            tipo: 'fecha',
+            esResultado: true,
+            fecha: ms(comcon.fecha_resultados),
+            fechas: fechaTxt(comcon.fecha_resultados)
+        }
+    ];
+    const estadoEtapa = (etapa) => {
+        if (String(comcon.estado || '') === 'cancelado') return { clase: 'cancelado', texto: 'Cancelado' };
+        if (String(comcon.estado || '') === 'finalizado') return { clase: 'completado', texto: 'Completado' };
+        if (etapa.tipo === 'rango') {
+            if (etapa.inicio == null && etapa.fin == null) return { clase: 'por-definir', texto: 'Por definir' };
+            if (etapa.inicio != null && ahora < etapa.inicio) return { clase: 'proximo', texto: 'Próximo' };
+            if (etapa.fin != null && ahora > etapa.fin) return { clase: 'completado', texto: 'Completado' };
+            return { clase: 'actual', texto: 'En curso' };
+        }
+        if (etapa.fecha == null) return { clase: 'por-definir', texto: 'Por definir' };
+        if (ahora >= etapa.fecha) {
+            if (etapa.esResultado && comcon.fase !== 'finalizado') return { clase: 'actual', texto: 'Por publicar' };
+            return { clase: 'completado', texto: 'Completado' };
+        }
+        if (etapa.esResultado && comcon.fase === 'en_deliberacion') return { clase: 'actual', texto: 'En deliberación' };
+        return { clase: 'proximo', texto: 'Próximo' };
+    };
+    return `<div class="comcons-bloque comcons-proceso" id="comcons-proceso">
+        <h3>Proceso del concurso</h3>
+        <p class="comcons-proceso-intro">Fechas y etapas del proceso de evaluación. La votación comunitaria y de participantes se realiza únicamente dentro de las fechas indicadas.</p>
+        <div class="comcons-proceso-lista">
+            ${etapas.map((etapa) => {
+                const est = estadoEtapa(etapa);
+                return `<div class="comcons-proceso-etapa estado-${est.clase}">
+                    <span class="comcons-proceso-num" aria-hidden="true">${etapa.n}</span>
+                    <div class="comcons-proceso-texto">
+                        <div class="comcons-proceso-fila">
+                            <strong>${escapeHtml(etapa.titulo)}</strong>
+                            <span class="comcons-proceso-estado">${escapeHtml(est.texto)}</span>
+                        </div>
+                        <span class="comcons-proceso-fechas">${escapeHtml(etapa.fechas)}</span>
+                        <span class="comcons-proceso-detalle">${escapeHtml(etapa.detalle)}</span>
+                    </div>
+                </div>`;
+            }).join('')}
+        </div>
+    </div>`;
+}
+
 function pintarFormularioConcurso(cont, concurso) {
     const wrap = cont.querySelector('#comcons-admin-form-wrap');
     if (!wrap) return;
     const esNuevo = !concurso;
     const c = concurso || {
-        titulo: '', tipo: 'digital', estado: 'borrador', descripcion: '', bases: '', premios: '',
+        titulo: '', tipo: 'digital', estado: 'borrador', descripcion: '', bases: '',
         lugar: '', portada_url: '', precio_inscripcion_centavos: 500, porcentaje_pozo: 50,
         permite_preinscripcion: true, min_participantes: 20,
-        visible: 1, fecha_apertura: null, fecha_cierre: null, fecha_resultados: null
+        visible: 1, fecha_apertura: null, fecha_cierre: null, fecha_finalistas: null, fecha_votacion_inicio: null, fecha_votacion_fin: null, fecha_resultados: null
     };
     const v = (x) => escapeHtml(String(x == null ? '' : x));
     wrap.innerHTML = `
@@ -3239,11 +3446,11 @@ function pintarFormularioConcurso(cont, concurso) {
             <section class="comcons-form-seccion comcons-form-paso" data-paso="1">
                 <div class="comcons-admin-wizard-cabecera">
                     <h3 class="comcons-admin-wizard-titulo">Datos del concurso</h3>
-                    <p class="comcons-admin-wizard-sub">Elige el título y el estado con el que aparecerá el concurso.</p>
+                    <p class="comcons-admin-wizard-sub">Elige el título, la modalidad de la obra y el estado con el que aparecerá el concurso.</p>
                 </div>
                 <div class="comcons-form-grid comcons-form-grid-titulo">
                     <label class="comcons-campo"><span>Título *</span><input name="titulo" type="text" required maxlength="200" value="${v(c.titulo)}" placeholder="Nombre del concurso"></label>
-                    <div class="comcons-campo"><span>Tipo</span>
+                    <div class="comcons-campo"><span>Modalidad de la obra</span>
                         <select id="comcons-admin-tipo" name="tipo">
                             <option value="digital"${c.tipo === 'digital' ? ' selected' : ''}>Digital</option>
                             <option value="fisico"${c.tipo === 'fisico' ? ' selected' : ''}>Físico</option>
@@ -3277,74 +3484,111 @@ function pintarFormularioConcurso(cont, concurso) {
             <section class="comcons-form-seccion comcons-form-paso" data-paso="3" hidden>
                 <div class="comcons-admin-wizard-cabecera">
                     <h3 class="comcons-admin-wizard-titulo">Condiciones de las obras</h3>
-                    <p class="comcons-admin-wizard-sub">Indica qué técnicas, géneros, formatos y medidas se aceptan. Puedes dejar todo vacío si el concurso es de técnica y formato libres.</p>
+                    <p class="comcons-admin-wizard-sub">Define género, técnica, lenguaje visual, soporte, formato y medidas. Puedes dejar todo vacío si el concurso es libre.</p>
                 </div>
                 ${(() => {
                     const cond = normalizarCondicionesObrasForm(c.condiciones_obras);
+                    const op = opcionesCondicionesPorTipo(c.tipo || 'fisico');
                     return `
-                <div class="comcons-cond-bloque">
-                    <span class="comcons-cond-etiqueta">Género / temática</span>
-                    <div class="comcons-cond-chips">${htmlChipsCondicion('generos', CONDICIONES_OPCIONES.generos, cond.generos, cond.genero_libre, 'Cualquier género')}</div>
-                    <label class="comcons-campo comcons-cond-otro"><span>Otro género (si aplica)</span><input name="cond_genero_otra" type="text" maxlength="120" value="${v(cond.genero_otra)}" placeholder="Ej.: Arte textiles, performance..."></label>
+                <div class="comcons-cond-subtabs" role="tablist" aria-label="Secciones de condiciones de las obras">
+                    <button type="button" class="comcons-cond-subtab activo" data-cond-tab="tipo" role="tab" id="comcons-cond-tab-tipo" aria-selected="true" aria-controls="comcons-cond-panel-tipo">Tipo y técnica</button>
+                    <button type="button" class="comcons-cond-subtab" data-cond-tab="soporte" role="tab" id="comcons-cond-tab-soporte" aria-selected="false" aria-controls="comcons-cond-panel-soporte">Soporte</button>
+                    <button type="button" class="comcons-cond-subtab" data-cond-tab="medidas" role="tab" id="comcons-cond-tab-medidas" aria-selected="false" aria-controls="comcons-cond-panel-medidas">Medidas</button>
                 </div>
-                <div class="comcons-cond-bloque">
-                    <span class="comcons-cond-etiqueta">Técnica / medio</span>
-                    <div class="comcons-cond-chips">${htmlChipsCondicion('tecnicas', CONDICIONES_OPCIONES.tecnicas, cond.tecnicas, cond.tecnica_libre, 'Técnica libre')}</div>
-                    <label class="comcons-campo comcons-cond-otro"><span>Otra técnica (si aplica)</span><input name="cond_tecnica_otra" type="text" maxlength="120" value="${v(cond.tecnica_otra)}" placeholder="Ej.: Serigrafía, xilografía..."></label>
-                </div>
-                <div class="comcons-cond-bloque">
-                    <span class="comcons-cond-etiqueta">Soporte</span>
-                    <div class="comcons-cond-chips">${htmlChipsCondicion('soportes', CONDICIONES_OPCIONES.soportes, cond.soportes, cond.soporte_libre, 'Soporte libre')}</div>
-                    <label class="comcons-campo comcons-cond-otro"><span>Otro soporte (si aplica)</span><input name="cond_soporte_otro" type="text" maxlength="120" value="${v(cond.soporte_otro)}" placeholder="Ej.: Vidrio, tela..."></label>
-                </div>
-                <div class="comcons-cond-bloque">
-                    <span class="comcons-cond-etiqueta">Formato</span>
-                    <div class="comcons-cond-chips">${htmlChipsCondicion('formatos', CONDICIONES_OPCIONES.formatos, cond.formatos, cond.formato_libre, 'Formato libre')}</div>
-                </div>
-                <div class="comcons-cond-bloque">
-                    <span class="comcons-cond-etiqueta">Medidas permitidas (opcional)</span>
-                    <div class="comcons-form-grid comcons-cond-medidas">
-                        <label class="comcons-campo"><span>Ancho mínimo (cm)</span><input name="cond_min_ancho" type="number" min="0" step="0.1" value="${cond.medidas.min_ancho_cm != null ? v(cond.medidas.min_ancho_cm) : ''}" placeholder="Opcional"></label>
-                        <label class="comcons-campo"><span>Ancho máximo (cm)</span><input name="cond_max_ancho" type="number" min="0" step="0.1" value="${cond.medidas.max_ancho_cm != null ? v(cond.medidas.max_ancho_cm) : ''}" placeholder="Opcional"></label>
-                        <label class="comcons-campo"><span>Alto mínimo (cm)</span><input name="cond_min_alto" type="number" min="0" step="0.1" value="${cond.medidas.min_alto_cm != null ? v(cond.medidas.min_alto_cm) : ''}" placeholder="Opcional"></label>
-                        <label class="comcons-campo"><span>Alto máximo (cm)</span><input name="cond_max_alto" type="number" min="0" step="0.1" value="${cond.medidas.max_alto_cm != null ? v(cond.medidas.max_alto_cm) : ''}" placeholder="Opcional"></label>
-                        <label class="comcons-campo"><span>Profundidad máxima (cm)</span><input name="cond_profundidad_max" type="number" min="0" step="0.1" value="${cond.medidas.profundidad_max_cm != null ? v(cond.medidas.profundidad_max_cm) : ''}" placeholder="Opcional"></label>
-                        <label class="comcons-campo"><span>Peso máximo (kg)</span><input name="cond_peso_max" type="number" min="0" step="0.1" value="${cond.medidas.peso_max_kg != null ? v(cond.medidas.peso_max_kg) : ''}" placeholder="Opcional"></label>
+                <div class="comcons-cond-panel" data-cond-panel="tipo" role="tabpanel" aria-labelledby="comcons-cond-tab-tipo">
+                    <div class="comcons-cond-bloque">
+                        <span class="comcons-cond-etiqueta">Género artístico</span>
+                        <div class="comcons-cond-chips" data-cond-chips="generos">${htmlChipsCondicion('generos', op.generos, cond.generos, cond.genero_libre, 'Cualquier género')}</div>
+                        <label class="comcons-campo comcons-cond-otro"><span>Otro género (si aplica)</span><input name="cond_genero_otra" type="text" maxlength="120" value="${v(cond.genero_otra)}" placeholder="Ej.: Arte textil, performance..."></label>
+                    </div>
+                    <div class="comcons-cond-bloque">
+                        <span class="comcons-cond-etiqueta">Técnica / medio</span>
+                        <div class="comcons-cond-chips" data-cond-chips="tecnicas">${htmlChipsCondicion('tecnicas', op.tecnicas, cond.tecnicas, cond.tecnica_libre, 'Técnica libre')}</div>
+                        <label class="comcons-campo comcons-cond-otro"><span>Otra técnica (si aplica)</span><input name="cond_tecnica_otra" type="text" maxlength="120" value="${v(cond.tecnica_otra)}" placeholder="Ej.: Serigrafía, xilografía..."></label>
+                    </div>
+                    <div class="comcons-cond-bloque">
+                        <span class="comcons-cond-etiqueta">Lenguaje visual (opcional)</span>
+                        <div class="comcons-cond-chips" data-cond-chips="lenguajes">${htmlChipsCondicion('lenguajes', op.lenguajes, cond.lenguajes, cond.lenguaje_libre, 'Lenguaje libre')}</div>
                     </div>
                 </div>
-                <div class="comcons-cond-bloque">
-                    <span class="comcons-cond-etiqueta">Presentación</span>
-                    <div class="comcons-cond-chips">${htmlChipsCondicion('presentacion', CONDICIONES_OPCIONES.presentacion, cond.presentacion, false, '')}</div>
-                    <div class="comcons-form-grid comcons-form-grid-numeros comcons-cond-extra">
-                        <label class="comcons-campo"><span>Máximo de obras por participante</span><input name="cond_max_obras" type="number" min="1" max="100" step="1" value="${cond.max_obras != null ? v(cond.max_obras) : ''}" placeholder="Opcional"></label>
+                <div class="comcons-cond-panel" data-cond-panel="soporte" role="tabpanel" aria-labelledby="comcons-cond-tab-soporte" hidden>
+                    <div class="comcons-cond-bloque">
+                        <span class="comcons-cond-etiqueta" id="comcons-cond-soporte-etiqueta">${c.tipo === 'digital' ? 'Soporte / tipo de archivo' : 'Soporte'}</span>
+                        <div class="comcons-cond-chips" data-cond-chips="soportes">${htmlChipsCondicion('soportes', op.soportes, cond.soportes, cond.soporte_libre, 'Soporte libre')}</div>
+                        <label class="comcons-campo comcons-cond-otro"><span>Otro soporte (si aplica)</span><input name="cond_soporte_otro" type="text" maxlength="120" value="${v(cond.soporte_otro)}" placeholder="${c.tipo === 'digital' ? 'Ej.: SVG, MP4, OBJ...' : 'Ej.: Vidrio, tela...'}"></label>
+                    </div>
+                    <div class="comcons-cond-bloque">
+                        <span class="comcons-cond-etiqueta">Formato</span>
+                        <div class="comcons-cond-chips" data-cond-chips="formatos">${htmlChipsCondicion('formatos', op.formatos, cond.formatos, cond.formato_libre, 'Formato libre')}</div>
                     </div>
                 </div>
-                <label class="comcons-campo"><span>Requisitos para obras digitales (opcional)</span><textarea name="cond_requisitos_digitales" rows="2" maxlength="2000" placeholder="Ej.: JPG o PNG, 300 dpi, máximo 10 MB, hasta 5 imágenes...">${v(cond.requisitos_digitales)}</textarea></label>
-                <label class="comcons-campo"><span>Notas adicionales (opcional)</span><textarea name="cond_notas" rows="2" maxlength="3000" placeholder="Ej.: entrega, embalaje, montaje, marco...">${v(cond.notas)}</textarea></label>`;
+                <div class="comcons-cond-panel" data-cond-panel="medidas" role="tabpanel" aria-labelledby="comcons-cond-tab-medidas" hidden>
+                    <div class="comcons-cond-bloque">
+                        <span class="comcons-cond-etiqueta">Medidas permitidas (opcional)</span>
+                        <div class="comcons-form-grid comcons-cond-medidas">
+                            <label class="comcons-campo"><span>Ancho mínimo (cm)</span><input name="cond_min_ancho" type="number" min="0" step="0.1" value="${cond.medidas.min_ancho_cm != null ? v(cond.medidas.min_ancho_cm) : ''}" placeholder="Opcional"></label>
+                            <label class="comcons-campo"><span>Ancho máximo (cm)</span><input name="cond_max_ancho" type="number" min="0" step="0.1" value="${cond.medidas.max_ancho_cm != null ? v(cond.medidas.max_ancho_cm) : ''}" placeholder="Opcional"></label>
+                            <label class="comcons-campo"><span>Alto mínimo (cm)</span><input name="cond_min_alto" type="number" min="0" step="0.1" value="${cond.medidas.min_alto_cm != null ? v(cond.medidas.min_alto_cm) : ''}" placeholder="Opcional"></label>
+                            <label class="comcons-campo"><span>Alto máximo (cm)</span><input name="cond_max_alto" type="number" min="0" step="0.1" value="${cond.medidas.max_alto_cm != null ? v(cond.medidas.max_alto_cm) : ''}" placeholder="Opcional"></label>
+                            <label class="comcons-campo"><span>Profundidad máxima (cm)</span><input name="cond_profundidad_max" type="number" min="0" step="0.1" value="${cond.medidas.profundidad_max_cm != null ? v(cond.medidas.profundidad_max_cm) : ''}" placeholder="Opcional"></label>
+                            <label class="comcons-campo"><span>Peso máximo (kg)</span><input name="cond_peso_max" type="number" min="0" step="0.1" value="${cond.medidas.peso_max_kg != null ? v(cond.medidas.peso_max_kg) : ''}" placeholder="Opcional"></label>
+                        </div>
+                    </div>
+                    <div class="comcons-cond-bloque">
+                        <span class="comcons-cond-etiqueta">Presentación</span>
+                        <div class="comcons-cond-chips" data-cond-chips="presentacion">${htmlChipsCondicion('presentacion', op.presentacion, cond.presentacion, false, '')}</div>
+                    </div>
+                </div>
+`;
                 })()}
             </section>
 
             <section class="comcons-form-seccion comcons-form-paso" data-paso="4" hidden>
                 <div class="comcons-admin-wizard-cabecera">
-                    <h3 class="comcons-admin-wizard-titulo">Premios</h3>
-                    <p class="comcons-admin-wizard-sub">Detalla los premios y reconocimientos del concurso.</p>
-                </div>
-                <label class="comcons-campo"><span>Premios del concurso</span><textarea name="premios" rows="7" maxlength="5000" placeholder="Ej. 1er lugar, 2do lugar...">${v(c.premios)}</textarea></label>
-            </section>
-
-            <section class="comcons-form-seccion comcons-form-paso" data-paso="5" hidden>
-                <div class="comcons-admin-wizard-cabecera">
                     <h3 class="comcons-admin-wizard-titulo">Fechas</h3>
                     <p class="comcons-admin-wizard-sub">Define la apertura, el cierre y la fecha de resultados.</p>
                 </div>
-                <div class="comcons-form-grid comcons-form-grid-fechas">
-                    ${htmlCampoFechaAdmin('fecha_apertura', 'Apertura', c.fecha_apertura)}
-                    ${htmlCampoFechaAdmin('fecha_cierre', 'Cierre', c.fecha_cierre)}
-                    ${htmlCampoFechaAdmin('fecha_resultados', 'Resultados', c.fecha_resultados)}
+                <div class="comcons-fechas-subtabs" role="tablist" aria-label="Etapas del proceso del concurso">
+                    <button type="button" class="comcons-fechas-subtab activo" data-fecha-tab="inscripciones" role="tab" id="comcons-fecha-tab-inscripciones" aria-selected="true" aria-controls="comcons-fecha-panel-inscripciones">Inscripciones</button>
+                    <button type="button" class="comcons-fechas-subtab" data-fecha-tab="finalistas" role="tab" id="comcons-fecha-tab-finalistas" aria-selected="false" aria-controls="comcons-fecha-panel-finalistas">Finalistas</button>
+                    <button type="button" class="comcons-fechas-subtab" data-fecha-tab="votacion" role="tab" id="comcons-fecha-tab-votacion" aria-selected="false" aria-controls="comcons-fecha-panel-votacion">Votación</button>
+                    <button type="button" class="comcons-fechas-subtab" data-fecha-tab="resultados" role="tab" id="comcons-fecha-tab-resultados" aria-selected="false" aria-controls="comcons-fecha-panel-resultados">Resultados</button>
+                </div>
+                <div class="comcons-fechas-panel" data-fecha-panel="inscripciones" role="tabpanel" aria-labelledby="comcons-fecha-tab-inscripciones">
+                    <div class="comcons-form-grid comcons-form-grid-fechas">
+                        ${htmlCampoFechaAdmin('fecha_apertura', 'Apertura', c.fecha_apertura)}
+                        ${htmlCampoFechaAdmin('fecha_cierre', 'Cierre', c.fecha_cierre)}
+                    </div>
+                </div>
+                <div class="comcons-fechas-panel comcons-fechas-panel-sola" data-fecha-panel="finalistas" role="tabpanel" aria-labelledby="comcons-fecha-tab-finalistas" hidden>
+                    <div class="comcons-form-grid comcons-form-grid-fechas">
+                        ${htmlCampoFechaAdmin('fecha_finalistas', 'Publicación de finalistas', c.fecha_finalistas)}
+                    </div>
+                </div>
+                <div class="comcons-fechas-panel" data-fecha-panel="votacion" role="tabpanel" aria-labelledby="comcons-fecha-tab-votacion" hidden>
+                    <div class="comcons-form-grid comcons-form-grid-fechas">
+                        ${htmlCampoFechaAdmin('fecha_votacion_inicio', 'Apertura de votación', c.fecha_votacion_inicio)}
+                        ${htmlCampoFechaAdmin('fecha_votacion_fin', 'Cierre de votación', c.fecha_votacion_fin)}
+                    </div>
+                </div>
+                <div class="comcons-fechas-panel comcons-fechas-panel-sola" data-fecha-panel="resultados" role="tabpanel" aria-labelledby="comcons-fecha-tab-resultados" hidden>
+                    <div class="comcons-form-grid comcons-form-grid-fechas">
+                        ${htmlCampoFechaAdmin('fecha_resultados', 'Publicación de resultados', c.fecha_resultados)}
+                    </div>
+                </div>
+                <div class="comcons-proceso-info">
+                    <strong>Proceso del concurso</strong>
+                    <ol>
+                        <li><b>Inscripciones:</b> desde la apertura hasta el cierre. Las obras se suben dentro de este plazo.</li>
+                        <li><b>Finalistas:</b> el jurado evalúa las obras y publica hasta 15 finalistas.</li>
+                        <li><b>Votación:</b> jurado 60 %, comunidad 20 % y participantes 20 %. La votación solo estará activa entre la apertura y el cierre indicados.</li>
+                        <li><b>Resultados:</b> se publican ganadores y se entrega el 100 % del pozo acumulado.</li>
+                    </ol>
+                    <p>Para publicar el concurso deben estar definidas las seis fechas y en este orden: apertura → cierre → finalistas → inicio de votación → cierre de votación → resultados.</p>
                 </div>
             </section>
 
-            <section class="comcons-form-seccion comcons-form-paso" data-paso="6" hidden>
+            <section class="comcons-form-seccion comcons-form-paso" data-paso="5" hidden>
                 <div class="comcons-admin-wizard-cabecera">
                     <h3 class="comcons-admin-wizard-titulo">Inscripción</h3>
                     <p class="comcons-admin-wizard-sub">Configura el precio, el pozo de premios y las opciones de participación.</p>
@@ -3373,9 +3617,13 @@ function pintarFormularioConcurso(cont, concurso) {
                     </div>
                 </div>
                 <p class="comcons-ayuda">El ${Number(c.porcentaje_pozo || 0)} % se suma al pozo al verificarse el pago; la obra se sube al abrir el concurso.</p>
+                <div class="comcons-premio-auto-info">
+                    <strong>Premio automático</strong>
+                    <span>El premio es el 100 % del pozo acumulado: inscripciones verificadas + aportes y donaciones al pozo. No hace falta escribir los premios manualmente.</span>
+                </div>
             </section>
 
-            <section class="comcons-form-seccion comcons-form-paso" data-paso="7" hidden>
+            <section class="comcons-form-seccion comcons-form-paso" data-paso="6" hidden>
                 <div class="comcons-admin-wizard-cabecera">
                     <h3 class="comcons-admin-wizard-titulo">Portada</h3>
                     <p class="comcons-admin-wizard-sub">Elige la imagen que representará el concurso.</p>
@@ -3403,7 +3651,7 @@ function pintarFormularioConcurso(cont, concurso) {
                 </p>
             </section>
 
-            <section class="comcons-form-seccion comcons-form-paso" data-paso="8" hidden>
+            <section class="comcons-form-seccion comcons-form-paso" data-paso="7" hidden>
                 <div class="comcons-admin-wizard-cabecera">
                     <h3 class="comcons-admin-wizard-titulo">Bases del concurso</h3>
                     <p class="comcons-admin-wizard-sub">Estas son las bases universales de Creatio que verán los participantes.</p>
@@ -3434,36 +3682,77 @@ function pintarFormularioConcurso(cont, concurso) {
     if (!form) return;
     const btnGenerarDesc = form.querySelector('#comcons-btn-generar-descripcion');
     if (btnGenerarDesc) btnGenerarDesc.addEventListener('click', () => abrirGeneradorDescripcionConcurso(form));
-    form.querySelectorAll('.comcons-cond-chip').forEach((chip) => {
-        chip.addEventListener('click', () => {
-            const grupo = chip.getAttribute('data-cond-grupo') || '';
-            const esLibre = chip.getAttribute('data-cond-libre') === '1';
-            const activar = !chip.classList.contains('activo');
-            if (esLibre) {
-                form.querySelectorAll(`.comcons-cond-chip[data-cond-grupo="${grupo}"]`).forEach((otro) => {
-                    if (otro !== chip) {
-                        otro.classList.remove('activo');
-                        otro.setAttribute('aria-pressed', 'false');
-                    }
-                });
-                chip.classList.toggle('activo', activar);
-                chip.setAttribute('aria-pressed', activar ? 'true' : 'false');
-            } else {
-                if (activar) {
-                    const libreBtn = form.querySelector(`.comcons-cond-chip[data-cond-grupo="${grupo}"][data-cond-libre="1"]`);
-                    if (libreBtn) {
-                        libreBtn.classList.remove('activo');
-                        libreBtn.setAttribute('aria-pressed', 'false');
-                    }
-                }
-                chip.classList.toggle('activo', activar);
-                chip.setAttribute('aria-pressed', activar ? 'true' : 'false');
+    form.querySelectorAll('[data-cond-tab]').forEach((tabBtn) => {
+        tabBtn.addEventListener('click', () => {
+            const tab = tabBtn.getAttribute('data-cond-tab') || '';
+            form.querySelectorAll('[data-cond-tab]').forEach((b) => {
+                const activo = b === tabBtn;
+                b.classList.toggle('activo', activo);
+                b.setAttribute('aria-selected', activo ? 'true' : 'false');
+            });
+            form.querySelectorAll('[data-cond-panel]').forEach((panel) => {
+                panel.hidden = panel.getAttribute('data-cond-panel') !== tab;
+            });
+            const top = form.querySelector('.comcons-admin-wizard-top');
+            if (top && typeof top.scrollIntoView === 'function') {
+                try { top.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { /* noop */ }
             }
         });
     });
+    form.querySelectorAll('[data-fecha-tab]').forEach((tabBtn) => {
+        tabBtn.addEventListener('click', () => {
+            const tab = tabBtn.getAttribute('data-fecha-tab') || '';
+            form.querySelectorAll('[data-fecha-tab]').forEach((b) => {
+                const activo = b === tabBtn;
+                b.classList.toggle('activo', activo);
+                b.setAttribute('aria-selected', activo ? 'true' : 'false');
+            });
+            form.querySelectorAll('[data-fecha-panel]').forEach((panel) => {
+                panel.hidden = panel.getAttribute('data-fecha-panel') !== tab;
+            });
+            const top = form.querySelector('.comcons-admin-wizard-top');
+            if (top && typeof top.scrollIntoView === 'function') {
+                try { top.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { /* noop */ }
+            }
+        });
+    });
+    form.addEventListener('click', (ev) => {
+        const chip = ev.target instanceof Element ? ev.target.closest('.comcons-cond-chip') : null;
+        if (!chip || !form.contains(chip)) return;
+        const grupo = chip.getAttribute('data-cond-grupo') || '';
+        const esLibre = chip.getAttribute('data-cond-libre') === '1';
+        const activar = !chip.classList.contains('activo');
+        if (esLibre) {
+            form.querySelectorAll(`.comcons-cond-chip[data-cond-grupo="${grupo}"]`).forEach((otro) => {
+                if (otro !== chip) {
+                    otro.classList.remove('activo');
+                    otro.setAttribute('aria-pressed', 'false');
+                }
+            });
+            chip.classList.toggle('activo', activar);
+            chip.setAttribute('aria-pressed', activar ? 'true' : 'false');
+        } else {
+            if (activar) {
+                const libreBtn = form.querySelector(`.comcons-cond-chip[data-cond-grupo="${grupo}"][data-cond-libre="1"]`);
+                if (libreBtn) {
+                    libreBtn.classList.remove('activo');
+                    libreBtn.setAttribute('aria-pressed', 'false');
+                }
+            }
+            chip.classList.toggle('activo', activar);
+            chip.setAttribute('aria-pressed', activar ? 'true' : 'false');
+        }
+    });
+    const selTipoForm = form.querySelector('#comcons-admin-tipo');
+    if (selTipoForm) {
+        selTipoForm.addEventListener('change', () => {
+            const estadoActual = leerCondicionesObrasForm(form);
+            actualizarChipsCondiciones(form, selTipoForm.value, estadoActual);
+        });
+    }
 
     // Desplegables con el estilo de la página (no el <select> nativo de Android).
-    initCustomSelect(form.querySelector('#comcons-admin-tipo'), 'Selecciona tipo');
+    initCustomSelect(form.querySelector('#comcons-admin-tipo'), 'Selecciona modalidad');
     initCustomSelect(form.querySelector('#comcons-admin-estado'), 'Selecciona estado');
 
     form.querySelectorAll('[data-admin-fecha]').forEach((btnFecha) => {
@@ -3545,8 +3834,8 @@ function pintarFormularioConcurso(cont, concurso) {
     const indicadorPaso = form.querySelector('#comcons-admin-paso-indicador');
     const barraProgreso = form.querySelector('#comcons-admin-progreso-barra');
     const msgForm = form.querySelector('.comcons-form-msg');
-    const PASOS_TITULO = { 1: 'Datos', 2: 'Descripción', 3: 'Condiciones de las obras', 4: 'Premios', 5: 'Fechas', 6: 'Inscripción', 7: 'Portada', 8: 'Bases' };
-    const TOTAL_PASOS = 8;
+    const PASOS_TITULO = { 1: 'Datos', 2: 'Descripción', 3: 'Condiciones de las obras', 4: 'Fechas', 5: 'Inscripción', 6: 'Portada', 7: 'Bases' };
+    const TOTAL_PASOS = 7;
     let pasoActualForm = 1;
 
     function enfocarPasoForm() {
@@ -3571,7 +3860,7 @@ function pintarFormularioConcurso(cont, concurso) {
             btnGuardar.classList.toggle('hidden', paso !== TOTAL_PASOS);
         }
         if (!conservarMensaje) setMsg(msgForm, '', '');
-        if (paso === 8) pintarPreviewBasesFormulario(form, c);
+        if (paso === 7) pintarPreviewBasesFormulario(form, c);
     }
 
     function validarPasoDatos() {
@@ -3585,11 +3874,32 @@ function pintarFormularioConcurso(cont, concurso) {
     }
 
     function validarPasoFechas() {
-        const ap = form.querySelector('[name="fecha_apertura"]').value;
-        const ci = form.querySelector('[name="fecha_cierre"]').value;
-        const fr = form.querySelector('[name="fecha_resultados"]').value;
-        if (ap && ci && new Date(ap).getTime() > new Date(ci).getTime()) { alertaValidacionPago('La apertura no puede ser posterior al cierre.', 'error'); return false; }
-        if (ci && fr && new Date(ci).getTime() > new Date(fr).getTime()) { alertaValidacionPago('El cierre no puede ser posterior a los resultados.', 'error'); return false; }
+        const campo = (name) => {
+            const el = form.querySelector(`[name="${name}"]`);
+            return el ? el.value : '';
+        };
+        const ap = campo('fecha_apertura');
+        const ci = campo('fecha_cierre');
+        const fin = campo('fecha_finalistas');
+        const votIni = campo('fecha_votacion_inicio');
+        const votFin = campo('fecha_votacion_fin');
+        const fr = campo('fecha_resultados');
+        const t = (v) => v ? new Date(v).getTime() : null;
+        const tAp = t(ap), tCi = t(ci), tFin = t(fin), tVI = t(votIni), tVF = t(votFin), tFr = t(fr);
+        if (tAp != null && tCi != null && tAp > tCi) { alertaValidacionPago('La apertura no puede ser posterior al cierre de inscripciones.', 'error'); return false; }
+        if ((tVI != null) !== (tVF != null)) { alertaValidacionPago('Debes indicar tanto la apertura como el cierre de la votación.', 'error'); return false; }
+        if (tCi != null && tFin != null && tCi > tFin) { alertaValidacionPago('La publicación de finalistas no puede ser anterior al cierre de inscripciones.', 'error'); return false; }
+        if (tFin != null && tVI != null && tFin > tVI) { alertaValidacionPago('La publicación de finalistas no puede ser posterior al inicio de la votación.', 'error'); return false; }
+        if (tVI != null && tVF != null && tVI >= tVF) { alertaValidacionPago('La apertura de votación debe ser anterior al cierre de votación.', 'error'); return false; }
+        if (tVF != null && tFr != null && tVF > tFr) { alertaValidacionPago('El cierre de votación no puede ser posterior a los resultados.', 'error'); return false; }
+        if (tFin != null && tFr != null && tFin > tFr) { alertaValidacionPago('La publicación de finalistas no puede ser posterior a los resultados.', 'error'); return false; }
+        if (tCi != null && tFr != null && tCi > tFr) { alertaValidacionPago('El cierre de inscripciones no puede ser posterior a los resultados.', 'error'); return false; }
+        if (tAp != null && tFr != null && tAp > tFr) { alertaValidacionPago('La apertura no puede ser posterior a los resultados.', 'error'); return false; }
+        const estado = (form.querySelector('[name="estado"]') || {}).value || '';
+        if (estado === 'publicado' && (!ap || !ci || !fin || !votIni || !votFin || !fr)) {
+            alertaValidacionPago('Para publicar el concurso completa las seis fechas del proceso: inscripciones, finalistas, votación y resultados.', 'error');
+            return false;
+        }
         return true;
     }
 
@@ -3608,8 +3918,8 @@ function pintarFormularioConcurso(cont, concurso) {
     if (btnPasoNext) {
         btnPasoNext.addEventListener('click', () => {
             if (pasoActualForm === 1 && !validarPasoDatos()) return;
-            if (pasoActualForm === 5 && !validarPasoFechas()) return;
-            if (pasoActualForm === 6 && !validarPasoInscripcion()) return;
+            if (pasoActualForm === 4 && !validarPasoFechas()) return;
+            if (pasoActualForm === 5 && !validarPasoInscripcion()) return;
             mostrarPasoFormulario(pasoActualForm + 1);
             enfocarPasoForm();
         });
@@ -3627,8 +3937,8 @@ function pintarFormularioConcurso(cont, concurso) {
         const msg = form.querySelector('.comcons-form-msg');
         const btn = btnGuardar || form.querySelector('button[type="submit"]');
         if (!validarPasoDatos()) { mostrarPasoFormulario(1, true); return; }
-        if (!validarPasoFechas()) { mostrarPasoFormulario(5, true); return; }
-        if (!validarPasoInscripcion()) { mostrarPasoFormulario(6, true); return; }
+        if (!validarPasoFechas()) { mostrarPasoFormulario(4, true); return; }
+        if (!validarPasoInscripcion()) { mostrarPasoFormulario(5, true); return; }
         const titulo = form.querySelector('[name="titulo"]').value.trim();
         const precio = Number(form.querySelector('[name="precio"]').value);
         const porcentaje = Number(form.querySelector('[name="porcentaje"]').value);
@@ -3636,6 +3946,9 @@ function pintarFormularioConcurso(cont, concurso) {
         const minPart = parseInt(form.querySelector('[name="min_participantes"]').value, 10) || 0;
         const ap = form.querySelector('[name="fecha_apertura"]').value;
         const ci = form.querySelector('[name="fecha_cierre"]').value;
+        const fin = form.querySelector('[name="fecha_finalistas"]') ? form.querySelector('[name="fecha_finalistas"]').value : '';
+        const votIni = form.querySelector('[name="fecha_votacion_inicio"]') ? form.querySelector('[name="fecha_votacion_inicio"]').value : '';
+        const votFin = form.querySelector('[name="fecha_votacion_fin"]') ? form.querySelector('[name="fecha_votacion_fin"]').value : '';
         const fr = form.querySelector('[name="fecha_resultados"]').value;
         btn.disabled = true;
         setMsg(msg, 'info', 'Guardando…');
@@ -3655,7 +3968,6 @@ function pintarFormularioConcurso(cont, concurso) {
                 estado: form.querySelector('[name="estado"]').value,
                 descripcion: form.querySelector('[name="descripcion"]').value,
                 condiciones_obras: leerCondicionesObrasForm(form),
-                premios: form.querySelector('[name="premios"]').value,
                 lugar: form.querySelector('[name="lugar"]') ? form.querySelector('[name="lugar"]').value : (c.lugar || ''),
                 portada_url: portadaUrl,
                 precio_inscripcion_centavos: Math.round(precio * 100),
@@ -3665,6 +3977,9 @@ function pintarFormularioConcurso(cont, concurso) {
                 visible: form.querySelector('[name="visible"]').checked,
                 fecha_apertura: aISO(ap),
                 fecha_cierre: aISO(ci),
+                fecha_finalistas: aISO(fin),
+                fecha_votacion_inicio: aISO(votIni),
+                fecha_votacion_fin: aISO(votFin),
                 fecha_resultados: aISO(fr)
             };
             if (esNuevo) {
@@ -3701,9 +4016,12 @@ async function cargarAdminConfig() {
         ['{{porcentaje_pozo}}', 'Porcentaje del pozo'],
         ['{{min_participantes}}', 'Mínimo de participantes'],
         ['{{max_participantes}}', 'Máximo de participantes'],
-        ['{{fecha_apertura}}', 'Fecha de apertura'],
-        ['{{fecha_cierre}}', 'Fecha de cierre'],
-        ['{{fecha_resultados}}', 'Fecha de resultados'],
+        ['{{fecha_apertura}}', 'Apertura de inscripciones'],
+        ['{{fecha_cierre}}', 'Cierre de inscripciones'],
+        ['{{fecha_finalistas}}', 'Publicación de finalistas'],
+        ['{{fecha_votacion_inicio}}', 'Apertura de votación'],
+        ['{{fecha_votacion_fin}}', 'Cierre de votación'],
+        ['{{fecha_resultados}}', 'Resultados'],
         ['{{reparto_premios}}', 'Reparto de premios'],
         ['{{version_bases}}', 'Versión de las bases'],
         ['{{fecha_actualizacion}}', 'Fecha de actualización'],
